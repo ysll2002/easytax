@@ -1,5 +1,5 @@
 import { getClient, AgentError } from '@/lib/agent';
-import { auth } from '@/auth';
+import { currentSession } from '@/lib/mobile-session';
 
 // Whose records a request is about: the signed-in user's own (null), or one
 // of their agent clients'. A client id is only accepted if that client
@@ -9,7 +9,7 @@ import { auth } from '@/auth';
 // agent account works on client records, and an agent account has no records
 // of its own.
 export async function recordsOwner(userId: string, clientIdParam: string | null | undefined): Promise<string | null> {
-  const type = (await auth())?.user?.accountType;
+  const type = (await currentSession())?.user?.accountType;
   if (!clientIdParam) {
     if (type === 'agent') throw new AgentError('INDIVIDUAL_ACCOUNT_REQUIRED', 403, 'Agent accounts work on their clients\' records only.');
     return null;

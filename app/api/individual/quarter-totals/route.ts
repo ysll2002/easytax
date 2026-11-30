@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { currentSession } from '@/lib/mobile-session';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { summarise, ISO_DATE } from '@/lib/records';
 import { AgentError } from '@/lib/agent';
@@ -15,7 +15,7 @@ import { quarterlyFigures } from '@/lib/records-check';
 // customer has marked as business income or expense are counted; each
 // expense is counted in the HMRC category chosen on the Records page.
 export async function GET(req: NextRequest) {
-  const session = await auth();
+  const session = await currentSession();
   if (!session?.user?.profileId) return NextResponse.json({ error: 'unauthorised' }, { status: 401 });
   const { searchParams } = new URL(req.url);
   const start = searchParams.get('start');

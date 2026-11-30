@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { currentSession } from '@/lib/mobile-session';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { checkVrn } from '@/lib/vat-number';
 
@@ -13,7 +13,7 @@ import { checkVrn } from '@/lib/vat-number';
 // the product could ever clear.
 
 export async function GET() {
-  const session = await auth();
+  const session = await currentSession();
   // `session?.user?.profileId`, not `!session`. A session object without a
   // user is a state this route hit for real during local testing, and the old
   // check let it through to `session.user.profileId` — which throws, turning
@@ -36,7 +36,7 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
-  const session = await auth();
+  const session = await currentSession();
   if (!session?.user?.profileId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

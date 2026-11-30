@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { currentSession } from '@/lib/mobile-session';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { getValidToken, getObligations } from '@/lib/hmrc';
 
 export async function GET() {
-  const session = await auth();
+  const session = await currentSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const profileId = session.user.profileId;

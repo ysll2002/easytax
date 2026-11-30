@@ -4,6 +4,15 @@ import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 
 import { HMRC_API_BASE as BASE } from '@/lib/hmrc-env';
 import { handleAgentCallback } from '@/lib/agent-callback';
+import { verifyHmrcState } from '@/lib/mobile-session';
+
+// Where the native app wants to land after HMRC sign-in. The app opens HMRC in
+// the system browser (ASWebAuthenticationSession / Custom Tabs) with a signed
+// `state=mobile.*` (lib/mobile-session.ts) and listens for this URL scheme.
+function appRedirect(status: 'connected' | 'error', reason?: string) {
+  const q = new URLSearchParams({ status, ...(reason ? { reason } : {}) });
+  return NextResponse.redirect(`mtdbuddy://hmrc-callback?${q}`);
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -15,7 +24,14 @@ export async function GET(req: NextRequest) {
   const state = searchParams.get('state');
   if (state?.startsWith('agent.')) return handleAgentCallback(req, code, error, state);
 
+  // Native app sign-in: the user is identified by the signed state, because
+  // the system browser has no website session.
+  const isMobile = !!state?.startsWith('mobile.');
+  const mobileUserId = isMobile && state ? verifyHmrcState(state) : null;
+  if (isMobile && !mobileUserId) return appRedirect('error', 'expired');
+
   if (error || !code) {
+    if (isMobile) return appRedirect('error', 'access_denied');
     return NextResponse.redirect(new URL('/dashboard/individual/hmrc?error=access_denied', req.url));
   }
 
@@ -34,6 +50,7 @@ export async function GET(req: NextRequest) {
   });
 
   if (!tokenRes.ok) {
+    if (isMobile) return appRedirect('error', 'token_exchange');
     const body = await tokenRes.text().catch(() => '');
     const detail = encodeURIComponent(`redirect_uri sent: ${redirectUri} | HMRC: ${body.slice(0, 200)}`);
     return NextResponse.redirect(new URL(`/dashboard/individual/hmrc?error=token_exchange&detail=${detail}&status=${tokenRes.status}`, req.url));
@@ -41,10 +58,14 @@ export async function GET(req: NextRequest) {
 
   const tokens = await tokenRes.json();
 
-  const session = await auth();
-  if (!session) return NextResponse.redirect(new URL('/login', req.url));
-
-  const profileId = session.user.profileId;
+  let profileId: string;
+  if (mobileUserId) {
+    profileId = mobileUserId;
+  } else {
+    const session = await auth();
+    if (!session) return NextResponse.redirect(new URL('/login', req.url));
+    profileId = session.user.profileId;
+  }
 
   // Preserve NINO/VRN the user has already entered; use maybeSingle to avoid error on missing row
   const { data: existing } = await supabase
@@ -122,9 +143,11 @@ export async function GET(req: NextRequest) {
     .upsert({ user_id: profileId, ...payload }, { onConflict: 'user_id' });
 
   if (dbError) {
+    if (isMobile) return appRedirect('error', 'db');
     const detail = encodeURIComponent(`DB error: ${dbError.message}`);
     return NextResponse.redirect(new URL(`/dashboard/individual/hmrc?error=db&detail=${detail}`, req.url));
   }
 
+  if (isMobile) return appRedirect('connected');
   return NextResponse.redirect(new URL('/dashboard/individual', req.url));
 }
