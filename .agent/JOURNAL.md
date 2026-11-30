@@ -15,6 +15,14 @@
 
 ---
 
+## 2026-11-30（原生 iOS / 安卓 App）
+**今日执行**：owner 要上 App Store 和 Google Play，选了全原生（不是网页套壳）。在 worktree `/Users/linli/clawd/easytax-mobile`、分支 `feat/mobile-app`（未 commit）：
+- 服务端：`/api/mobile/v1/*` 复用网站 route，`lib/mobile-session.ts` 管 App token 和 MOBILE_APP_VIA_SERVER 的 FPH 头；HMRC 回调支持 `state=mobile.*` 跳回 App；生产环境默认不让 App 调 HMRC（`MOBILE_HMRC_ENABLED=1` 才开）。
+- App：Expo SDK 58，`mobile/`；登录注册、首页（截止日/HMRC 连接/季度）、记录（分类/新增/删除/CSV 导入）、季度提交、已提交、账户（NI 号、删号申请）。iOS 模拟器跑通，欢迎页和登录页截图正常。
+- Gmail 草稿：给 SDST 问能不能在现有生产 app 上加 MOBILE_APP_VIA_SERVER、Public-Port 拿不到怎么办（未发）。
+- `mobile/RELEASE.md`：开发者账号、上架文案、隐私标签、构建步骤。
+**卡在**：登录后的页面没法本地测（没有本地 env）；Apple/Google 开发者账号（要 D-U-N-S）；Play 要的网页删号入口；安卓需 EAS 云构建。另：网站 favicon 还是 EasyTax 的「E」。
+
 ## 2026-11-30（事务所第二批 20 封）
 **今日执行**：从 Companies House 名单（2,265 家 Ltd/LLP）里抽 400 家，用脚本按公司名猜官网域名，只保留网页上出现公司名或公司号的（47 家），再取网站公开的通用邮箱（info@/hello@/enquiries@ 等）。排除主做 Ltd 公司或房东的，选了 20 家有自雇/Self Assessment 客户的，全是 Ltd。Gmail 里建了 20 封草稿（owner 发前改 From 为 lin@mtdbuddy.com），模板同第一批，每家一句个性化开头，链接 `utm_campaign=firms_2026_11_30`。记录在 `outreach/uk-accountancy-firms-2026-10-05.csv`（status=drafted）和 CH 名单里。12-07 后对未回复的跟进一次。
 **学到 / 决定**：按名字猜域名 + 页面核对公司名/号，命中率约 12%（400→47），33 家有公开邮箱；下一批可以直接再跑一轮 400。
