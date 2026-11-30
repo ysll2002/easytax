@@ -15,6 +15,10 @@
 
 ---
 
+## 2026-11-30（事务所第二批 20 封）
+**今日执行**：从 Companies House 名单（2,265 家 Ltd/LLP）里抽 400 家，用脚本按公司名猜官网域名，只保留网页上出现公司名或公司号的（47 家），再取网站公开的通用邮箱（info@/hello@/enquiries@ 等）。排除主做 Ltd 公司或房东的，选了 20 家有自雇/Self Assessment 客户的，全是 Ltd。Gmail 里建了 20 封草稿（owner 发前改 From 为 lin@mtdbuddy.com），模板同第一批，每家一句个性化开头，链接 `utm_campaign=firms_2026_11_30`。记录在 `outreach/uk-accountancy-firms-2026-10-05.csv`（status=drafted）和 CH 名单里。12-07 后对未回复的跟进一次。
+**学到 / 决定**：按名字猜域名 + 页面核对公司名/号，命中率约 12%（400→47），33 家有公开邮箱；下一批可以直接再跑一轮 400。
+
 ## 2026-11-30（HMRC 2026-WND365 改名工单第二轮）
 **HMRC**：HMRC 说两件事。① 网址不能是 google.com 链接：11-28 发出的回信里网址被 Gmail 改成了 `google.com/url?q=…` 跳转链接（应该是从 Gmail 界面复制粘贴时带上的）。② Developer Hub 里生产应用的名字已改成 MTD Buddy，但 Privacy Policy / Terms URL 还是 EasyTax VIP 的。
 **今日执行**：确认 mtdbuddy.com/privacy 和 /terms 都返回 200，标题是 MTD Buddy；easytax.vip/privacy 308 跳到新地址。在同一工单线程里建了回信草稿（Gmail，未发），给出纯文本网址和新的两个 URL。owner 要先在 Developer Hub 改 URL 再发信。
