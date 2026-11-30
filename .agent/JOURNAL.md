@@ -15,6 +15,11 @@
 
 ---
 
+## 2026-11-30（HMRC 2026-WND365 改名工单第二轮）
+**HMRC**：HMRC 说两件事。① 网址不能是 google.com 链接：11-28 发出的回信里网址被 Gmail 改成了 `google.com/url?q=…` 跳转链接（应该是从 Gmail 界面复制粘贴时带上的）。② Developer Hub 里生产应用的名字已改成 MTD Buddy，但 Privacy Policy / Terms URL 还是 EasyTax VIP 的。
+**今日执行**：确认 mtdbuddy.com/privacy 和 /terms 都返回 200，标题是 MTD Buddy；easytax.vip/privacy 308 跳到新地址。在同一工单线程里建了回信草稿（Gmail，未发），给出纯文本网址和新的两个 URL。owner 要先在 Developer Hub 改 URL 再发信。
+**学到 / 决定**：给 HMRC 的信里网址要直接打字，不要从 Gmail 已发邮件或预览里复制，否则会带 google.com 跳转。
+
 ## 2026-11-28（社交媒体开号包）
 **今日执行**：owner 要在小红书、LinkedIn、TikTok、Facebook 推 MTD Buddy。写了 `marketing/social-media-kit.md`：每个平台的账号类型、名字/handle、简介、首批内容（小红书 3 篇、LinkedIn 3 帖、TikTok 3 条脚本、Facebook 主页首帖 + 群组回答模板）、UTM、4 周效果标准。规则：只说 HMRC recognised（中文不说批准/官方认证），不出现 HMRC 标志，不说能做年终/房产/连银行，账号身份要写明是创始人，不用小号刷好评。开号要 owner 本人。BACKLOG 新增 stg-017。
 **小红书图片**：`marketing/xiaohongshu/` 下生成前 3 篇笔记的图（1080×1440，共 14 张，`make_images.py` 用本地 Chrome 渲染，可改字重出），标题和正文在 `captions.md`。图上没有 HMRC 标志、网址或微信。小红书由 owner 用手机发（新号用浏览器自动发帖有封号风险）。
