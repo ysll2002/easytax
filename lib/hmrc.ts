@@ -3,6 +3,7 @@ import { isCumulativeTaxYear } from '@/lib/hmrc-cumulative';
 export { isCumulativeTaxYear, CUMULATIVE_FROM_TAX_YEAR } from '@/lib/hmrc-cumulative';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { auth } from '@/auth';
+import { currentSession, mobileContext, type MobileContext } from '@/lib/mobile-session';
 
 import { HMRC_API_BASE as BASE, IS_HMRC_PRODUCTION } from '@/lib/hmrc-env';
 import { matchEndpoint } from '@/lib/hmrc-eoy/catalog';
@@ -66,7 +67,40 @@ export async function getValidToken(userId: string): Promise<string> {
 
 // ─── Fraud prevention headers ────────────────────────────────────────────────
 
+// Header set for the native app (connection method MOBILE_APP_VIA_SERVER).
+// HMRC spec: developer.service.hmrc.gov.uk/guides/fraud-prevention/connection-method/mobile-app-via-server/
+// Gov-Client-Public-Port is not sent yet: the app can't read its public TCP
+// port without a STUN/WebRTC native module, and Vercel doesn't pass it on.
+// Gov-Client-Multi-Factor and Gov-Vendor-License-IDs are omitted for the same
+// reasons as on the web (see fraudHeaders below).
+async function mobileFraudHeaders(m: MobileContext): Promise<Record<string, string>> {
+  const enc = encodeURIComponent;
+  const d = m.device;
+  const vendorIp = await getVendorPublicIp();
+  const raw: Record<string, string> = {
+    'Gov-Client-Connection-Method':   'MOBILE_APP_VIA_SERVER',
+    'Gov-Client-Device-ID':           d?.deviceId ?? '',
+    'Gov-Client-Local-IPs':           d ? d.localIps.map(ip => (ip.includes(':') ? enc(ip) : ip)).join(',') : '',
+    'Gov-Client-Local-IPs-Timestamp': d?.localIps.length ? d.localIpsTimestamp : '',
+    'Gov-Client-Public-IP':           m.publicIp,
+    'Gov-Client-Public-IP-Timestamp': m.publicIp ? m.publicIpTimestamp : '',
+    'Gov-Client-Screens':             d ? d.screens.map(s => `width=${s.width}&height=${s.height}&scaling-factor=${s.scale}&colour-depth=${s.colourDepth}`).join(',') : '',
+    'Gov-Client-Timezone':            d?.timezone ?? '',
+    'Gov-Client-User-Agent':          d ? `os-family=${enc(d.osFamily)}&os-version=${enc(d.osVersion)}&device-manufacturer=${enc(d.manufacturer)}&device-model=${enc(d.model)}` : '',
+    'Gov-Client-User-IDs':            `mtd-buddy=${enc(m.userId)}`,
+    'Gov-Client-Window-Size':         d && d.window.width > 0 ? `width=${d.window.width}&height=${d.window.height}` : '',
+    'Gov-Vendor-Product-Name':        'MTD%20Buddy',
+    'Gov-Vendor-Version':             `mtd-buddy-app=${enc(d?.appVersion || '0.1.0')}&mtd-buddy-server=0.1.0`,
+    'Gov-Vendor-Public-IP':           vendorIp,
+    'Gov-Vendor-Forwarded':           m.publicIp && vendorIp ? `by=${vendorIp}&for=${m.publicIp}` : '',
+  };
+  return Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== ''));
+}
+
 export async function fraudHeaders(): Promise<Record<string, string>> {
+  const mobile = mobileContext();
+  if (mobile) return mobileFraudHeaders(mobile);
+
   let deviceData: Record<string, string> = {};
 
   // Primary source: X-MTD Buddy-Device-Data request header set by the browser's
@@ -172,7 +206,7 @@ async function logHmrcCall(method: string, path: string, status: number | null, 
   try {
     const { api, endpoint, masked } = describeCall(method, path);
     let userId: string | null = null;
-    try { userId = (await auth())?.user?.profileId ?? null; } catch { /* outside a request */ }
+    try { userId = (await currentSession())?.user?.profileId ?? null; } catch { /* outside a request */ }
     await supabase.from('hmrc_api_log').insert({ user_id: userId, api: api || null, endpoint, method, path: masked, http_status: status, correlation_id: correlationId });
   } catch { /* logging must never break a filing */ }
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { currentSession } from '@/lib/mobile-session';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { getValidToken, submitQuarterlyUpdate, type QuarterlyData } from '@/lib/hmrc';
 import { resolveBusinessId } from '@/lib/hmrc-business';
@@ -13,7 +13,7 @@ const mismatch = (reason: string) => NextResponse.json({
 }, { status: 409 });
 
 export async function POST(req: NextRequest) {
-  const session = await auth();
+  const session = await currentSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const profileId = session.user.profileId;
