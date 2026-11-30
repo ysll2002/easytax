@@ -21,6 +21,7 @@
 - App：Expo SDK 58，`mobile/`；登录注册、首页（截止日/HMRC 连接/季度）、记录（分类/新增/删除/CSV 导入）、季度提交、已提交、账户（NI 号、删号申请）。iOS 模拟器跑通，欢迎页和登录页截图正常。
 - Gmail 草稿：给 SDST 问能不能在现有生产 app 上加 MOBILE_APP_VIA_SERVER、Public-Port 拿不到怎么办（未发）。
 - `mobile/RELEASE.md`：开发者账号、上架文案、隐私标签、构建步骤。
+**后续**：owner 同意后 commit f63d899，PR #98 合进 staging（merge c2a1882），staging 部署成功；未合 main。staging 有 Vercel 保护，App 直连 staging 需要 bypass token。
 **卡在**：登录后的页面没法本地测（没有本地 env）；Apple/Google 开发者账号（要 D-U-N-S）；Play 要的网页删号入口；安卓需 EAS 云构建。另：网站 favicon 还是 EasyTax 的「E」。
 
 ## 2026-11-30（事务所第二批 20 封）
