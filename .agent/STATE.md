@@ -108,6 +108,7 @@
 
 ## 在飞的分支
 
+- **Production = main = staging**（2026-12-01，main `51fd1d1`）：#102 发布 App 接口 /api/mobile/v1 + /delete-account + M 图标；#103 修 .vercelignore（之前把 app/api/mobile 也排除了）。App 调 HMRC 在 production 关着（MOBILE_HMRC_ENABLED 未设）。App 登录后页面仍未用真实账号测过。
 - [PR #100](https://github.com/ysll2002/easytax/pull/100)（2026-12-01，**已上线** main `083e361`，owner 授权）：停掉 daily-article cron 和「N 天没发布」提醒邮件。production 现在只剩 /api/cron/daily（08:30）。main 已同步回 staging（PR #101）。staging 上还有 #98（App + /api/mobile）和 #99（/delete-account、M 图标）没进 main。
 - [PR #99](https://github.com/ysll2002/easytax/pull/99)（2026-12-01，**已合进 staging** `f087b35`）：/delete-account 页（Play 要求）、favicon E→M、App 删号文案。待决定：隐私政策「银行流水保留 6 年」和「30 天内删除记录」不一致。
 - [PR #98](https://github.com/ysll2002/easytax/pull/98)（2026-11-30，**已合进 staging** `c2a1882`，staging 部署成功；还没进 main）：原生 iOS/安卓 App（`mobile/`，Expo）+ `/api/mobile/v1`。动了 lib/hmrc.ts（MOBILE_APP_VIA_SERVER 头）和 HMRC 回调（mobile state）；生产默认禁止 App 调 HMRC（`MOBILE_HMRC_ENABLED=1` 等 SDST 回复；**询问邮件 owner 已于 2026-12-01 发出，工单 2026-ZDU134**，问：现有生产应用能否加 MOBILE_APP_VIA_SERVER、Public-Port 可否省略、要不要 sandbox 测试证据）。staging 有 Vercel 保护，App 要连 staging 需 bypass token；登录后页面尚未实测。

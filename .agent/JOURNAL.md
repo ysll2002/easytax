@@ -22,6 +22,7 @@
 **会计公司邮件效果（GA4 截至 12-01）**：firm_email 来源 0 次访问（firms_2026_11_30、firms_followup_2026_11_27 都是 0）；链接带 UTM 正常、GA4 能记录其他 UTM（gov-finder），所以是真的没人点。无回复、无退信、无自动回复。
 **App 相关**：PR #99 合进 staging（f087b35，部署成功）：新增 /delete-account 页（Play 要求，应用内步骤 + support@ 邮件 + 保留数据说明）、favicon E→M、App 删号文案补充「部分数据按隐私政策保留一段时间」。
 **停每日文章**：owner 叫停每日文章和「N 天没发布」邮件 → PR #100（基于 main，只含这一改动），owner 说「Yes, merge to main」→ 已合 main（083e361），production 部署成功，首页 200、/api/cron/daily 未授权 401。main 已同步回 staging（PR #101）。从 12-02 起不再生成文章、不再发提醒邮件。
+**发布 production**（owner 说「发布」）：PR #102 把 staging（#98 App 接口、#99 删号页 + M 图标）合进 main（e45ac3f），无迁移。冒烟发现 /api/mobile/v1/* 404：.vercelignore 的 `mobile` 也排除了 app/api/mobile（staging 上同样从没部署过）→ PR #103 改成 `/mobile`，main 51fd1d1 部署成功；/api/mobile/v1/me 无 token 401、错误密码 401「Wrong email or password.」。main 同步回 staging（PR #104）。App 调 HMRC 仍关（MOBILE_HMRC_ENABLED 未设，等 SDST ZDU134）。
 **小红书**：owner 已开号并在内置浏览器登录；第一篇（MTD 入门，5 图）由我填好标题/正文/6 个话题，owner 说「发」后已发布（2026-12-01，发布成功）。下一篇建议隔 2–3 天发笔记 2。
 **等待**：SDST 回复；owner 申请 D-U-N-S、Apple/Play 公司账号、Expo 账号、Vercel bypass 密钥。
 
