@@ -78,7 +78,7 @@ export default function Account() {
       <Card style={{ marginTop: space(8), borderColor: colors.redSoft }}>
         <H2>Delete account</H2>
         <P muted style={{ marginBottom: space(3) }}>
-          This disconnects HMRC now and deletes your account and records within 30 days. Updates you have already sent stay with HMRC. Type DELETE to confirm.
+          This disconnects HMRC now and deletes your account and records within 30 days. Updates you have already sent stay with HMRC, and some data is kept for a set time as our privacy policy explains. Type DELETE to confirm.
         </P>
         <TextInput value={deleteText} onChangeText={setDeleteText} autoCapitalize="characters" accessibilityLabel="Type DELETE to confirm"
           style={{ minHeight: 48, borderWidth: 1.5, borderColor: colors.line, borderRadius: 10, paddingHorizontal: 12, fontSize: 16, color: colors.ink, backgroundColor: colors.card }} />

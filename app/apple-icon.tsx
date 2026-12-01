@@ -22,7 +22,7 @@ export default function AppleIcon() {
           letterSpacing: -4,
         }}
       >
-        E
+        M
       </div>
     ),
     { ...size },

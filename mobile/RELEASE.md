@@ -48,7 +48,7 @@ Also an Expo account (free) for cloud builds and store submission (`eas build`, 
 - **Wording rules** (same as the website): say "HMRC recognised" only. Never "approved", "accredited", "certified" or "official", and no HMRC logo or crown in screenshots or the icon. Don't claim year-end, property income or bank connection.
 - **Privacy policy**: https://mtdbuddy.com/privacy
 - **Support**: https://mtdbuddy.com and support@mtdbuddy.com
-- **Account deletion URL (Play requirement)**: a web page where people can ask for deletion without the app. Not built yet: add `/delete-account` on the website before submitting to Play.
+- **Account deletion URL (Play requirement)**: https://mtdbuddy.com/delete-account (in-app steps, email route via support@mtdbuddy.com, what is kept and for how long).
 
 ### Privacy labels (App Store) and Data safety (Play)
 
