@@ -18,6 +18,8 @@
 ## 2026-12-01（owner 对话）
 **今日执行**：owner 发出给 SDST 的 App 询问邮件（主题 "MTD Buddy - adding native iOS and Android apps (MOBILE_APP_VIA_SERVER)"）。发前改了措辞：License-IDs 不说「已同意」，改为「仍在原工单讨论，App 跟随结论」；加了「回复前 App 不调 HMRC production」。
 **HMRC 核对（Gmail）**：App 询问工单号 2026-ZDU134（自动回执）。年终：WFG726 和 ULJ714 都在 11-25 交了全量 sandbox 证据 + checklist，之后 SDST 没有新回复，仍待审；production 年终仍由 HMRC_PRODUCTION_EOY_APIS 挡着。Paul Anderson 12-01：MTD Buddy 将在本周五（12-04）的 Software Choices 更新中上线。
+**会计公司第 3 批**：再查 900 家 Companies House 事务所，新核实 36 家带邮箱；挑 20 家有自雇/个体户服务的，建了 20 封个性化 Gmail 草稿（campaign firms_2026_12_01，未发），CSV 已标 drafted、12-08 起跟进。第 2 批 19 封仍是草稿（owner 说 Gmail 发不出去，原因未查清）。
+**小红书**：owner 已开号并在内置浏览器登录；第一篇（MTD 入门，5 图）由我填好标题/正文/6 个话题，待 owner 确认后发布。
 **等待**：SDST 回复；owner 申请 D-U-N-S、Apple/Play 公司账号、Expo 账号、Vercel bypass 密钥。
 
 ## 2026-11-30（原生 iOS / 安卓 App）
