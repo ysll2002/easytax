@@ -34,6 +34,8 @@
 
 - **申报页数字可以改，但不能脱离 records**（2026-11-15）：owner 要求季度申报页可上传 CSV、预填、每个数字可改；问过合规取舍后，owner 选「改动自动存成调整记录」。不要做「提交页随意改数字、不留记录」的方案（违反 MTD In-Year #6 数字链接要求，影响 HMRC 审批）。submit-quarter 已在服务端校验提交数字 = records 汇总（PR #52），不要去掉。2026-11-21 起已申报季度的记录被锁定（PR #68，API + 数据库触发器），更正放到当前季度，不要解锁或绕过。
 
+- **每日自动生成 SEO 文章 + 「N 天没发布」提醒邮件**（2026-12-01 owner 叫停）：每天发文章没有带来任何帮助（archive 47 天没发布、8 篇草稿积压，也没带来流量）。PR #100（基于 main）去掉 daily-article cron 和 review-alarm 邮件；已发布文章保留。不要再提议恢复每日文章或重开这封邮件；内容方向要做也只能是 owner 点名的单篇。
+
 - ~~改名 MTD Buddy / mtdbuddy（2026-11-25 否决）~~ → **2026-11-27 owner 改主意，已批准**：品牌改为 MTD Buddy，域名 mtdbuddy.com（owner 持有，阿里云 HiChina 注册于 2026-11-24），Kelly Woods（HMRC）已同意、改好后通知她。Vercel 项目已于 2026-11-27 改名 `mtdbuddy`：先把 deploy.yml 改成按 ID 链接（PR #92），所以这次没出问题。旧分支 `claude/rebrand-mtdbuddy`（a72a00a）基于旧代码，不要合，在当前 staging 上重做。
 
 ## 说明：stg-001 —— 发现另一套自动化增长系统

@@ -20,6 +20,8 @@
 **HMRC 核对（Gmail）**：App 询问工单号 2026-ZDU134（自动回执）。年终：WFG726 和 ULJ714 都在 11-25 交了全量 sandbox 证据 + checklist，之后 SDST 没有新回复，仍待审；production 年终仍由 HMRC_PRODUCTION_EOY_APIS 挡着。Paul Anderson 12-01：MTD Buddy 将在本周五（12-04）的 Software Choices 更新中上线。
 **会计公司第 3 批**：再查 900 家 Companies House 事务所，新核实 36 家带邮箱；挑 20 家有自雇/个体户服务的，建了 20 封个性化 Gmail 草稿（campaign firms_2026_12_01，未发），CSV 已标 drafted、12-08 起跟进。核对 Gmail：第 2 批 20 封其实 11-30 都已从 lilingabriel@gmail.com 发出（不是 lin@），CSV 已改 sent、12-07 起跟进。第 3 批 20 封草稿按 owner 要求去掉落款里的「(Finance Panda Limited)」和链接。
 **会计公司邮件效果（GA4 截至 12-01）**：firm_email 来源 0 次访问（firms_2026_11_30、firms_followup_2026_11_27 都是 0）；链接带 UTM 正常、GA4 能记录其他 UTM（gov-finder），所以是真的没人点。无回复、无退信、无自动回复。
+**App 相关**：PR #99 合进 staging（f087b35，部署成功）：新增 /delete-account 页（Play 要求，应用内步骤 + support@ 邮件 + 保留数据说明）、favicon E→M、App 删号文案补充「部分数据按隐私政策保留一段时间」。
+**停每日文章**：owner 叫停每日文章和「N 天没发布」邮件 → PR #100（基于 main，只含这一改动），Vercel 预览通过，**等 owner 明说再合 main**（cron 只在 production 跑）。
 **小红书**：owner 已开号并在内置浏览器登录；第一篇（MTD 入门，5 图）由我填好标题/正文/6 个话题，owner 说「发」后已发布（2026-12-01，发布成功）。下一篇建议隔 2–3 天发笔记 2。
 **等待**：SDST 回复；owner 申请 D-U-N-S、Apple/Play 公司账号、Expo 账号、Vercel bypass 密钥。
 
