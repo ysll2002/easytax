@@ -245,7 +245,10 @@ export async function GET(req: NextRequest) {
     };
   }));
 
-  steps.push(await run('review-alarm', notifyReviewQueue));
+  // The review-alarm email ("nothing has been published for N days") was
+  // switched off on 2026-12-01 at the owner's request, together with the
+  // daily-article cron in vercel.json: daily articles were not bringing
+  // traffic. notifyReviewQueue stays below so it can be re-enabled in one line.
 
   // The rendered-HTML crawl. Before the snapshot, because its result is stored
   // inside the snapshot's payload. `runAudit` catches its own failures, so the
