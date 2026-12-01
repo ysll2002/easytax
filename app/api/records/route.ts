@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'crypto';
-import { auth } from '@/auth';
+import { currentSession } from '@/lib/mobile-session';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { AgentError } from '@/lib/agent';
 import { recordsOwner, ownerFilter } from '@/lib/records-owner';
@@ -30,7 +30,7 @@ const COLUMNS = 'id, txn_date, description, amount, category, expense_bucket, in
 const PROPERTY_ID = /^([0-9a-f-]{36}|[A-Z]{3})$/i;
 
 async function userId() {
-  const session = await auth();
+  const session = await currentSession();
   return session?.user?.profileId ?? null;
 }
 

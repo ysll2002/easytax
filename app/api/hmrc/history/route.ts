@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { recordsOwner } from '@/lib/records-owner';
 import { AgentError } from '@/lib/agent';
-import { auth } from '@/auth';
+import { currentSession } from '@/lib/mobile-session';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 
 // The user's own filings, or with ?clientId= the filings they made as an
 // agent for that client.
 export async function GET(req: NextRequest) {
-  const session = await auth();
+  const session = await currentSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   let clientId: string | null;
