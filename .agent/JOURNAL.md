@@ -15,6 +15,10 @@
 
 ---
 
+## 2026-12-01（owner 对话）
+**今日执行**：owner 发出给 SDST 的 App 询问邮件（主题 "MTD Buddy - adding native iOS and Android apps (MOBILE_APP_VIA_SERVER)"）。发前改了措辞：License-IDs 不说「已同意」，改为「仍在原工单讨论，App 跟随结论」；加了「回复前 App 不调 HMRC production」。
+**等待**：SDST 回复；owner 申请 D-U-N-S、Apple/Play 公司账号、Expo 账号、Vercel bypass 密钥。
+
 ## 2026-11-30（原生 iOS / 安卓 App）
 **今日执行**：owner 要上 App Store 和 Google Play，选了全原生（不是网页套壳）。在 worktree `/Users/linli/clawd/easytax-mobile`、分支 `feat/mobile-app`（未 commit）：
 - 服务端：`/api/mobile/v1/*` 复用网站 route，`lib/mobile-session.ts` 管 App token 和 MOBILE_APP_VIA_SERVER 的 FPH 头；HMRC 回调支持 `state=mobile.*` 跳回 App；生产环境默认不让 App 调 HMRC（`MOBILE_HMRC_ENABLED=1` 才开）。
