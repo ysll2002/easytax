@@ -108,6 +108,8 @@
 
 ## 在飞的分支
 
+- [PR #100](https://github.com/ysll2002/easytax/pull/100)（2026-12-01，**已上线** main `083e361`，owner 授权）：停掉 daily-article cron 和「N 天没发布」提醒邮件。production 现在只剩 /api/cron/daily（08:30）。main 已同步回 staging（PR #101）。staging 上还有 #98（App + /api/mobile）和 #99（/delete-account、M 图标）没进 main。
+- [PR #99](https://github.com/ysll2002/easytax/pull/99)（2026-12-01，**已合进 staging** `f087b35`）：/delete-account 页（Play 要求）、favicon E→M、App 删号文案。待决定：隐私政策「银行流水保留 6 年」和「30 天内删除记录」不一致。
 - [PR #98](https://github.com/ysll2002/easytax/pull/98)（2026-11-30，**已合进 staging** `c2a1882`，staging 部署成功；还没进 main）：原生 iOS/安卓 App（`mobile/`，Expo）+ `/api/mobile/v1`。动了 lib/hmrc.ts（MOBILE_APP_VIA_SERVER 头）和 HMRC 回调（mobile state）；生产默认禁止 App 调 HMRC（`MOBILE_HMRC_ENABLED=1` 等 SDST 回复；**询问邮件 owner 已于 2026-12-01 发出，工单 2026-ZDU134**，问：现有生产应用能否加 MOBILE_APP_VIA_SERVER、Public-Port 可否省略、要不要 sandbox 测试证据）。staging 有 Vercel 保护，App 要连 staging 需 bypass token；登录后页面尚未实测。
 - **HMRC Software Choices 上架（2026-11-16 Paul Anderson 回信）**：本周五（2026-11-20）更新时加入 gov.uk Software Choices。Paul 问列表是否标注无障碍功能 → 已起草回信（Gmail 草稿，答 Yes + 指向 /accessibility，Property Business API 以后找 SDST 带测试证据申请），**待 owner 发**。附了非强制收入类型对应 API 表（UK interest→Individual Savings Income 等）。**stg-010 已修并上线 production（PR #60，2026-11-16）**；PR #39 删掉的 dashboard 不支持收入类型提示也还没确认。
 - **HMRC 工单 2026-RTI609（Bulk Data File List API，关税数据）**：owner 11-14 在 production 应用 EasyTax VIP 上申请过（审批中，所以控制台不显示勾选）。owner 2026-11-16 决定继续申请。sandbox 三个端点已调用成功：TARIFF-DAILY 18:46:00、MONTHLY 18:46:00、ANNUAL 18:46:01 UTC（2026-11-16，HTTP 200，用 staging sandbox app 的 client credentials）。表已全部填完（`hmrc/2026-11-bulk-data-file-list/`）。提交表格的回信草稿 r4324883775115802728 已建（带附件，因附件不能挂在线程回复上，是线程外新草稿，主题同 RTI609），**等 owner 发送**；旧的「撤回」草稿已删。
