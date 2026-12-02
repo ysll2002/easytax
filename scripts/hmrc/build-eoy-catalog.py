@@ -20,7 +20,8 @@ individuals-employments-income-api 2.0 main
 individuals-pensions-income-api 2.0 main
 individuals-state-benefits-api 2.0 main
 individuals-charges-api 3.0 main
-individuals-expenses-api 3.0 main""".splitlines()]
+individuals-expenses-api 3.0 main
+self-employment-business-api 5.0 main""".splitlines()]
 import tempfile
 out=tempfile.mkdtemp()
 for name,v,br in specs:
@@ -51,7 +52,12 @@ APIS={'individual-losses-api':('Individual Losses','7.0'),
 'individuals-pensions-income-api':('Individuals Pensions Income','2.0'),
 'individuals-state-benefits-api':('Individuals State Benefits','2.0'),
 'individuals-charges-api':('Individuals Charges','3.0'),
-'individuals-expenses-api':('Individuals Expenses','3.0')}
+'individuals-expenses-api':('Individuals Expenses','3.0'),
+'self-employment-business-api':('Self Employment Business','5.0')}
+# APIs where only some endpoints belong in the year-end workspace. The
+# Self Employment Business period/cumulative endpoints are the in-year product
+# (lib/hmrc.ts); only its annual submission is year-end.
+ONLY={'self-employment-business-api':re.compile(r'/annual/')}
 def untemplate(t):
   pat=re.compile(r"\{\{#(if|unless) \((enabled|releasedInProduction) ['\"][^'\"]+['\"]\)\}\}((?:(?!\{\{#(?:if|unless)).)*?)\{\{/(?:if|unless)\}\}",re.S)
   while True:
@@ -176,6 +182,7 @@ cat=[]
 for api,(name,ver) in APIS.items():
   app=load(f"{root}/{api}/application.yaml")
   for path,ref in app['paths'].items():
+    if api in ONLY and not ONLY[api].search(path): continue
     pf=os.path.join(root,api,ref['$ref'])
     pd=load(pf)
     for m in ('get','post','put','delete'):
