@@ -17,6 +17,7 @@
 
 ## 2026-12-02（owner 对话）
 **HMRC WFG726（Rekha Sharma）**：年终第二轮检查，除 Self Employment Business 外全部 Okay；缺 SE 年度提交 PUT/GET/DELETE 三个端点。原因：年终 catalog 没收录 SE Business（只在 lib/hmrc.ts 有季度和 PUT annual）。PR #105 合进 staging（1f10596，部署成功）：构建脚本加 self-employment-business-api 5.0（只取 /annual/），workspace 新增「Self-employment annual submission」区；production 仍被 HMRC_PRODUCTION_EOY_APIS 挡着。owner 在 staging 登录 sandbox 后由我跑完三个调用（GK649364B，业务 XBIS12345678901，2025-26，默认场景；STATEFUL 返回 404 MATCHING_RESOURCE_NOT_FOUND 因为示例业务不在 stateful 数据里）：PUT 22:30:36 204 / GET 22:30:51 200 / DELETE 22:31:15 204 UTC。回信草稿 r-7164608804355458577（回复 ULJ714 线程，Rekha 的邮件在这个线程，注明同 WFG726），未发。HMRC 日志只留 30 天：11-25 那轮全量测试约 12-25 过期，要在那之前重跑全部端点。另：Individual Calculations 9.0 已出（8.0 遇到新 calculationReason 会 500），待评估。
+**FPH 月报（production，11 月）**：Developer Hub 显示状态 Advisories，只有两条：Gov-Client-Multi-Factor「Header missing」和 Gov-Vendor-License-IDs「Header required」，各 31/63 个请求（61 ITSA + 2 VAT）。其余 14 个头全部 Correct（含 Public-Port、Vendor-Product-Name 改名后）。都是已知的故意省略，无代码问题。
 
 ## 2026-12-01（owner 对话）
 **今日执行**：owner 发出给 SDST 的 App 询问邮件（主题 "MTD Buddy - adding native iOS and Android apps (MOBILE_APP_VIA_SERVER)"）。发前改了措辞：License-IDs 不说「已同意」，改为「仍在原工单讨论，App 跟随结论」；加了「回复前 App 不调 HMRC production」。
