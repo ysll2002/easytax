@@ -15,6 +15,9 @@
 
 ---
 
+## 2026-12-02（owner 对话）
+**HMRC WFG726（Rekha Sharma）**：年终第二轮检查，除 Self Employment Business 外全部 Okay；缺 SE 年度提交 PUT/GET/DELETE 三个端点。原因：年终 catalog 没收录 SE Business（只在 lib/hmrc.ts 有季度和 PUT annual）。PR #105 合进 staging（1f10596，部署成功）：构建脚本加 self-employment-business-api 5.0（只取 /annual/），workspace 新增「Self-employment annual submission」区；production 仍被 HMRC_PRODUCTION_EOY_APIS 挡着。等 owner 在 staging 用 GK649364B 跑三个调用 → 我从 hmrc_api_log 取时间戳起草回信。HMRC 日志只留 30 天：11-25 那轮全量测试约 12-25 过期，要在那之前重跑全部端点。另：Individual Calculations 9.0 已出（8.0 遇到新 calculationReason 会 500），待评估。
+
 ## 2026-12-01（owner 对话）
 **今日执行**：owner 发出给 SDST 的 App 询问邮件（主题 "MTD Buddy - adding native iOS and Android apps (MOBILE_APP_VIA_SERVER)"）。发前改了措辞：License-IDs 不说「已同意」，改为「仍在原工单讨论，App 跟随结论」；加了「回复前 App 不调 HMRC production」。
 **HMRC 核对（Gmail）**：App 询问工单号 2026-ZDU134（自动回执）。年终：WFG726 和 ULJ714 都在 11-25 交了全量 sandbox 证据 + checklist，之后 SDST 没有新回复，仍待审；production 年终仍由 HMRC_PRODUCTION_EOY_APIS 挡着。Paul Anderson 12-01：MTD Buddy 将在本周五（12-04）的 Software Choices 更新中上线。
