@@ -366,21 +366,24 @@ function QuarterForm() {
                   <div key={f.key}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm" style={{ color: '#4A4035' }}>{f.label}</span>
-                      <button type="button" onMouseEnter={() => setHinted(f.key)} onMouseLeave={() => setHinted(null)}
+                      {/* Out of the tab order: Tab goes box to box. Focusing a box shows its hint instead. */}
+                      <button type="button" tabIndex={-1} onMouseEnter={() => setHinted(f.key)} onMouseLeave={() => setHinted(null)}
                         onClick={() => setHinted(h => h === f.key ? null : f.key)}
                         aria-label={`About ${f.label}`} aria-expanded={hinted === f.key}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#6B6256' }}>
                         <Info size={13} aria-hidden />
                       </button>
                     </div>
+                    <span id={`hint-${f.key}`} className="sr-only">{f.hint}</span>
                     {hinted === f.key && (
-                      <p className="text-xs px-2 py-1 rounded-lg mb-1" style={{ backgroundColor: '#F0EBE1', color: '#4A4035' }}>{f.hint}</p>
+                      <p aria-hidden className="text-xs px-2 py-1 rounded-lg mb-1" style={{ backgroundColor: '#F0EBE1', color: '#4A4035' }}>{f.hint}</p>
                     )}
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: '#6B6256' }}>£</span>
                       <input
                         type="number" min="0" step="0.01" inputMode="decimal"
-                        aria-label={f.label}
+                        aria-label={f.label} aria-describedby={`hint-${f.key}`}
+                        onFocus={() => setHinted(f.key)} onBlur={() => setHinted(h => h === f.key ? null : h)}
                         value={expenses[f.key] ?? ''}
                         placeholder="0.00" disabled={!pulledAt}
                         onChange={e => { const v = e.target.value; setExpenses(x => ({ ...x, [f.key]: v })); setConfirming(false); }}
