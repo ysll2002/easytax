@@ -292,13 +292,13 @@ function QuarterForm() {
             <div className="grid sm:grid-cols-2 gap-2">
               <button type="button"
                 onClick={() => { setShowImport(false); const el = document.getElementById('turnover-input') as HTMLInputElement | null; el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.focus({ preventScroll: true }); }}
-                className="flex items-center gap-2 text-left text-sm font-semibold px-4 py-3 rounded-xl"
-                style={{ backgroundColor: '#FFFFFF', color: '#1C1208', border: '1.5px solid #DDD5C8', cursor: 'pointer' }}>
-                <PenLine size={16} style={{ color: '#A04E1C', flexShrink: 0 }} />
+                className="flex items-center justify-center gap-2 text-sm font-semibold px-4 py-3 rounded-full"
+                style={{ backgroundColor: '#1C1208', color: '#FDFCF8', border: '1.5px solid #1C1208', cursor: 'pointer' }}>
+                <PenLine size={16} style={{ flexShrink: 0 }} />
                 {noRecords || !pulledAt ? 'Type in the figures' : 'Change a figure'}
               </button>
               <button type="button" onClick={() => setShowImport(v => !v)} aria-expanded={showImport}
-                className="flex items-center gap-2 text-left text-sm font-semibold px-4 py-3 rounded-xl"
+                className="flex items-center justify-center gap-2 text-sm font-semibold px-4 py-3 rounded-full"
                 style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', border: '1.5px solid #A04E1C', cursor: 'pointer' }}>
                 <Upload size={16} style={{ flexShrink: 0 }} />
                 Upload a bank statement (CSV)
@@ -326,10 +326,10 @@ function QuarterForm() {
       </div>
 
       <form onSubmit={handleSubmit}>
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 lg:items-start">
 
           {/* Left: form */}
-          <div className="flex-1 space-y-6">
+          <div className="w-full min-w-0 flex-1 space-y-6">
             <div className="p-6 rounded-2xl" style={{ border: '1.5px solid #E8E2DA', backgroundColor: '#FDFCF8' }}>
               <div className="flex items-center gap-2 mb-4">
                 <TrendingUp size={18} color="#4B6A4E" />
@@ -340,7 +340,7 @@ function QuarterForm() {
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold" style={{ color: '#6B6256' }}>£</span>
                   <input
-                    id="turnover-input" type="number" min="0" step="0.01" required inputMode="decimal"
+                    id="turnover-input" type="number" min="0" step="0.01" inputMode="decimal"
                     value={turnover} placeholder="0.00" disabled={!pulledAt}
                     onChange={e => { setTurnover(e.target.value); setConfirming(false); }}
                     className="w-full pl-8 pr-4 py-3.5 rounded-xl text-base font-semibold focus-visible:outline-2 focus-visible:outline-[#A04E1C]"
