@@ -307,7 +307,12 @@
       "vrnHelp": "9 digits, on your VAT certificate. A 'GB' prefix and spaces are fine — we'll tidy it up.",
       "saving": "Saving…",
       "save": "Save",
-      "saved": "✓ Saved"
+      "saved": "✓ Saved",
+      "exportFailed": "The download didn't work. Please try again.",
+      "dataTitle": "Your data",
+      "dataBody": "Download a file with everything MTD Buddy holds about you — profile, tax IDs, records and HMRC filings. Your data is yours to keep and move.",
+      "preparing": "Preparing…",
+      "export": "Download my data"
     },
     "activation": {
       "title": "Finish setting up",
@@ -445,5 +450,123 @@
     "firmName": "Accounting firm name",
     "firmPlaceholder": "e.g. Smith & Co Accountants",
     "firmRequired": "Enter your firm's name."
+  },
+  "filingStatus": {
+    "title": "Filing to HMRC is not open yet",
+    "body": "Everything here works against HMRC's test systems today. Submitting a real return needs HMRC to grant production access, and that review is still in progress — we have not been given a date. You can connect HMRC and add or import your records in the meantime, and none of that has to be redone afterwards.",
+    "done": "We'll email you the day filing opens.",
+    "cta": "Email me when filing opens",
+    "saving": "Saving…",
+    "error": "That didn't save. Please try again."
+  },
+  "contact": {
+    "title": "Contact us",
+    "reply": "We usually reply within one business day.",
+    "sent": "Message sent!",
+    "soon": "We'll be in touch soon.",
+    "close": "Close",
+    "name": "Your name",
+    "email": "Your email",
+    "message": "Your message",
+    "help": "How can we help?",
+    "sending": "Sending…",
+    "send": "Send message",
+    "error": "Something went wrong. Please try again."
+  },
+  "nino": {
+    "length": "Your National Insurance number has 9 characters, for example QQ 12 34 56 A.",
+    "onFile": "National Insurance number saved",
+    "edit": "Edit",
+    "intro": "HMRC needs your National Insurance number for Self Assessment. You'll find it on a payslip, a P60 or a letter from HMRC.",
+    "saving": "Saving…",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "history": {
+    "quarterly": "Quarterly update",
+    "final": "Final declaration",
+    "adjustment": "Adjustment",
+    "finalTitle": "Final Self Assessment · {year}",
+    "adjustmentTitle": "Adjustment · {year}",
+    "submitted": "Submitted {when}",
+    "netProfit": "Net profit",
+    "filed": "Filed",
+    "turnover": "Turnover",
+    "totalExpenses": "Total expenses",
+    "breakdown": "Expense breakdown",
+    "finalDone": "Final declaration sent",
+    "finalDoneBody": "Your Self Assessment for {year} was sent to HMRC on {when}.",
+    "loadError": "Couldn't load your filing history.",
+    "back": "← Self Assessment",
+    "title": "Filing history",
+    "subtitle": "Everything you've sent to HMRC for Self Assessment.",
+    "loading": "Loading…",
+    "emptyTitle": "Nothing sent yet",
+    "emptyBody": "Your quarterly updates and final declarations will show here.",
+    "start": "Start filing →",
+    "taxYear": "Tax year {year}",
+    "count": "{n, plural, one {# submission} other {# submissions}}",
+    "exp": {
+      "costOfGoods": "Cost of goods or materials",
+      "staffCosts": "Staff costs",
+      "travelCosts": "Travel and subsistence",
+      "premisesRunningCosts": "Premises and running costs",
+      "adminCosts": "Admin and office costs",
+      "advertisingCosts": "Advertising and marketing",
+      "professionalFees": "Professional fees",
+      "otherExpenses": "Other allowable expenses"
+    }
+  },
+  "calc": {
+    "running": "HMRC is still working out the calculation. Try again in a moment.",
+    "failed": "Couldn't ask HMRC for a calculation.",
+    "back": "← Self Assessment",
+    "title": "Tax calculation",
+    "intro": "Ask HMRC to work out your tax so far, from what you've sent for {year}.",
+    "taxYear": "Tax year",
+    "calculating": "Calculating…",
+    "cta": "Calculate my tax",
+    "result": "Result — {year}",
+    "incomeTax": "Income Tax",
+    "class4": "Class 4 National Insurance",
+    "total": "Total due",
+    "disclaimer": "This calculation is only based on information HMRC have received about your income and expenses to {date}. This may change as we receive further information about you during the tax year.",
+    "note": "This is HMRC's current view of your Self Assessment. It's an estimate — you can ask for an updated calculation any time before the final declaration deadline."
+  },
+  "connectHmrc": {
+    "back": "← Back",
+    "title": "Connect HMRC",
+    "intro": "You'll go to HMRC's secure website to sign in with your Government Gateway details and allow MTD Buddy to see your Self Assessment.",
+    "access": "What we can see",
+    "a1": "Your Self Assessment obligations and deadlines",
+    "a2": "VAT obligations and returns",
+    "a3": "Income and employment records (P60, P45)",
+    "a4": "Returns you've already sent",
+    "error": "Error",
+    "cta": "Sign in with HMRC Government Gateway →",
+    "privacy": "You type your details on HMRC's site — MTD Buddy never sees your password."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Your account preferences",
+    "emailTitle": "Email reminders",
+    "emailDesc": "Get reminders before tax deadlines",
+    "twoFaTitle": "Two-step sign-in",
+    "twoFaDesc": "Add an extra layer of security",
+    "shareTitle": "Usage data",
+    "shareDesc": "Help improve MTD Buddy with anonymous usage data"
+  },
+  "agentHome": {
+    "unavailableTitle": "Agent clients",
+    "unavailableBody": "Filing for clients as an agent isn't open yet. It opens once HMRC gives MTD Buddy production access for agent services."
+  },
+  "agentStatus": {
+    "none": "Not requested",
+    "pending": "Waiting for client",
+    "authorised": "Authorised",
+    "rejected": "Declined by client",
+    "expired": "Request expired",
+    "cancelled": "Request cancelled",
+    "deauthorised": "No longer authorised"
   }
 }

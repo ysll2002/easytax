@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { MessageCircle, X, Send, CheckCircle2 } from 'lucide-react';
@@ -10,6 +11,7 @@ export default function ContactWidget() {
   // in a box that size it covers the answer. The root layout mounts this on
   // every route, so the opt-out has to live here.
   const pathname = usePathname();
+  const t = useTranslations('contact');
 
   const [open,       setOpen]       = useState(false);
   const [name,       setName]       = useState('');
@@ -33,7 +35,7 @@ export default function ContactWidget() {
       if (d.error) { setError(d.error); return; }
       setSent(true);
     } catch {
-      setError('Something went wrong. Please try again.');
+      setError(t('error'));
     } finally {
       setSubmitting(false);
     }
@@ -53,7 +55,7 @@ export default function ContactWidget() {
       {/* Floating button */}
       <button
         onClick={() => setOpen(o => !o)}
-        aria-label="Contact us"
+        aria-label={t('title')}
         style={{
           position: 'fixed', bottom: '1.5rem', right: '1.5rem', zIndex: 50,
           width: 52, height: 52, borderRadius: '50%',
@@ -79,8 +81,8 @@ export default function ContactWidget() {
         }}>
           {/* Header */}
           <div style={{ backgroundColor: '#1C1208', padding: '16px 20px' }}>
-            <p style={{ margin: 0, color: '#FDFCF8', fontWeight: 700, fontSize: '0.95rem' }}>Contact us</p>
-            <p style={{ margin: '2px 0 0', color: '#A89D90', fontSize: '0.75rem' }}>We usually reply within one business day.</p>
+            <p style={{ margin: 0, color: '#FDFCF8', fontWeight: 700, fontSize: '0.95rem' }}>{t('title')}</p>
+            <p style={{ margin: '2px 0 0', color: '#A89D90', fontSize: '0.75rem' }}>{t('reply')}</p>
           </div>
 
           {/* Body */}
@@ -88,10 +90,10 @@ export default function ContactWidget() {
             {sent ? (
               <div style={{ textAlign: 'center', padding: '20px 0' }}>
                 <CheckCircle2 size={40} color="#4B6A4E" style={{ margin: '0 auto 12px' }} />
-                <p style={{ fontWeight: 700, color: '#1C1208', marginBottom: 4 }}>Message sent!</p>
-                <p style={{ color: '#6B6256', fontSize: '0.85rem' }}>We&apos;ll be in touch soon.</p>
+                <p style={{ fontWeight: 700, color: '#1C1208', marginBottom: 4 }}>{t('sent')}</p>
+                <p style={{ color: '#6B6256', fontSize: '0.85rem' }}>{t('soon')}</p>
                 <button onClick={handleClose} style={{ marginTop: 16, fontSize: '0.85rem', color: '#A04E1C', background: 'none', border: 'none', cursor: 'pointer' }}>
-                  Close
+                  {t('close')}
                 </button>
               </div>
             ) : (
@@ -99,19 +101,19 @@ export default function ContactWidget() {
                 {error && (
                   <p style={{ fontSize: '0.8rem', color: '#B3261E', margin: 0 }}>{error}</p>
                 )}
-                <input autoComplete="name" aria-label="Your name"
+                <input autoComplete="name" aria-label={t('name')}
                   required value={name} onChange={e => setName(e.target.value)}
-                  placeholder="Your name"
+                  placeholder={t('name')}
                   style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #E8E2DA', fontSize: '0.875rem', outline: 'none', color: '#1C1208', backgroundColor: '#FFFFFF' }}
                 />
-                <input autoComplete="email" aria-label="Your email"
+                <input autoComplete="email" aria-label={t('email')}
                   required type="email" value={email} onChange={e => setEmail(e.target.value)}
-                  placeholder="Your email"
+                  placeholder={t('email')}
                   style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #E8E2DA', fontSize: '0.875rem', outline: 'none', color: '#1C1208', backgroundColor: '#FFFFFF' }}
                 />
-                <textarea aria-label="Your message"
+                <textarea aria-label={t('message')}
                   required value={message} onChange={e => setMessage(e.target.value)}
-                  placeholder="How can we help?"
+                  placeholder={t('help')}
                   rows={4}
                   style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #E8E2DA', fontSize: '0.875rem', outline: 'none', color: '#1C1208', resize: 'none', backgroundColor: '#FFFFFF', fontFamily: 'inherit' }}
                 />
@@ -125,8 +127,8 @@ export default function ContactWidget() {
                   }}
                 >
                   {submitting
-                    ? <><div style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid white', borderTopColor: 'transparent', animation: 'spin 0.6s linear infinite' }} /> Sending…</>
-                    : <><Send size={14} /> Send message</>}
+                    ? <><div style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid white', borderTopColor: 'transparent', animation: 'spin 0.6s linear infinite' }} /> {t('sending')}</>
+                    : <><Send size={14} /> {t('send')}</>}
                 </button>
               </form>
             )}

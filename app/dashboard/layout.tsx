@@ -1,4 +1,5 @@
 import { auth } from '@/auth';
+import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session) redirect('/login');
+  const tf = await getTranslations('footer');
 
   const user = session.user;
   // Agent accounts get the agent dashboard only where agent mode is open.
@@ -91,7 +93,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <footer style={{ padding: '2rem 1.5rem 3rem', borderTop: '1px solid #EEE4D3', marginTop: '3rem', color: '#6B6256', fontSize: '0.75rem', lineHeight: 1.5 }}>
           <div style={{ maxWidth: '52rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <p>
-              <Link href="/accessibility" style={{ color: '#A04E1C', textDecoration: 'underline' }}>Accessibility statement</Link>
+              <Link href="/accessibility" style={{ color: '#A04E1C', textDecoration: 'underline' }}>{tf('accessibility')}</Link>
             </p>
           </div>
         </footer>

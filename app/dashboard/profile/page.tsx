@@ -41,7 +41,7 @@ export default function ProfilePage() {
       a.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setError('Export failed — please try again.');
+      setError(t('exportFailed'));
     } finally {
       setExporting(false);
     }
@@ -106,10 +106,10 @@ export default function ProfilePage() {
 
       <div className="p-6 rounded-2xl mb-6" style={{ backgroundColor: '#FDFCF8', border: '1px solid #DDD5C8' }}>
         <h2 style={{ fontFamily: 'var(--font-display), Playfair Display, Georgia, serif', fontWeight: 700, color: '#1C1208', marginBottom: '0.25rem' }}>
-          Your data
+          {t('dataTitle')}
         </h2>
         <p className="text-sm mb-4" style={{ color: '#6B6256' }}>
-          Download a JSON archive of everything MTD Buddy holds on you — profile, tax IDs, business records, HMRC filings. Your business data is yours to keep and move.
+          {t('dataBody')}
         </p>
         <button
           type="button"
@@ -118,7 +118,7 @@ export default function ProfilePage() {
           className="px-6 py-2.5 rounded-full text-sm font-medium"
           style={{ backgroundColor: '#1C1208', color: '#FDFCF8', opacity: exporting ? 0.6 : 1, cursor: exporting ? 'wait' : 'pointer' }}
         >
-          {exporting ? 'Preparing…' : 'Export my data'}
+          {exporting ? t('preparing') : t('export')}
         </button>
       </div>
 
