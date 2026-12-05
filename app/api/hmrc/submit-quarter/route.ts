@@ -8,7 +8,7 @@ import { submitAsAgent } from '@/lib/agent-filing';
 import { figuresMatchRecords, quarterlyFigures } from '@/lib/records-check';
 
 const mismatch = (reason: string) => NextResponse.json({
-  error: `${reason} Refill the figures from your records and try again.`,
+  error: `${reason} Reload the page to fill the figures in from your records again, then try again.`,
   code: 'figures_do_not_match_records',
 }, { status: 409 });
 
