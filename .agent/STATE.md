@@ -108,6 +108,7 @@
 
 ## 在飞的分支
 
+- [PR #106](https://github.com/ysll2002/easytax/pull/106)（2026-12-05，**已合进 staging** `c74fe98`，已在 staging 实测）：sandbox 显示「Test data」横幅、付款显示「Test charge」；一年以前到期的欠款折叠进「Earlier balance」。staging 比 production（`51fd1d1`）多 #105、#106。
 - [PR #105](https://github.com/ysll2002/easytax/pull/105)（2026-12-02，**已合进 staging** `1f10596`）：年终 workspace 加 SE 年度提交 PUT/GET/DELETE（WFG726 第二轮唯一缺口）。SE 年度三个端点已在 sandbox 调用成功（12-02 22:30 UTC），回信草稿待 owner 发。全量测试日志 ~12-25 过期，需重跑。
 - **Production = main = staging**（2026-12-01，main `51fd1d1`）：#102 发布 App 接口 /api/mobile/v1 + /delete-account + M 图标；#103 修 .vercelignore（之前把 app/api/mobile 也排除了）。App 调 HMRC 在 production 关着（MOBILE_HMRC_ENABLED 未设）。App 登录后页面仍未用真实账号测过。
 - [PR #100](https://github.com/ysll2002/easytax/pull/100)（2026-12-01，**已上线** main `083e361`，owner 授权）：停掉 daily-article cron 和「N 天没发布」提醒邮件。production 现在只剩 /api/cron/daily（08:30）。main 已同步回 staging（PR #101）。staging 上还有 #98（App + /api/mobile）和 #99（/delete-account、M 图标）没进 main。
