@@ -64,7 +64,7 @@ export default function AdjustmentsPage() {
   const yearParam = params.get('taxYear');
   const taxYear   = yearParam && /^\d{4}-\d{2}$/.test(yearParam) ? yearParam : currentTaxYear();
   const fromYearEnd = params.get('from') === 'year-end';
-  const backHref  = fromYearEnd ? '/dashboard/individual/year-end' : '/dashboard/individual/tasks';
+  const backHref  = fromYearEnd ? '/dashboard/individual/year-end' : '/dashboard/individual';
   const [submitting, setSubmitting] = useState(false);
   const [error, setError]           = useState('');
 
@@ -133,7 +133,7 @@ export default function AdjustmentsPage() {
       });
       const d = await res.json();
       if (d.error) { setError(d.error); return; }
-      router.push(fromYearEnd ? backHref : '/dashboard/individual/tasks?adjustments=done');
+      router.push(backHref);
     } finally {
       setSubmitting(false);
     }
@@ -250,7 +250,7 @@ export default function AdjustmentsPage() {
 
         <p className="text-xs text-center mt-3" style={{ color: '#6B6256' }}>
           You can skip this step if you have no adjustments or additional income to declare.{' '}
-          <Link href="/dashboard/individual/tasks?adjustments=done" style={{ color: '#A04E1C' }}>Skip →</Link>
+          <Link href="/dashboard/individual" style={{ color: '#A04E1C' }}>Skip →</Link>
         </p>
       </form>
     </div>
