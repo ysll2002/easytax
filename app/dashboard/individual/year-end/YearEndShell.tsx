@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import YearEndClient, { lastEndedTaxYear } from './YearEndClient';
-import EoyWorkspace from './EoyWorkspace';
+import OtherIncome from './OtherIncome';
 
 // One flow: the guided final declaration. Other income for the year (property,
 // employment, pensions, losses and so on) is entered inside it, in step 3.
@@ -40,8 +40,8 @@ export default function YearEndShell({ clientId, initialTaxYear, sandbox, declar
             <input type="text" inputMode="numeric" value={taxYear} onChange={e => setTaxYear(e.target.value.trim())}
               style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.75rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem', width: '7rem' }} />
           </label>
-          <div className="max-w-4xl">
-            <EoyWorkspace taxYear={taxYear} clientId={clientId} />
+          <div className="max-w-3xl">
+            <OtherIncome taxYear={taxYear} clientId={clientId} sandbox={sandbox} />
           </div>
         </>
       )}
