@@ -40,7 +40,7 @@ const ITEMS: Item[] = [
   { key: 'pensions', label: 'A pension from abroad', render: p => <PlainForm topic={FOREIGN_PENSIONS} {...p} /> },
   { key: 'expenses', label: 'Work expenses your employer did not pay back', render: p => <PlainForm topic={EXPENSES} {...p} /> },
   { key: 'hicbc', label: 'Child Benefit, when you or your partner had income over £60,000', render: p => <PlainForm topic={CHILD_BENEFIT} {...p} /> },
-  { key: 'winter-fuel', label: 'Winter Fuel Payment, when your income was over £35,000', fromYear: '2025-26', render: p => <PlainForm topic={WINTER_FUEL} {...p} /> },
+  { key: 'winter-fuel', label: 'Winter Fuel Payment, when your income was over £35,000', fromYear: '2026-27', render: p => <PlainForm topic={WINTER_FUEL} {...p} /> },
   { key: 'pension-charges', label: 'Pension savings over your annual allowance', render: p => <PlainForm topic={PENSION_CHARGES} {...p} /> },
   { key: 'losses', label: 'A business loss, or losses from earlier years', fromYear: '2026-27', render: p => <PlainForm topic={LOSSES} {...p} /> },
   { key: 'liability', label: 'A loss from the next tax year carried back to this one', fromYear: '2026-27', render: p => <PlainForm topic={LIABILITY} {...p} /> },

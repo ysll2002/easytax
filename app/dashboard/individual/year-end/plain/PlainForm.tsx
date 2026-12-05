@@ -213,6 +213,11 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
       {topic.business && businesses !== null && businesses.length === 0 && (
         <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{topic.noBusiness ?? 'HMRC has no matching business for you.'}</p>
       )}
+      {/* The sandbox test user has no property business: let testers name one. */}
+      {cat.sandbox && topic.business && businesses !== null && businesses.length === 0 && (
+        <SandboxBusiness onUse={id => setBusinesses([{ businessId: id, tradingName: 'Sandbox test business' }])}
+          onPick={setBusinessId} placeholder={topic.business === 'foreign-property' ? 'XFIS12345678901' : 'XPIS12345678901'} />
+      )}
       {topic.business && businesses && businesses.length > 1 && (
         <label className="block mb-3" style={{ maxWidth: '22rem' }}>
           <span style={ui.lbl}>Which business</span>
@@ -319,6 +324,19 @@ function FieldInput({ f, value, onChange, disabled, idBase, propertyOptions }: {
       <label htmlFor={id} style={ui.lbl}>{f.label}{f.kind === 'money' ? ' (£)' : ''}{!f.required && f.kind !== 'money' ? ' (optional)' : ''}</label>
       {f.hint && <span style={ui.hint}>{f.hint}</span>}
       {control}
+    </div>
+  );
+}
+
+function SandboxBusiness({ onUse, onPick, placeholder }: { onUse: (id: string) => void; onPick: (id: string) => void; placeholder: string }) {
+  const [id, setId] = useState(placeholder);
+  return (
+    <div className="flex items-end gap-3 mb-3">
+      <label htmlFor="sbx-business" style={{ flex: 1, maxWidth: '18rem' }}>
+        <span style={ui.lbl}>Business ID (sandbox testing)</span>
+        <input id="sbx-business" style={ui.input} value={id} onChange={e => setId(e.target.value.trim())} />
+      </label>
+      <button type="button" style={ui.secondaryBtn} onClick={() => { if (/^[A-Z0-9]{15}$/i.test(id)) { onUse(id); onPick(id); } }}>Use it</button>
     </div>
   );
 }

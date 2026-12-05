@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PlainForm from './PlainForm';
 import { FOREIGN_PROPERTY } from './topics';
-import { useCall, errorText, isNotFound, ui, COUNTRIES } from './api';
+import { useCall, useCatalog, errorText, isNotFound, ui, COUNTRIES } from './api';
 
 // Rent from property abroad. Up to 2025-26 HMRC takes the yearly figures per
 // country; from 2026-27 per property, so the properties are listed (and can be
@@ -25,6 +25,7 @@ export default function ForeignProperty({ taxYear, qs }: { taxYear: string; qs: 
   const byProperty = taxYear >= '2026-27';
   const topic = useMemo(() => FOREIGN_PROPERTY(byProperty), [byProperty]);
   const call = useCall(qs, taxYear);
+  const { cat } = useCatalog(qs);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [props, setProps] = useState<[string, string][] | null>(null);
   const [adding, setAdding] = useState(false);
@@ -39,9 +40,10 @@ export default function ForeignProperty({ taxYear, qs }: { taxYear: string; qs: 
     call('business-details-get-list-all-businesses').then(r => {
       const b = ((r.body as { listOfBusinesses?: { businessId: string; typeOfBusiness?: string }[] } | null)?.listOfBusinesses ?? [])
         .find(x => x.typeOfBusiness === 'foreign-property');
-      setBusinessId(b?.businessId ?? '');
+      // The sandbox test user has no foreign property business; use a test ID there.
+      setBusinessId(b?.businessId ?? (cat?.sandbox ? 'XFIS12345678901' : ''));
     });
-  }, [call, byProperty]);
+  }, [call, byProperty, cat?.sandbox]);
 
   const loadProps = useCallback(async () => {
     if (!businessId) { setProps([]); return; }

@@ -142,11 +142,12 @@ export const CHILD_BENEFIT: Topic = {
 
 export const WINTER_FUEL: Topic = {
   key: 'winter-fuel', title: 'Winter Fuel Payment when your income was over £35,000',
-  intro: 'From winter 2025, HMRC takes the Winter Fuel Payment back from people with income over £35,000.',
+  intro: 'HMRC takes the Winter Fuel Payment back from people with income over £35,000.',
+  needsYearEnd: true,
   get: 'individuals-charges-get-retrieve-winter-fuel-payment', getQuery: { source: 'latest' },
   put: 'individuals-charges-put-create-or-amend-winter-fuel-payment',
   del: 'individuals-charges-delete-delete-winter-fuel-payment',
-  fields: [{ path: 'winterFuelPayment', kind: 'money', label: 'Winter Fuel Payment you received', required: true }],
+  fields: [{ path: 'winterFuelPayment', kind: 'money', label: 'Winter Fuel Payment you received', required: true, hint: 'The amount on your payment letter. Enter 0 if you didn\u2019t get one.' }],
 };
 
 export const PENSION_CHARGES: Topic = {

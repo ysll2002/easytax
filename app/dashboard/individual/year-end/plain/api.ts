@@ -36,14 +36,18 @@ export function useCatalog(qs: string) {
 export function useCall(qs: string, taxYear: string) {
   return useCallback(async (endpoint: string, params: Record<string, string> = {}, body?: unknown, query?: Record<string, string>): Promise<CallOut> => {
     try {
-      const r = await hmrcFetch(`/api/hmrc/eoy${qs}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ endpoint, params: { taxYear, ...params }, body, query }),
-      });
-      const d = await r.json().catch(() => ({ error: `Unexpected response (${r.status})` }));
-      if (d.error && d.status === undefined) return { ok: false, status: r.status, body: null, error: d.error };
-      return { ok: !!d.ok, status: d.status, body: d.body };
+      // HMRC limits how fast software may call it (429): wait and try again.
+      for (let attempt = 0; ; attempt++) {
+        const r = await hmrcFetch(`/api/hmrc/eoy${qs}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint, params: { taxYear, ...params }, body, query }),
+        });
+        const d = await r.json().catch(() => ({ error: `Unexpected response (${r.status})` }));
+        if (d.status === 429 && attempt < 4) { await new Promise(res => setTimeout(res, 800 * (attempt + 1) + Math.random() * 600)); continue; }
+        if (d.error && d.status === undefined) return { ok: false, status: r.status, body: null, error: d.error };
+        return { ok: !!d.ok, status: d.status, body: d.body };
+      }
     } catch (err) {
       return { ok: false, status: 0, body: null, error: err instanceof Error ? err.message : String(err) };
     }
