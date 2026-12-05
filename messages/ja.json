@@ -371,7 +371,11 @@
       "checkOwed": "確認 →",
       "subPaymentOwed": "Self Assessment {taxYear} · HMRC によると {amount} の支払いがあります",
       "titleOtherCharge": "Self Assessment の請求",
-      "nothingToPay": "HMRC によると、現在お支払いいただくものはありません。"
+      "nothingToPay": "HMRC によると、現在お支払いいただくものはありません。",
+      "testCharge": "テスト用の請求",
+      "sandboxNote": "テストデータ：このアカウントは HMRC のサンドボックスに接続されているため、ここに表示されるタスク・日付・金額はテスト用に HMRC が作成した架空のものです。実際の請求ではありません。",
+      "groupEarlier": "以前の残高",
+      "earlierNote": "HMRC ではまだ未払いと表示されていますが、期限は1年以上前で、この一覧の対象期間より前のものです。HMRC アカウントでご確認ください。"
     }
   },
   "footer": {

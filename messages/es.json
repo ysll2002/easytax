@@ -371,7 +371,11 @@
       "checkOwed": "Consultar →",
       "subPaymentOwed": "Self Assessment {taxYear} · {amount} pendiente según HMRC",
       "titleOtherCharge": "Cargo de Self Assessment",
-      "nothingToPay": "Según HMRC, ahora mismo no tienes nada que pagar."
+      "nothingToPay": "Según HMRC, ahora mismo no tienes nada que pagar.",
+      "testCharge": "Cargo de prueba",
+      "sandboxNote": "Datos de prueba: esta cuenta está conectada al sandbox de HMRC, así que estas tareas, fechas e importes son ficticios, creados por HMRC para pruebas. Nada de esto es una factura real.",
+      "groupEarlier": "Saldo anterior",
+      "earlierNote": "HMRC todavía los muestra como pendientes, pero vencieron hace más de un año, antes del periodo que cubre esta lista. Revísalos en tu cuenta de HMRC."
     }
   },
   "footer": {

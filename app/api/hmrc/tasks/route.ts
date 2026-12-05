@@ -33,6 +33,9 @@ export type Task = {
   // reminder with no amount when MTD Buddy cannot see the account ('reminder').
   amount?: number;
   source?: 'hmrc' | 'reminder';
+  // A charge HMRC still shows as owed that fell due more than a year ago,
+  // before the window the task list covers. Shown in its own group.
+  earlier?: boolean;
 };
 
 // Self Assessment Accounts is used against the live API only once HMRC has
@@ -170,5 +173,6 @@ export async function GET() {
 
   // payments: 'hmrc' means the payment tasks are what HMRC says is owed, so
   // none of them means nothing to pay.
-  return NextResponse.json({ tasks: unique, payments: paymentsSource });
+  // sandbox: the data is HMRC's test data, not this person's real record.
+  return NextResponse.json({ tasks: unique, payments: paymentsSource, sandbox: !IS_HMRC_PRODUCTION });
 }
