@@ -103,7 +103,7 @@ export async function GET() {
             dueDate:       ob.dueDate,
             status:        taskStatus(ob.dueDate, completed),
             completedDate: ob.receivedDate,
-            actionHref:    `/dashboard/individual/year-end`,
+            actionHref:    `/dashboard/individual/year-end?taxYear=${taxYear}`,
             taxYear,
           });
         } else {
@@ -178,7 +178,7 @@ export async function GET() {
       const due = `${y + 2}-01-31`;
       if (today < `${y}-04-06` || today > due) continue;
       const fromHmrc = tasks.find(t => t.type === 'sa_filing' && t.taxYear === taxYear);
-      if (fromHmrc) { fromHmrc.actionHref = '/dashboard/individual/year-end'; break; }
+      if (fromHmrc) { fromHmrc.actionHref = `/dashboard/individual/year-end?taxYear=${taxYear}`; break; }
       tasks.push({
         id:         `sa-filing-${taxYear}`,
         type:       'sa_filing',
@@ -186,7 +186,7 @@ export async function GET() {
         subtitle:   `Tax year ${taxYear} · Due ${new Date(due).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`,
         dueDate:    due,
         status:     taskStatus(due, false),
-        actionHref: '/dashboard/individual/year-end',
+        actionHref: `/dashboard/individual/year-end?taxYear=${taxYear}`,
         taxYear,
       });
       break;
