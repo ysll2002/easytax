@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import EoyWorkspace from './EoyWorkspace';
 import YourJobs from './YourJobs';
 import PlainForm from './plain/PlainForm';
@@ -17,49 +18,51 @@ import {
 // HMRC's testing.
 
 type Item = {
+  /** Label: yearEnd.oi.<key>. */
   key: string;
-  label: string;
   /** First tax year HMRC takes it for. */
   fromYear?: string;
   render: (p: { taxYear: string; qs: string; clientId?: string }) => React.ReactNode;
 };
 
 const ITEMS: Item[] = [
-  { key: 'employment', label: 'Pay from a job, or a workplace pension paid through PAYE',
+  { key: 'employment',
     render: ({ taxYear, clientId }) => <YourJobs taxYear={taxYear} clientId={clientId} /> },
-  { key: 'uk-property', label: 'Rent from property in the UK',
+  { key: 'uk-property',
     render: ({ taxYear, qs, clientId }) => taxYear < '2025-26'
-      ? <Detailed taxYear={taxYear} clientId={clientId} only={['historic-fhl']} note="For years before 2025-26 HMRC uses older forms." />
+      ? <Detailed taxYear={taxYear} clientId={clientId} only={['historic-fhl']} olderForms />
       : <PlainForm topic={UK_PROPERTY} taxYear={taxYear} qs={qs} /> },
-  { key: 'foreign-property', label: 'Rent from property outside the UK',
+  { key: 'foreign-property',
     render: ({ taxYear, qs, clientId }) => taxYear < '2025-26'
-      ? <Detailed taxYear={taxYear} clientId={clientId} only={['foreign-property']} note="For years before 2025-26 HMRC uses older forms." />
+      ? <Detailed taxYear={taxYear} clientId={clientId} only={['foreign-property']} olderForms />
       : <ForeignProperty taxYear={taxYear} qs={qs} /> },
-  { key: 'benefits', label: 'State Pension or other taxable state benefits, such as Jobseeker’s Allowance',
+  { key: 'benefits',
     render: ({ taxYear, qs }) => <StateBenefits taxYear={taxYear} qs={qs} /> },
-  { key: 'pensions', label: 'A pension from abroad', render: p => <PlainForm topic={FOREIGN_PENSIONS} {...p} /> },
-  { key: 'expenses', label: 'Work expenses your employer did not pay back', render: p => <PlainForm topic={EXPENSES} {...p} /> },
-  { key: 'hicbc', label: 'Child Benefit, when you or your partner had income over £60,000', render: p => <PlainForm topic={CHILD_BENEFIT} {...p} /> },
-  { key: 'winter-fuel', label: 'Winter Fuel Payment, when your income was over £35,000', fromYear: '2026-27', render: p => <PlainForm topic={WINTER_FUEL} {...p} /> },
-  { key: 'pension-charges', label: 'Pension savings over your annual allowance', render: p => <PlainForm topic={PENSION_CHARGES} {...p} /> },
-  { key: 'losses', label: 'A business loss, or losses from earlier years', fromYear: '2026-27', render: p => <PlainForm topic={LOSSES} {...p} /> },
-  { key: 'liability', label: 'A loss from the next tax year carried back to this one', fromYear: '2026-27', render: p => <PlainForm topic={LIABILITY} {...p} /> },
-  { key: 'other-expenses', label: 'Trade union payments for death benefits, or patent royalties you paid', render: p => <PlainForm topic={OTHER_EXPENSES} {...p} /> },
+  { key: 'pensions', render: p => <PlainForm topic={FOREIGN_PENSIONS} {...p} /> },
+  { key: 'expenses', render: p => <PlainForm topic={EXPENSES} {...p} /> },
+  { key: 'hicbc', render: p => <PlainForm topic={CHILD_BENEFIT} {...p} /> },
+  { key: 'winter-fuel', fromYear: '2026-27', render: p => <PlainForm topic={WINTER_FUEL} {...p} /> },
+  { key: 'pension-charges', render: p => <PlainForm topic={PENSION_CHARGES} {...p} /> },
+  { key: 'losses', fromYear: '2026-27', render: p => <PlainForm topic={LOSSES} {...p} /> },
+  { key: 'liability', fromYear: '2026-27', render: p => <PlainForm topic={LIABILITY} {...p} /> },
+  { key: 'other-expenses', render: p => <PlainForm topic={OTHER_EXPENSES} {...p} /> },
 ];
 
 // What HMRC's detailed forms cover beyond the plain screens.
 const DETAILED_SECTIONS = ['uk-property', 'foreign-property', 'historic-fhl', 'employment', 'expenses', 'pensions', 'benefits', 'losses', 'charges', 'liability'];
 
-function Detailed({ taxYear, clientId, only, note }: { taxYear: string; clientId?: string; only: string[]; note?: string }) {
+function Detailed({ taxYear, clientId, only, olderForms }: { taxYear: string; clientId?: string; only: string[]; olderForms?: boolean }) {
+  const t = useTranslations('yearEnd');
   return (
     <div>
-      {note && <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{note}</p>}
+      {olderForms && <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{t('olderForms')}</p>}
       <EoyWorkspace taxYear={taxYear} clientId={clientId} only={only} />
     </div>
   );
 }
 
 export default function OtherIncome({ taxYear, clientId, sandbox }: { taxYear: string; clientId?: string; sandbox: boolean }) {
+  const t = useTranslations('yearEnd');
   const qs = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
   const [picked, setPicked] = useState<string[]>([]);
   const [none, setNone] = useState(false);
@@ -72,26 +75,26 @@ export default function OtherIncome({ taxYear, clientId, sandbox }: { taxYear: s
   return (
     <div>
       <fieldset>
-        <legend className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>In {taxYear}, did you have any of these?</legend>
+        <legend className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>{t('oiQuestion', { year: taxYear })}</legend>
         <div className="flex flex-col gap-2">
           {items.map(it => (
             <label key={it.key} className="flex items-start gap-2 text-sm" style={{ color: '#1C1208' }}>
               <input type="checkbox" className="mt-1" checked={picked.includes(it.key)} onChange={() => toggle(it.key)} />
-              {it.label}
+              {t(`oi.${it.key}`)}
             </label>
           ))}
           <label className="flex items-start gap-2 text-sm font-semibold" style={{ color: '#1C1208' }}>
             <input type="checkbox" className="mt-1" checked={none} onChange={() => { setNone(n => !n); setPicked([]); }} />
-            None of these
+            {t('oiNone')}
           </label>
         </div>
       </fieldset>
 
-      {none && <p className="text-sm mt-3" style={{ color: '#4B6A4E' }}>Nothing else to add. Go on to step 4.</p>}
+      {none && <p className="text-sm mt-3" style={{ color: '#4B6A4E' }}>{t('oiNoneNote')}</p>}
 
       {chosen.map(it => (
         <section key={it.key} className="mt-5 pt-5" style={{ borderTop: '1px solid #E8E2DA' }} aria-labelledby={`oi-${it.key}`}>
-          {it.key !== 'employment' && <h3 id={`oi-${it.key}`} className="text-base font-semibold mb-2" style={{ color: '#1C1208' }}>{it.label}</h3>}
+          {it.key !== 'employment' && <h3 id={`oi-${it.key}`} className="text-base font-semibold mb-2" style={{ color: '#1C1208' }}>{t(`oi.${it.key}`)}</h3>}
           {it.render({ taxYear, qs, clientId })}
         </section>
       ))}
@@ -99,7 +102,7 @@ export default function OtherIncome({ taxYear, clientId, sandbox }: { taxYear: s
       <div className="mt-6 flex flex-col gap-2 items-start">
         <button type="button" onClick={() => setDetailed(d => !d)} aria-expanded={detailed} className="text-xs font-semibold"
           style={{ color: '#6B6256', textDecoration: 'underline', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
-          {detailed ? 'Hide HMRC’s detailed forms' : 'Something not covered here? Use HMRC’s detailed forms'}
+          {detailed ? t('hideDetailed') : t('showDetailed')}
         </button>
         {detailed && <div className="mt-2 w-full"><EoyWorkspace taxYear={taxYear} clientId={clientId} only={DETAILED_SECTIONS} /></div>}
 

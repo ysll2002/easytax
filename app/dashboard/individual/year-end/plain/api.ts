@@ -1,7 +1,9 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { hmrcFetch } from '@/lib/hmrc-client';
 import type { Endpoint } from '@/lib/hmrc-eoy/catalog';
+import type { Field, Topic } from './topics';
 
 // Shared plumbing for the plain year-end screens. Every call goes through
 // /api/hmrc/eoy, the same route as the full workspace, so the NINO, agent
@@ -88,18 +90,54 @@ export function money(v: string): number | null {
   return v.trim() !== '' && Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
 }
 
-// ISO 3166-1 alpha-3, as HMRC wants. The most common countries for UK
+// ISO 3166-1 alpha-3, as HMRC wants, with the English name and the alpha-2
+// code used to show the name in the page language (useCountryName). The most common countries for UK
 // taxpayers; anything else can be typed as a code.
-export const COUNTRIES: [string, string][] = [
-  ['AUS', 'Australia'], ['AUT', 'Austria'], ['BEL', 'Belgium'], ['BGD', 'Bangladesh'], ['BGR', 'Bulgaria'],
-  ['BRA', 'Brazil'], ['CAN', 'Canada'], ['CHE', 'Switzerland'], ['CHN', 'China'], ['CYP', 'Cyprus'],
-  ['CZE', 'Czechia'], ['DEU', 'Germany'], ['DNK', 'Denmark'], ['ESP', 'Spain'], ['EST', 'Estonia'],
-  ['FIN', 'Finland'], ['FRA', 'France'], ['GHA', 'Ghana'], ['GRC', 'Greece'], ['HKG', 'Hong Kong'],
-  ['HRV', 'Croatia'], ['HUN', 'Hungary'], ['IND', 'India'], ['IRL', 'Ireland'], ['ISR', 'Israel'],
-  ['ITA', 'Italy'], ['JAM', 'Jamaica'], ['JPN', 'Japan'], ['KEN', 'Kenya'], ['LKA', 'Sri Lanka'],
-  ['LTU', 'Lithuania'], ['LVA', 'Latvia'], ['MLT', 'Malta'], ['MYS', 'Malaysia'], ['NGA', 'Nigeria'],
-  ['NLD', 'Netherlands'], ['NOR', 'Norway'], ['NZL', 'New Zealand'], ['PAK', 'Pakistan'], ['PHL', 'Philippines'],
-  ['POL', 'Poland'], ['PRT', 'Portugal'], ['ROU', 'Romania'], ['SGP', 'Singapore'], ['SVK', 'Slovakia'],
-  ['SVN', 'Slovenia'], ['SWE', 'Sweden'], ['THA', 'Thailand'], ['TUR', 'Türkiye'], ['UKR', 'Ukraine'],
-  ['USA', 'United States'], ['ZAF', 'South Africa'], ['ZWE', 'Zimbabwe'],
+export const COUNTRIES: [string, string, string][] = [
+  ['AUS', 'Australia', 'AU'], ['AUT', 'Austria', 'AT'], ['BEL', 'Belgium', 'BE'], ['BGD', 'Bangladesh', 'BD'], ['BGR', 'Bulgaria', 'BG'],
+  ['BRA', 'Brazil', 'BR'], ['CAN', 'Canada', 'CA'], ['CHE', 'Switzerland', 'CH'], ['CHN', 'China', 'CN'], ['CYP', 'Cyprus', 'CY'],
+  ['CZE', 'Czechia', 'CZ'], ['DEU', 'Germany', 'DE'], ['DNK', 'Denmark', 'DK'], ['ESP', 'Spain', 'ES'], ['EST', 'Estonia', 'EE'],
+  ['FIN', 'Finland', 'FI'], ['FRA', 'France', 'FR'], ['GHA', 'Ghana', 'GH'], ['GRC', 'Greece', 'GR'], ['HKG', 'Hong Kong', 'HK'],
+  ['HRV', 'Croatia', 'HR'], ['HUN', 'Hungary', 'HU'], ['IND', 'India', 'IN'], ['IRL', 'Ireland', 'IE'], ['ISR', 'Israel', 'IL'],
+  ['ITA', 'Italy', 'IT'], ['JAM', 'Jamaica', 'JM'], ['JPN', 'Japan', 'JP'], ['KEN', 'Kenya', 'KE'], ['LKA', 'Sri Lanka', 'LK'],
+  ['LTU', 'Lithuania', 'LT'], ['LVA', 'Latvia', 'LV'], ['MLT', 'Malta', 'MT'], ['MYS', 'Malaysia', 'MY'], ['NGA', 'Nigeria', 'NG'],
+  ['NLD', 'Netherlands', 'NL'], ['NOR', 'Norway', 'NO'], ['NZL', 'New Zealand', 'NZ'], ['PAK', 'Pakistan', 'PK'], ['PHL', 'Philippines', 'PH'],
+  ['POL', 'Poland', 'PL'], ['PRT', 'Portugal', 'PT'], ['ROU', 'Romania', 'RO'], ['SGP', 'Singapore', 'SG'], ['SVK', 'Slovakia', 'SK'],
+  ['SVN', 'Slovenia', 'SI'], ['SWE', 'Sweden', 'SE'], ['THA', 'Thailand', 'TH'], ['TUR', 'Türkiye', 'TR'], ['UKR', 'Ukraine', 'UA'],
+  ['USA', 'United States', 'US'], ['ZAF', 'South Africa', 'ZA'], ['ZWE', 'Zimbabwe', 'ZW'],
 ];
+
+/** A country's name in the page language, from its alpha-3 code. */
+export function useCountryName() {
+  const locale = useLocale();
+  return useMemo(() => {
+    let dn: Intl.DisplayNames | undefined;
+    try { dn = new Intl.DisplayNames([locale], { type: 'region' }); } catch { /* old browser: English names */ }
+    return (code: string) => {
+      const row = COUNTRIES.find(([c]) => c === code);
+      if (!row) return code;
+      return (locale !== 'en' && dn?.of(row[2])) || row[1];
+    };
+  }, [locale]);
+}
+
+// A field's message key: its path without the UK property prefix (so UK and
+// foreign property share wording), with dots as underscores.
+const fieldKey = (path: string) => path.replace(/^ukProperty\./, '').replace(/\./g, '_');
+
+/** A plain topic's words in the page language (messages yePlain.<topic>.*), English from topics.ts as the fallback. */
+export function useTopicText(topic: Topic) {
+  const t = useTranslations('yePlain');
+  return useMemo(() => {
+    const get = (k: string, en: string) => (t.has(`${topic.key}.${k}`) ? t(`${topic.key}.${k}`) : en);
+    return {
+      intro: topic.intro && get('intro', topic.intro),
+      noBusiness: topic.noBusiness && get('noBusiness', topic.noBusiness),
+      item: topic.list ? get(`item_${topic.list.item}`, topic.list.item) : '',
+      add: topic.list ? get(`add_${topic.list.item}`, topic.list.add) : '',
+      label: (f: Field) => get(fieldKey(f.path), f.label),
+      hint: (f: Field) => f.hint && get(`${fieldKey(f.path)}_hint`, f.hint),
+      option: (f: Field, v: string, en: string) => get(`${fieldKey(f.path)}_opt_${v}`, en),
+    };
+  }, [t, topic]);
+}
