@@ -30,7 +30,8 @@ PR #117：Self Assessment 里「View filing history」从页面底部灰色小�
 **发布 production**（owner 说「把所有的改动也都同步到production上」）：PR #118 staging→main（merge `fde4581`，#105–#117，无迁移），Vercel production 部署 READY，mtdbuddy.com 已指向它。冒烟：/、/register 200；dashboard 各页未登录 307→/login；/api/hmrc/tasks、/api/mobile/v1/me 未授权 401；easytax.vip 308。内置浏览器没登录 production，登录后的页面没在 production 看过。PR #119 把 main 同步回 staging（`e2dfef0`），两边代码一致。
 **注意**：production 上年终没开通（HMRC_PRODUCTION_EOY_APIS），年终任务点进去是「暂不支持」页；计算页入口现在只在年终页里，所以 production 用户暂时看不到「View my tax calculation」入口。
 **决定**：owner 选择暂不在 Self Assessment 加回「View my tax calculation」入口（2026-12-05「Leave it out」）。别再主动提议加回，除非 HMRC 要求或 owner 再提。
-**staging vs production**：代码一致（main `fde4581` / staging `e2dfef0`）。
+PR #120（owner：「这个vat的也去掉吧」）：Self Assessment 去掉 VAT Return 卡片（合进 staging `325acbb`，实测已消失）。VAT 申报只能通过任务列表里的 VAT 任务进入；测试账号有 VRN 但 sandbox 没返回窗口内的 VAT 义务，所以这个账号目前从主页进不了 VAT 页。还没上 production。
+**staging vs production**：staging `325acbb` 比 production（`fde4581`）多 #120。
 
 ## 2026-12-04（owner 对话）
 **小红书笔记 2**：「收到HMRC的信说我被加入MTD了？别慌」（4 图，note2）发布，owner 手动点发布。教训：正文带 1️⃣ ⚠️ 这类表情时，编辑器选话题会插到错误位置（偏移算错），还会误删字；剪切粘贴在内置浏览器里也无效。下次做法：先在空正文里加 6 个话题，再在话题前面填正文，或者正文不用表情。笔记 3（4 步交季度更新）建议隔 2–3 天发。
