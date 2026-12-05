@@ -55,3 +55,5 @@
 这套系统的护栏（push main、真发邮件）比本 agent 的护栏宽松得多。在 owner 明确分工之前，
 本 agent 的 Top 5 **刻意避开** SEO/标题描述/editorial 内容生成/RSS 这些已经被那套系统覆盖的
 方向，防止两边改同一批文件产生冲突。
+
+- **Self Assessment 页加回「View my tax calculation」入口**（2026-12-05 owner 否决）：owner 把 Self Assessment 简化成只有 Upcoming / Done 加 filing history 按钮（PR #112–#117），records、计算、年终三张卡片都去掉了。之后被告知 production 用户因此找不到计算入口，owner 仍选「Leave it out」。计算页现在只能从年终页进入。不要主动提议加回，除非 HMRC 审核要求，或 owner 自己提出。

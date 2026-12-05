@@ -29,6 +29,7 @@ PR #116（owner 改主意）：提交后还是先显示确认成功页，两个�
 PR #117：Self Assessment 里「View filing history」从页面底部灰色小字改成任务列表下面的整行描边按钮（staging 实测）。
 **发布 production**（owner 说「把所有的改动也都同步到production上」）：PR #118 staging→main（merge `fde4581`，#105–#117，无迁移），Vercel production 部署 READY，mtdbuddy.com 已指向它。冒烟：/、/register 200；dashboard 各页未登录 307→/login；/api/hmrc/tasks、/api/mobile/v1/me 未授权 401；easytax.vip 308。内置浏览器没登录 production，登录后的页面没在 production 看过。PR #119 把 main 同步回 staging（`e2dfef0`），两边代码一致。
 **注意**：production 上年终没开通（HMRC_PRODUCTION_EOY_APIS），年终任务点进去是「暂不支持」页；计算页入口现在只在年终页里，所以 production 用户暂时看不到「View my tax calculation」入口。
+**决定**：owner 选择暂不在 Self Assessment 加回「View my tax calculation」入口（2026-12-05「Leave it out」）。别再主动提议加回，除非 HMRC 要求或 owner 再提。
 **staging vs production**：代码一致（main `fde4581` / staging `e2dfef0`）。
 
 ## 2026-12-04（owner 对话）
