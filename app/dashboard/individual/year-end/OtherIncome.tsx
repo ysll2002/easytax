@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import EoyWorkspace from './EoyWorkspace';
+import YourJobs from './YourJobs';
 
 // Step 3 of the declaration: other income for the year, asked as plain
 // questions. Each ticked item opens just the HMRC forms it needs. Sections the
@@ -48,7 +49,12 @@ export default function OtherIncome({ taxYear, clientId, sandbox }: { taxYear: s
 
       {picked.length > 0 && (
         <div className="mt-5 pt-5" style={{ borderTop: '1px solid #E8E2DA' }}>
-          <EoyWorkspace taxYear={taxYear} clientId={clientId} only={ITEMS.map(i => i.key).filter(k => picked.includes(k))} />
+          {picked.includes('employment') && <YourJobs taxYear={taxYear} clientId={clientId} />}
+          {picked.some(k => k !== 'employment') && (
+            <div className={picked.includes('employment') ? 'mt-6' : ''}>
+              <EoyWorkspace taxYear={taxYear} clientId={clientId} only={ITEMS.map(i => i.key).filter(k => k !== 'employment' && picked.includes(k))} />
+            </div>
+          )}
         </div>
       )}
 
