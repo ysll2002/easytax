@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { TrendingUp, TrendingDown, CheckCircle2, ChevronRight, Info, RefreshCw, FileText } from 'lucide-react';
+import { TrendingUp, TrendingDown, CheckCircle2, ChevronRight, Info, FileText } from 'lucide-react';
 import { hmrcFetch } from '@/lib/hmrc-client';
 import { CsvImport } from '@/app/dashboard/reconcile/RecordsClient';
 import { recordsUrl, aiSortIds } from '@/lib/records-client';
@@ -300,14 +300,6 @@ function QuarterForm() {
                 style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', border: 'none', cursor: 'pointer' }}>
                 Upload CSV statement
               </button>
-              <button type="button" onClick={() => handlePull()} disabled={pulling || !start || !end}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{ backgroundColor: '#1C1208', color: '#FDFCF8', opacity: pulling ? 0.6 : 1, cursor: pulling ? 'wait' : 'pointer', border: 'none' }}>
-                {pulling
-                  ? <><div className="w-3 h-3 rounded-full border-2 border-white border-t-transparent animate-spin" />Filling in…</>
-                  : <><RefreshCw size={12} />Refill from records</>}
-              </button>
-              {recordsHref && <Link href={recordsHref} className="text-xs font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline' }}>See all records</Link>}
               {pulledAt && !noRecords && (
                 <span className="text-[11px]" style={{ color: '#4B6A4E' }}>
                   ✓ Filled in {new Date(pulledAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
