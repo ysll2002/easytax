@@ -103,6 +103,7 @@ export const OTHER_EXPENSES: Topic = {
   get: 'individuals-expenses-get-retrieve-other-expenses',
   put: 'individuals-expenses-put-create-and-amend-other-expenses',
   del: 'individuals-expenses-delete-delete-other-expenses',
+  groups: ['paymentsToTradeUnionsForDeathBenefits', 'patentRoyaltiesPayments'],
   fields: [
     { path: 'paymentsToTradeUnionsForDeathBenefits.expenseAmount', kind: 'money', label: 'Paid to a trade union or friendly society for death benefits' },
     { path: 'patentRoyaltiesPayments.expenseAmount', kind: 'money', label: 'Patent royalties you paid' },
