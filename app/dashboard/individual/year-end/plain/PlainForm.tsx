@@ -170,7 +170,7 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
     // Groups only sent when they hold an amount (their yes/no questions alone mean nothing).
     for (const g of topic.groups ?? []) {
       const v = getPath(body, g);
-      const leaves = JSON.stringify(v ?? {}).match(/:-?\d|:"[^"]/g);
+      const leaves = JSON.stringify(v ?? {}).match(/:-?\d/g);
       if (!leaves) setPath(body, g, undefined);
     }
     for (const f of topic.fields ?? []) {
@@ -181,10 +181,12 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
     if (problems.length) { setMsg({ ok: false, text: problems.join(' ') }); return; }
 
     const final = pruneValue(body as never) as Record<string, Json> | undefined;
-    const meaningful = final && JSON.stringify(final).match(/:-?\d|:"[^"]|:true/);
+    // Every box empty and nothing ticked: the customer is clearing it.
+    const allEmpty = (topic.fields ?? []).every(f => !(values[f.path] ?? '').trim())
+      && rows.every(row => Object.values(row.values).every(v => !v.trim()));
     setBusy(true);
     let r: CallOut;
-    if (!final || !meaningful) {
+    if (!final || allEmpty) {
       if (!topic.del || held === undefined) { setBusy(false); setMsg({ ok: false, text: 'Fill in at least one amount first.' }); return; }
       r = await call(topic.del, params);
       setBusy(false);
