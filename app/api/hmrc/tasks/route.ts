@@ -103,7 +103,7 @@ export async function GET() {
             dueDate:       ob.dueDate,
             status:        taskStatus(ob.dueDate, completed),
             completedDate: ob.receivedDate,
-            actionHref:    `/dashboard/individual/tasks`,
+            actionHref:    `/dashboard/individual/year-end`,
             taxYear,
           });
         } else {
@@ -164,6 +164,33 @@ export async function GET() {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ error: msg }, { status: 502 });
+  }
+
+  // ── Year end: final declaration ──────────────────────────────────────────
+  // One task for the MTD tax year still to be finalised: the earliest tax
+  // year (from 2026-27, when MTD for Income Tax starts) that has begun and
+  // whose 31 January deadline has not passed. HMRC's final-declaration
+  // obligation, when it comes back with the quarterly ones, takes its place.
+  if (nino) {
+    const today = new Date().toISOString().slice(0, 10);
+    for (let y = 2026; y <= new Date().getUTCFullYear(); y++) {
+      const taxYear = `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
+      const due = `${y + 2}-01-31`;
+      if (today < `${y}-04-06` || today > due) continue;
+      const fromHmrc = tasks.find(t => t.type === 'sa_filing' && t.taxYear === taxYear);
+      if (fromHmrc) { fromHmrc.actionHref = '/dashboard/individual/year-end'; break; }
+      tasks.push({
+        id:         `sa-filing-${taxYear}`,
+        type:       'sa_filing',
+        title:      'Year end · Final declaration',
+        subtitle:   `Tax year ${taxYear} · Due ${new Date(due).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+        dueDate:    due,
+        status:     taskStatus(due, false),
+        actionHref: '/dashboard/individual/year-end',
+        taxYear,
+      });
+      break;
+    }
   }
 
   // Deduplicate and sort by due date
