@@ -35,7 +35,8 @@ PR #120（owner：「这个vat的也去掉吧」）：Self Assessment 去掉 VAT
 PR #124（owner「Yes, pass it」）：年终任务链接带 ?taxYear=，年终页按这个税年打开（没带参数时仍默认上一个已结束税年）。staging `4e763b6` 实测：点 Start → year-end?taxYear=2026-27，税年框是 2026-27。
 **发布 #123、#124**（owner「Release to production」）：PR #125 staging→main `0ef4d0d`，production READY、alias 已指向，冒烟通过；PR #126 同步回 staging。
 PR #127（owner：「all year-end data 不是 flow，不应该和 final declaration 同级，应是申报过程中要填的一部分」）：年终页去掉两个 tab；Step 3「Add everything else for the year」里加「Add other income (property, employment, pensions…)」，展开后就是原来的 EoyWorkspace（同一税年）。年终未批准时只显示说明、税年框和 EoyWorkspace。staging `d5bdb3a` 实测。问题：EoyWorkspace 本身是 HMRC 端点清单（Retrieve / Business Details 2.0 等 16 个分区），对普通用户太技术化，且 BSAS 与 Step 2、Tax calculations 与 Step 4 重复。
-**staging vs production**：staging `d5bdb3a` 比 production（`0ef4d0d`）多 #127。
+PR #128（owner「Yes, simplify it」）：Step 3 的其他收入改成提问「In 2026-27, did you have any of these?」，9 个勾选项（英国房产租金、海外房产、工资 PAYE、工作开支、养老金收入、州福利、亏损、charges、其他税额调整）+「None of these」。勾哪个只显示那一节；标签改成「See what HMRC has / Add / Add or update」，不显示 API 名和版本，不显示删除。Business details、BSAS、BISS、SE annual、2025-26 前房产、Tax calculations 不再出现在 Step 3。完整端点列表只在 sandbox 里，藏在「All HMRC endpoints (sandbox testing)」（HMRC 年终测试要用，~12-25 前要重跑）。staging `f9332d5` 实测。仍不够简单：每节里还是一张张 HMRC 端点卡片（如 Employment 有 14 张：Ignore Employment、Create and Amend Employment Financial Details…），要真正简单需按每类收入重新设计表单。
+**staging vs production**：staging `f9332d5` 比 production（`0ef4d0d`）多 #127、#128。
 
 ## 2026-12-04（owner 对话）
 **小红书笔记 2**：「收到HMRC的信说我被加入MTD了？别慌」（4 图，note2）发布，owner 手动点发布。教训：正文带 1️⃣ ⚠️ 这类表情时，编辑器选话题会插到错误位置（偏移算错），还会误删字；剪切粘贴在内置浏览器里也无效。下次做法：先在空正文里加 6 个话题，再在话题前面填正文，或者正文不用表情。笔记 3（4 步交季度更新）建议隔 2–3 天发。
