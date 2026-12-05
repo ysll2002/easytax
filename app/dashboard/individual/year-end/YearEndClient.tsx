@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { hmrcFetch } from '@/lib/hmrc-client';
+import EoyWorkspace from './EoyWorkspace';
 
 // Year-end final declaration for MTD Income Tax, for an individual or, with
 // clientId, an agent's authorised client (main agents only — HMRC does not
@@ -93,9 +94,11 @@ const ADJUSTABLE_FIELDS: { group: 'income' | 'expenses'; key: string; label: str
   { group: 'expenses', key: 'otherExpenses',        label: 'Other expenses' },
 ];
 
-export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, onOpenWorkspace }: {
-  taxYear: string; setTaxYear: (y: string) => void; clientId?: string; sandbox: boolean; onOpenWorkspace: () => void;
+export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }: {
+  taxYear: string; setTaxYear: (y: string) => void; clientId?: string; sandbox: boolean;
 }) {
+  // Step 3's other income: part of the declaration, opened when it applies.
+  const [showOther, setShowOther] = useState(false);
   const qs = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
   const [mode,     setMode]     = useState<'finalise' | 'amend'>('finalise');
   const [scenario, setScenario] = useState('');
@@ -306,7 +309,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, 
                 : overview.losses.data
                 ? numbersIn({ losses: (overview.losses.data as Json).losses, claims: (overview.losses.data as Json).claims })
                     .map(([label, value]) => <Row key={label} label={label.charAt(0).toUpperCase() + label.slice(1)} value={gbp(value)} />)
-                : <Note>None recorded. Add losses brought forward and claims under Losses and claims in All year-end data.</Note>}
+                : <Note>None recorded. Add losses brought forward and claims in step 3, under Losses and claims.</Note>}
             </Part>
           </div>
         )}
@@ -364,7 +367,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, 
         <StepHeading n={3} title="Add everything else for the year" />
         <p className="text-sm mb-3" style={{ color: '#4A4035', lineHeight: 1.6 }}>
           Before the final calculation, make sure HMRC has all your income for the year. Capital allowances, private use, savings interest, dividends and Gift Aid are on the annual adjustments page.
-          Property income, employment, pensions, state benefits, charges, expenses, losses and tax liability adjustments are in <strong>All year-end data</strong>.
+          Property income, employment, pensions, state benefits, charges, expenses, losses and tax liability adjustments are below. Only fill in what applies to you.
         </p>
         <div className="flex flex-wrap gap-4">
           {!isAgent && (
@@ -372,10 +375,15 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, 
               Go to annual adjustments
             </Link>
           )}
-          <button type="button" onClick={onOpenWorkspace} className="text-sm font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
-            Open all year-end data
+          <button type="button" onClick={() => setShowOther(v => !v)} aria-expanded={showOther} className="text-sm font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+            {showOther ? 'Hide other income' : 'Add other income (property, employment, pensions…)'}
           </button>
         </div>
+        {showOther && (
+          <div className="mt-5">
+            <EoyWorkspace taxYear={taxYear} clientId={clientId} />
+          </div>
+        )}
         <p className="text-xs mt-3" style={{ color: '#6B6256', lineHeight: 1.55 }}>
           MTD Buddy does not cover capital gains, foreign income other than property, or other income not listed here. If you have any, report it through{' '}
           <a href="https://www.gov.uk/log-in-file-self-assessment-tax-return" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>HMRC online services</a> or{' '}
