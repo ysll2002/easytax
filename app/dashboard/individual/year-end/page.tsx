@@ -15,8 +15,10 @@ export const metadata: Metadata = {
 // Against the live API, each part works only once HMRC has approved MTD Buddy
 // for it (lib/hmrc-eoy/access.ts); the APIs refuse unapproved calls on their
 // own as well. ?clientId= is an agent working on a client's return.
-export default async function YearEndPage({ searchParams }: { searchParams: Promise<{ clientId?: string }> }) {
-  const { clientId } = await searchParams;
+export default async function YearEndPage({ searchParams }: { searchParams: Promise<{ clientId?: string; taxYear?: string }> }) {
+  const { clientId, taxYear } = await searchParams;
+  // ?taxYear=2026-27 from the year-end task on Self Assessment.
+  const initialTaxYear = taxYear && /^\d{4}-\d{2}$/.test(taxYear) ? taxYear : undefined;
   const backHref = clientId ? `/dashboard/agent/clients/${encodeURIComponent(clientId)}` : '/dashboard/individual';
 
   if (!anyEoyApproved()) {
@@ -38,5 +40,5 @@ export default async function YearEndPage({ searchParams }: { searchParams: Prom
       </div>
     );
   }
-  return <YearEndShell clientId={clientId} sandbox={!IS_HMRC_PRODUCTION} declarationAvailable={yearEndApproved()} backHref={backHref} />;
+  return <YearEndShell clientId={clientId} initialTaxYear={initialTaxYear} sandbox={!IS_HMRC_PRODUCTION} declarationAvailable={yearEndApproved()} backHref={backHref} />;
 }
