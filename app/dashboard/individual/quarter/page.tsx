@@ -222,8 +222,6 @@ function QuarterForm() {
       });
       const data = await res.json();
       if (data.error) { setError(data.error); setConfirming(false); return; }
-      // Individuals go straight back to Self Assessment, which confirms it.
-      if (!clientId) { router.push('/dashboard/individual?submitted=quarter'); return; }
       setSubmitted(true);
     } catch {
       setError('Submission failed. Please try again.');
@@ -248,11 +246,26 @@ function QuarterForm() {
           <p className="text-sm mb-8" style={{ color: '#4A4035' }}>
             Your quarterly update has been sent to HMRC successfully.
           </p>
-          <Link href={backHref}
-            className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
-            style={{ backgroundColor: '#1C1208', color: '#FDFCF8', textDecoration: 'none' }}>
-            Back to client <ChevronRight size={14} />
-          </Link>
+          {clientId ? (
+            <Link href={backHref}
+              className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
+              style={{ backgroundColor: '#1C1208', color: '#FDFCF8', textDecoration: 'none' }}>
+              Back to client <ChevronRight size={14} />
+            </Link>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              <Link href="/dashboard/individual/history"
+                className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
+                style={{ backgroundColor: '#FFFFFF', color: '#1C1208', border: '1.5px solid #1C1208', textDecoration: 'none' }}>
+                View filing history
+              </Link>
+              <Link href="/dashboard/individual"
+                className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
+                style={{ backgroundColor: '#1C1208', color: '#FDFCF8', border: '1.5px solid #1C1208', textDecoration: 'none' }}>
+                Back to Self Assessment <ChevronRight size={14} />
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     );

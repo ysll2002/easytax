@@ -6,8 +6,7 @@ import NinoForm from '@/components/NinoForm';
 import TasksTimeline from '@/components/TasksTimeline';
 import { CheckCircle2, ChevronRight, History, Edit2 } from 'lucide-react';
 
-export default async function TaxPage({ searchParams }: { searchParams: Promise<{ submitted?: string }> }) {
-  const { submitted } = await searchParams;
+export default async function TaxPage() {
   const session   = await auth();
   const profileId = session!.user.profileId;
   const t       = await getTranslations('dashboard.tax');
@@ -30,17 +29,6 @@ export default async function TaxPage({ searchParams }: { searchParams: Promise<
         {t('subtitle')}
       </p>
 
-      {submitted === 'quarter' && (
-        <div role="status" className="mb-6 p-4 rounded-2xl flex items-start gap-3 text-sm" style={{ backgroundColor: '#EEF4EC', border: '1px solid #C9DCC4', color: '#1C1208' }}>
-          <CheckCircle2 size={18} color="#4B6A4E" className="flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold">Quarterly update sent to HMRC</p>
-            <Link href="/dashboard/individual/calculate" className="font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline' }}>
-              View my tax calculation
-            </Link>
-          </div>
-        </div>
-      )}
 
       <div className="space-y-4">
 
