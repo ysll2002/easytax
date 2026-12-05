@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslations, useLocale } from 'next-intl';
 import {
   CheckCircle2, AlertCircle, Clock, ChevronRight,
-  FileText, Receipt, CreditCard, TrendingUp, CalendarClock,
+  FileText, Receipt, CreditCard, TrendingUp, CalendarClock, History, FlaskConical,
 } from 'lucide-react';
 import type { Task, TaskType, TaskStatus } from '@/app/api/hmrc/tasks/route';
 import { hmrcFetch } from '@/lib/hmrc-client';
@@ -117,7 +117,7 @@ function taskSubtitle(task: Task, t: T, locale: string): string | null {
   }
 }
 
-function TaskCard({ task }: { task: Task }) {
+function TaskCard({ task, sandbox }: { task: Task; sandbox: boolean }) {
   const t = useTranslations('dashboard.tasks');
   const locale = useLocale();
   const Icon = TYPE_ICON[task.type];
@@ -174,6 +174,10 @@ function TaskCard({ task }: { task: Task }) {
           isPayment
             ? <span className="text-xs" style={{ color: '#6B6256' }}>{t('paid')}</span>
             : <ChevronRight size={14} color="#6B6256" />
+        ) : owed && sandbox ? (
+          // HMRC sandbox: a made-up charge. No "Pay" button and no link to
+          // the real GOV.UK payment page.
+          <span className="text-xs px-3 py-1.5 rounded-full font-medium" style={{ backgroundColor: '#FEF3C7', color: '#92400E' }}>{t('testCharge')}</span>
         ) : owed ? (
           <span className="text-xs px-3 py-1.5 rounded-full font-semibold" style={{ backgroundColor: '#7C3AED', color: '#FFFFFF' }}>
             {task.amount !== undefined ? t('payAmount', { amount: gbp(task.amount, locale) }) : t('pay')}
@@ -189,6 +193,7 @@ function TaskCard({ task }: { task: Task }) {
     </div>
   );
 
+  if (sandbox && isPayment) return <div>{card}</div>;
   if (owed && task.status !== 'completed') {
     return <a href="https://www.gov.uk/pay-self-assessment-tax-bill" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'block' }}>{card}</a>;
   }
@@ -201,7 +206,7 @@ function TaskCard({ task }: { task: Task }) {
   return <div>{card}</div>;
 }
 
-function Group({ title, icon, tasks, defaultOpen = true }: { title: string; icon: React.ReactNode; tasks: Task[]; defaultOpen?: boolean }) {
+function Group({ title, icon, tasks, sandbox, note, defaultOpen = true }: { title: string; icon: React.ReactNode; tasks: Task[]; sandbox: boolean; note?: string; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   if (tasks.length === 0) return null;
   return (
@@ -212,7 +217,8 @@ function Group({ title, icon, tasks, defaultOpen = true }: { title: string; icon
         <span className="text-xs px-1.5 py-0.5 rounded-full ml-1" style={{ backgroundColor: '#F0EBE1', color: '#6B6256' }}>{tasks.length}</span>
         <span className="ml-auto text-xs" style={{ color: '#6B6256' }}>{open ? '▲' : '▼'}</span>
       </button>
-      {open && <div className="space-y-2">{tasks.map(t => <TaskCard key={t.id} task={t} />)}</div>}
+      {open && note && <p className="text-xs mb-3" style={{ color: '#6B6256', lineHeight: 1.5 }}>{note}</p>}
+      {open && <div className="space-y-2">{tasks.map(t => <TaskCard key={t.id} task={t} sandbox={sandbox} />)}</div>}
     </div>
   );
 }
@@ -225,6 +231,7 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [paymentsFromHmrc, setPaymentsFromHmrc] = useState(false);
+  const [sandbox, setSandbox] = useState(false);
 
   useEffect(() => {
     // `hmrcFetch`, not bare `fetch`. This route reaches HMRC — it calls
@@ -241,15 +248,19 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
     // taking that path.
     hmrcFetch('/api/hmrc/tasks')
       .then(r => r.json())
-      .then(d => { if (d.error) setError(d.error); else { setTasks(d.tasks ?? []); setPaymentsFromHmrc(d.payments === 'hmrc'); } })
+      .then(d => { if (d.error) setError(d.error); else { setTasks(d.tasks ?? []); setPaymentsFromHmrc(d.payments === 'hmrc'); setSandbox(d.sandbox === true); } })
       .catch(() => setError('UNREACHABLE'))
       .finally(() => setLoading(false));
   }, []);
 
-  const overdue   = tasks.filter(t => t.status === 'overdue');
-  const dueSoon   = tasks.filter(t => t.status === 'due_soon');
-  const upcoming  = tasks.filter(t => t.status === 'upcoming');
-  const completed = tasks.filter(t => t.status === 'completed');
+  // Charges that fell due before the past-year window are still owed, but are
+  // listed on their own and left out of the counts, which cover the window.
+  const earlier   = tasks.filter(t => t.earlier);
+  const inWindow  = tasks.filter(t => !t.earlier);
+  const overdue   = inWindow.filter(t => t.status === 'overdue');
+  const dueSoon   = inWindow.filter(t => t.status === 'due_soon');
+  const upcoming  = inWindow.filter(t => t.status === 'upcoming');
+  const completed = inWindow.filter(t => t.status === 'completed');
 
   if (loading) {
     return (
@@ -333,6 +344,12 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
 
   return (
     <div>
+      {sandbox && (
+        <div className="flex items-start gap-2 p-3 mb-5 rounded-xl text-xs" style={{ backgroundColor: '#FEF3C7', border: '1px solid #FDE68A', color: '#92400E', lineHeight: 1.5 }}>
+          <FlaskConical size={14} className="flex-shrink-0 mt-0.5" />
+          <span>{t('sandboxNote')}</span>
+        </div>
+      )}
       {showStats && (
         <div className="flex gap-4 mb-6">
           {overdue.length > 0 && (
@@ -356,10 +373,11 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
           <CheckCircle2 size={14} color="#4B6A4E" /> {t('nothingToPay')}
         </p>
       )}
-      <Group title={t('groupOverdue')}  icon={<AlertCircle   size={14} color="#EF4444" />} tasks={overdue}   />
-      <Group title={t('groupDueSoon')}  icon={<Clock         size={14} color="#F59E0B" />} tasks={dueSoon}   />
-      <Group title={t('groupUpcoming')} icon={<CalendarClock size={14} color="#6B6256" />} tasks={upcoming}  />
-      <Group title={t('groupCompleted')} icon={<CheckCircle2 size={14} color="#4B6A4E" />} tasks={completed} defaultOpen={false} />
+      <Group title={t('groupOverdue')}  icon={<AlertCircle   size={14} color="#EF4444" />} tasks={overdue}   sandbox={sandbox} />
+      <Group title={t('groupDueSoon')}  icon={<Clock         size={14} color="#F59E0B" />} tasks={dueSoon}   sandbox={sandbox} />
+      <Group title={t('groupUpcoming')} icon={<CalendarClock size={14} color="#6B6256" />} tasks={upcoming}  sandbox={sandbox} />
+      <Group title={t('groupCompleted')} icon={<CheckCircle2 size={14} color="#4B6A4E" />} tasks={completed} sandbox={sandbox} defaultOpen={false} />
+      <Group title={t('groupEarlier')}  icon={<History       size={14} color="#6B6256" />} tasks={earlier}   sandbox={sandbox} note={t('earlierNote')} defaultOpen={false} />
     </div>
   );
 }

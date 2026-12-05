@@ -371,7 +371,11 @@
       "checkOwed": "Vérifier →",
       "subPaymentOwed": "Self Assessment {taxYear} · {amount} à payer selon le HMRC",
       "titleOtherCharge": "Charge Self Assessment",
-      "nothingToPay": "Selon le HMRC, vous n'avez rien à payer pour le moment."
+      "nothingToPay": "Selon le HMRC, vous n'avez rien à payer pour le moment.",
+      "testCharge": "Montant de test",
+      "sandboxNote": "Données de test : ce compte est connecté au sandbox du HMRC. Les tâches, dates et montants sont fictifs et générés par le HMRC pour les tests. Rien ici n'est une vraie facture.",
+      "groupEarlier": "Solde antérieur",
+      "earlierNote": "Le HMRC indique encore ces montants comme dus, mais leur échéance remonte à plus d'un an, avant la période couverte par cette liste. Vérifiez-les dans votre compte HMRC."
     }
   },
   "footer": {
