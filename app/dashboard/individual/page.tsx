@@ -86,15 +86,6 @@ export default async function TaxPage() {
                 {t('filingHistory')}
                 <ChevronRight size={14} />
               </Link>
-              {hmrc?.vrn && (
-                <div className="mt-4 pt-4 space-y-2" style={{ borderTop: '1px solid #F0EBE1' }}>
-                  <ActionLink
-                    href="/dashboard/individual/vat"
-                    label={t('vatReturn')}
-                    desc={t('vatDesc', { vrn: hmrc.vrn })}
-                  />
-                </div>
-              )}
             </div>
           ) : (
             <p className="text-sm" style={{ color: '#6B6256' }}>
@@ -134,27 +125,5 @@ function Step({ n, title, done, locked, lockedLabel, children }: {
       </div>
       <div className="px-5 py-4" style={{ backgroundColor: '#FFFFFF' }}>{children}</div>
     </div>
-  );
-}
-
-function ActionLink({ href, label, desc, primary, done }: {
-  href: string; label: string; desc: string; primary?: boolean; done?: boolean;
-}) {
-  return (
-    <Link href={href} style={{ textDecoration: 'none', display: 'block' }}>
-      <div className="flex items-center justify-between p-4 rounded-xl" style={{
-        backgroundColor: primary ? '#1C1208' : '#FAFAF8',
-        border: `1px solid ${primary ? 'transparent' : '#E8E2DA'}`,
-      }}>
-        <div>
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-semibold" style={{ color: primary ? '#FDFCF8' : '#1C1208' }}>{label}</p>
-            {done && <CheckCircle2 size={14} color="#4B6A4E" />}
-          </div>
-          <p className="text-xs mt-0.5" style={{ color: primary ? '#6B6256' : '#6B6256' }}>{desc}</p>
-        </div>
-        <ChevronRight size={16} color={primary ? '#6B6256' : '#A04E1C'} />
-      </div>
-    </Link>
   );
 }
