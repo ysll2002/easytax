@@ -108,7 +108,7 @@
 
 ## 在飞的分支
 
-- PR #135–#138（2026-12-05，**已合进 staging**，已实测）：年终第 3 步其他收入全部改成白话页面（Your jobs、State benefits 列表、通用 PlainForm 覆盖房产/开支/养老金/收费/亏损等），HMRC 详细表单在「Something not covered here?」链接后。还没上 production（production 比 staging 少 #135–#138）。
+- **Production = main `23e7ee1` = staging（`73555e9`，内容一致）**（2026-12-05 PR #139 发布 #135–#138：年终第 3 步其他收入全部改成白话页面；冒烟通过）。
 - **Production = main `04c3499` = staging（`9a88518`，内容一致）**（2026-12-05 PR #133 发布 #132：年终表单卡片不再重复问税年，简单模式隐藏 sandbox 场景；冒烟通过）。
 - **Production = main `0874ddf` = staging（`d3f857a`，内容一致）**（2026-12-05 PR #130 发布 #127 年终页去 tab 合成一个流程、#128 其他收入改 9 个勾选问题（完整端点只在 sandbox）、#129 税年下拉；之前 #125 发布 #123/#124，#121 发布 #120 去 VAT 卡片）。production 年终页在 HMRC 批准年终前仍显示「暂不支持」。
 - **Production = main `fde4581` = staging（`e2dfef0`，内容一致）**（2026-12-05 owner 说「同步到production」；PR #118 发布 #105–#117：季度页手填/上传 CSV 两种方式 + 确认页；Self Assessment 只分 Upcoming/Done、年终 final declaration 作为任务、Tax Tasks 页重定向、filing history 按钮；sandbox 标签；年终 SE annual 端点仍被 HMRC_PRODUCTION_EOY_APIS 挡着。无迁移，冒烟通过。PR #119 同步回 staging）。⚠️ production 里计算页入口只在年终页，而年终页在 production 显示「暂不支持」，所以用户找不到计算入口——owner 12-05 决定暂不加回。
