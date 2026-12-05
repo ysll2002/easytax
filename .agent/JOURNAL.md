@@ -26,7 +26,10 @@ PR #111（owner 截图反馈）：「Type in the figures」像输入框 → 两�
 **Self Assessment 只分 Upcoming / Done**（owner：去掉 records、计算、year end 三张卡片；year end 作为 upcoming 的一项子任务）：PR #112 去掉三张卡片（VAT 卡片保留，只对有 VRN 的用户）；任务列表只有 Upcoming（逾期/即将到期也在里面，保留红/黄标记）和 Done 两组；新增「Self Assessment Final Declaration」任务：从 2026-27 起、已开始且 1 月 31 日截止日未过的最早税年（现在是 2026-27，2028-01-31 截止），链接 /dashboard/individual/year-end（production 未批准年终时该页提示暂不支持、链接 GOV.UK）；HMRC 的 #001 义务出现时替代它。计算页入口移到季度提交成功页（仅个人）。PR #113 英文组名 Completed→Done。staging 实测：1 upcoming（年终）/1 done，Start 打开年终页。「Earlier balance」组仍保留（只在有一年前的欠款时出现，production 因 SA Accounts 未开通不会出现）。Records 页现在只能从季度页的「Review them in Records」进入。
 PR #114：季度页 Tab 直接从一个数字框跳到下一个（ⓘ 按钮 tabIndex -1；聚焦输入框时自动显示提示，读屏用 aria-describedby）。PR #115（owner：「不需要 tax tasks，填报完直接跳转到 self assessment 页面」）：/dashboard/individual/tasks 改为重定向到 /dashboard/individual；个人提交季度更新后直接跳回 Self Assessment，顶部绿色提示「Quarterly update sent to HMRC」+「View my tax calculation」（代理仍看确认页「Back to client」）；季度/adjustments/history 的返回链接都指向 Self Assessment。TasksWizard.tsx 已无人引用，留着没删。staging 实测：重定向、提示、返回链接都正常（没真提交）。
 PR #116（owner 改主意）：提交后还是先显示确认成功页，两个按钮「View filing history」（→ /dashboard/individual/history）和「Back to Self Assessment」；撤掉 #115 的自动跳转和 Self Assessment 上的绿色提示。代理仍是「Back to client」。计算页现在只能从年终页进入。成功页没实测（要真提交才出现）。
-**staging vs production**：production = main `51fd1d1`；staging `28a7676` 多 #105–#116。
+PR #117：Self Assessment 里「View filing history」从页面底部灰色小字改成任务列表下面的整行描边按钮（staging 实测）。
+**发布 production**（owner 说「把所有的改动也都同步到production上」）：PR #118 staging→main（merge `fde4581`，#105–#117，无迁移），Vercel production 部署 READY，mtdbuddy.com 已指向它。冒烟：/、/register 200；dashboard 各页未登录 307→/login；/api/hmrc/tasks、/api/mobile/v1/me 未授权 401；easytax.vip 308。内置浏览器没登录 production，登录后的页面没在 production 看过。PR #119 把 main 同步回 staging（`e2dfef0`），两边代码一致。
+**注意**：production 上年终没开通（HMRC_PRODUCTION_EOY_APIS），年终任务点进去是「暂不支持」页；计算页入口现在只在年终页里，所以 production 用户暂时看不到「View my tax calculation」入口。
+**staging vs production**：代码一致（main `fde4581` / staging `e2dfef0`）。
 
 ## 2026-12-04（owner 对话）
 **小红书笔记 2**：「收到HMRC的信说我被加入MTD了？别慌」（4 图，note2）发布，owner 手动点发布。教训：正文带 1️⃣ ⚠️ 这类表情时，编辑器选话题会插到错误位置（偏移算错），还会误删字；剪切粘贴在内置浏览器里也无效。下次做法：先在空正文里加 6 个话题，再在话题前面填正文，或者正文不用表情。笔记 3（4 步交季度更新）建议隔 2–3 天发。
