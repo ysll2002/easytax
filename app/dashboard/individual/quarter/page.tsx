@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { TrendingUp, TrendingDown, CheckCircle2, ChevronRight, Info, RefreshCw, FileText } from 'lucide-react';
+import { TrendingUp, TrendingDown, CheckCircle2, ChevronRight, Info, PenLine, Upload } from 'lucide-react';
 import { hmrcFetch } from '@/lib/hmrc-client';
 import { CsvImport } from '@/app/dashboard/reconcile/RecordsClient';
 import { recordsUrl, aiSortIds } from '@/lib/records-client';
@@ -49,7 +49,7 @@ function QuarterForm() {
   // is sent with the agent's HMRC sign-in.
   const clientId = params.get('clientId');
   const clientQs = clientId ? `clientId=${encodeURIComponent(clientId)}` : '';
-  const backHref = clientId ? `/dashboard/agent/clients/${clientId}` : '/dashboard/individual/tasks';
+  const backHref = clientId ? `/dashboard/agent/clients/${clientId}` : '/dashboard/individual';
   // An agent's client has no separate records page: their records are
   // managed here, by uploading the statement for the quarter.
   const recordsHref = clientId ? null : '/dashboard/reconcile';
@@ -95,9 +95,13 @@ function QuarterForm() {
       const res  = await fetch(`/api/individual/quarter-totals?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${clientQs ? `&${clientQs}` : ''}`);
       const data = await res.json();
       if (res.status === 404 && data.error === 'no_records') {
-        setNoRecords(true); setShowImport(true); setPulledAt(null); setBaseline(null);
-        setTurnover(''); setExpenses({});
-        return null;
+        // No records yet: the customer can still type the figures in. Each
+        // figure is saved to their records as an adjustment before sending,
+        // so what goes to HMRC still comes from their digital records.
+        const zero: Figures = { turnover: 0, expenses: Object.fromEntries(EXPENSE_FIELDS.map(f => [f.key, 0])) };
+        setNoRecords(true); setShowImport(false); setPulledAt(new Date().toISOString()); setBaseline(zero);
+        setTurnover(''); setExpenses({}); setYearToDate(null); setUnreviewed(0);
+        return zero;
       }
       if (!res.ok || data.error) {
         setError(data.detail ?? data.error ?? 'Failed to pull totals from your records.');
@@ -242,11 +246,26 @@ function QuarterForm() {
           <p className="text-sm mb-8" style={{ color: '#4A4035' }}>
             Your quarterly update has been sent to HMRC successfully.
           </p>
-          <Link href={backHref}
-            className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
-            style={{ backgroundColor: '#1C1208', color: '#FDFCF8', textDecoration: 'none' }}>
-            Back to Filing Overview <ChevronRight size={14} />
-          </Link>
+          {clientId ? (
+            <Link href={backHref}
+              className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
+              style={{ backgroundColor: '#1C1208', color: '#FDFCF8', textDecoration: 'none' }}>
+              Back to client <ChevronRight size={14} />
+            </Link>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              <Link href="/dashboard/individual/history"
+                className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
+                style={{ backgroundColor: '#FFFFFF', color: '#1C1208', border: '1.5px solid #1C1208', textDecoration: 'none' }}>
+                View filing history
+              </Link>
+              <Link href="/dashboard/individual"
+                className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
+                style={{ backgroundColor: '#1C1208', color: '#FDFCF8', border: '1.5px solid #1C1208', textDecoration: 'none' }}>
+                Back to Self Assessment <ChevronRight size={14} />
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -255,7 +274,7 @@ function QuarterForm() {
   return (
     <div className="p-4 sm:p-8">
       <Link href={backHref} className="text-sm mb-6 inline-block" style={{ color: '#6B6256', textDecoration: 'none' }}>
-        ← Back to Filing Overview
+        ← {clientId ? 'Back to client' : 'Self Assessment'}
       </Link>
 
       <div className="mb-8">
@@ -277,38 +296,28 @@ function QuarterForm() {
         <div role="alert" className="p-4 rounded-xl mb-6 text-sm" style={{ backgroundColor: '#FEE2E2', color: '#991B1B' }}>{error}</div>
       )}
 
-      {/* Where the figures come from — HMRC MTD-ITSA In-Year #6. */}
+      {/* Two ways in: type the figures, or upload a statement. Either way the
+          figures end up in the customer's records (HMRC MTD-ITSA In-Year #6). */}
       <div className="mb-6 p-4 rounded-2xl" style={{ backgroundColor: '#F5EDDC', border: '1px solid #E5CFA8' }}>
         <div className="flex items-start gap-3">
-          <FileText size={16} style={{ color: '#8B6F1F', marginTop: 3, flexShrink: 0 }} />
           <div className="flex-1 text-sm" style={{ color: '#4A4035', lineHeight: 1.55 }}>
-            <p className="font-semibold mb-1" style={{ color: '#1C1208' }}>
-              {noRecords ? 'Upload the bank statement for this quarter' : 'Figures are filled in from your records'}
+            <p className="font-semibold mb-3" style={{ color: '#1C1208' }}>
+              {noRecords || !pulledAt ? 'Fill in this quarter in one of two ways' : 'Your figures are filled in. Check them, then submit.'}
             </p>
-            <p className="mb-2 text-xs">
-              {noRecords
-                ? `There are no records between ${fmtDate(start)} and ${fmtDate(end)} yet. Upload a CSV statement and MTD Buddy will sort it with AI and fill in the figures.`
-                : 'You can change any figure below. When you continue, each change is saved to your records as an adjustment, so your records always match what you send to HMRC.'}
-            </p>
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="grid sm:grid-cols-2 gap-2">
+              <button type="button"
+                onClick={() => { setShowImport(false); const el = document.getElementById('turnover-input') as HTMLInputElement | null; el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.focus({ preventScroll: true }); }}
+                className="flex items-center justify-center gap-2 text-sm font-semibold px-4 py-3 rounded-full"
+                style={{ backgroundColor: '#1C1208', color: '#FDFCF8', border: '1.5px solid #1C1208', cursor: 'pointer' }}>
+                <PenLine size={16} style={{ flexShrink: 0 }} />
+                {noRecords || !pulledAt ? 'Type in the figures' : 'Change a figure'}
+              </button>
               <button type="button" onClick={() => setShowImport(v => !v)} aria-expanded={showImport}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', border: 'none', cursor: 'pointer' }}>
-                Upload CSV statement
+                className="flex items-center justify-center gap-2 text-sm font-semibold px-4 py-3 rounded-full"
+                style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', border: '1.5px solid #A04E1C', cursor: 'pointer' }}>
+                <Upload size={16} style={{ flexShrink: 0 }} />
+                Upload a bank statement (CSV)
               </button>
-              <button type="button" onClick={() => handlePull()} disabled={pulling || !start || !end}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{ backgroundColor: '#1C1208', color: '#FDFCF8', opacity: pulling ? 0.6 : 1, cursor: pulling ? 'wait' : 'pointer', border: 'none' }}>
-                {pulling
-                  ? <><div className="w-3 h-3 rounded-full border-2 border-white border-t-transparent animate-spin" />Filling in…</>
-                  : <><RefreshCw size={12} />Refill from records</>}
-              </button>
-              {recordsHref && <Link href={recordsHref} className="text-xs font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline' }}>See all records</Link>}
-              {pulledAt && (
-                <span className="text-[11px]" style={{ color: '#4B6A4E' }}>
-                  ✓ Filled in {new Date(pulledAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
-                </span>
-              )}
             </div>
             <div aria-live="polite">
               {sorting && <p role="status" className="mt-2 text-xs font-semibold" style={{ color: '#7A4A1E' }}>✦ AI is sorting this quarter&apos;s records… {sorting.done} of {sorting.total}</p>}
@@ -332,10 +341,10 @@ function QuarterForm() {
       </div>
 
       <form onSubmit={handleSubmit}>
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 lg:items-start">
 
           {/* Left: form */}
-          <div className="flex-1 space-y-6">
+          <div className="w-full min-w-0 flex-1 space-y-6">
             <div className="p-6 rounded-2xl" style={{ border: '1.5px solid #E8E2DA', backgroundColor: '#FDFCF8' }}>
               <div className="flex items-center gap-2 mb-4">
                 <TrendingUp size={18} color="#4B6A4E" />
@@ -346,14 +355,14 @@ function QuarterForm() {
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold" style={{ color: '#6B6256' }}>£</span>
                   <input
-                    type="number" min="0" step="0.01" required inputMode="decimal"
+                    id="turnover-input" type="number" min="0" step="0.01" inputMode="decimal"
                     value={turnover} placeholder="0.00" disabled={!pulledAt}
                     onChange={e => { setTurnover(e.target.value); setConfirming(false); }}
                     className="w-full pl-8 pr-4 py-3.5 rounded-xl text-base font-semibold focus-visible:outline-2 focus-visible:outline-[#A04E1C]"
-                    style={{ border: `1.5px solid ${baseline && !sameMoney(num(turnover), baseline.turnover) ? '#A04E1C' : '#DDD5C8'}`, backgroundColor: '#FFFFFF', color: '#1C1208' }}
+                    style={{ border: `1.5px solid ${baseline && !noRecords && !sameMoney(num(turnover), baseline.turnover) ? '#A04E1C' : '#DDD5C8'}`, backgroundColor: '#FFFFFF', color: '#1C1208' }}
                   />
                 </div>
-                <ChangedNote from={baseline?.turnover} to={num(turnover)} />
+                <ChangedNote from={baseline?.turnover} to={num(turnover)} fresh={noRecords} />
               </label>
             </div>
 
@@ -367,29 +376,32 @@ function QuarterForm() {
                   <div key={f.key}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm" style={{ color: '#4A4035' }}>{f.label}</span>
-                      <button type="button" onMouseEnter={() => setHinted(f.key)} onMouseLeave={() => setHinted(null)}
+                      {/* Out of the tab order: Tab goes box to box. Focusing a box shows its hint instead. */}
+                      <button type="button" tabIndex={-1} onMouseEnter={() => setHinted(f.key)} onMouseLeave={() => setHinted(null)}
                         onClick={() => setHinted(h => h === f.key ? null : f.key)}
                         aria-label={`About ${f.label}`} aria-expanded={hinted === f.key}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#6B6256' }}>
                         <Info size={13} aria-hidden />
                       </button>
                     </div>
+                    <span id={`hint-${f.key}`} className="sr-only">{f.hint}</span>
                     {hinted === f.key && (
-                      <p className="text-xs px-2 py-1 rounded-lg mb-1" style={{ backgroundColor: '#F0EBE1', color: '#4A4035' }}>{f.hint}</p>
+                      <p aria-hidden className="text-xs px-2 py-1 rounded-lg mb-1" style={{ backgroundColor: '#F0EBE1', color: '#4A4035' }}>{f.hint}</p>
                     )}
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: '#6B6256' }}>£</span>
                       <input
                         type="number" min="0" step="0.01" inputMode="decimal"
-                        aria-label={f.label}
+                        aria-label={f.label} aria-describedby={`hint-${f.key}`}
+                        onFocus={() => setHinted(f.key)} onBlur={() => setHinted(h => h === f.key ? null : h)}
                         value={expenses[f.key] ?? ''}
                         placeholder="0.00" disabled={!pulledAt}
                         onChange={e => { const v = e.target.value; setExpenses(x => ({ ...x, [f.key]: v })); setConfirming(false); }}
                         className="w-full pl-7 pr-3 py-2.5 rounded-xl text-sm focus-visible:outline-2 focus-visible:outline-[#A04E1C]"
-                        style={{ border: `1px solid ${baseline && !sameMoney(num(expenses[f.key]), baseline.expenses[f.key] ?? 0) ? '#A04E1C' : '#DDD5C8'}`, backgroundColor: '#FFFFFF', color: '#1C1208' }}
+                        style={{ border: `1px solid ${baseline && !noRecords && !sameMoney(num(expenses[f.key]), baseline.expenses[f.key] ?? 0) ? '#A04E1C' : '#DDD5C8'}`, backgroundColor: '#FFFFFF', color: '#1C1208' }}
                       />
                     </div>
-                    <ChangedNote from={baseline?.expenses[f.key]} to={num(expenses[f.key])} />
+                    <ChangedNote from={baseline?.expenses[f.key]} to={num(expenses[f.key])} fresh={noRecords} />
                   </div>
                 ))}
               </div>
@@ -485,8 +497,9 @@ function QuarterForm() {
 }
 
 // Under a figure the customer changed: what the records say, and what happens.
-function ChangedNote({ from, to }: { from: number | undefined; to: number }) {
+function ChangedNote({ from, to, fresh }: { from: number | undefined; to: number; fresh?: boolean }) {
   if (from == null || sameMoney(from, to)) return null;
+  if (fresh) return null;
   return (
     <p className="text-xs mt-1" style={{ color: '#7A4A1E' }}>
       Changed from {gbp(from)} in your records. It will be saved as an adjustment of {to > from ? '+' : '−'}{gbp(Math.abs(round2(to - from)))} when you continue.

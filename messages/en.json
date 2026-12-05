@@ -329,7 +329,7 @@
       "groupOverdue": "Overdue",
       "groupDueSoon": "Due soon · 14 days",
       "groupUpcoming": "Upcoming",
-      "groupCompleted": "Completed",
+      "groupCompleted": "Done",
       "statOverdue": "overdue",
       "statDone": "done",
       "statUpcoming": "upcoming",
@@ -371,7 +371,11 @@
       "checkOwed": "Check →",
       "subPaymentOwed": "Self Assessment {taxYear} · {amount} to pay, according to HMRC",
       "titleOtherCharge": "Self Assessment charge",
-      "nothingToPay": "HMRC shows nothing for you to pay right now."
+      "nothingToPay": "HMRC shows nothing for you to pay right now.",
+      "testCharge": "Test charge",
+      "sandboxNote": "Test data: this account is connected to HMRC's sandbox, so these tasks, dates and amounts are made up by HMRC for testing. Nothing here is a real bill.",
+      "groupEarlier": "Earlier balance",
+      "earlierNote": "HMRC still shows these as owed, but they fell due more than a year ago, before the period this list covers. Check them in your HMRC account."
     }
   },
   "footer": {

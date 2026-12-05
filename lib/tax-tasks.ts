@@ -67,6 +67,11 @@ function chargeType(description: string): TaskType {
  */
 export function paymentTasksFromHmrc(balance: SaBalance | null, now: Date = new Date()): Task[] {
   const out: Task[] = [];
+  // The task list covers the past year and the next 12 months. A charge that
+  // fell due before that is still owed, so it is kept, but flagged `earlier`
+  // and shown apart instead of counted as one of this year's overdue tasks.
+  const windowStart = new Date(now); windowStart.setUTCFullYear(windowStart.getUTCFullYear() - 1);
+  const since = windowStart.toISOString().slice(0, 10);
   for (const d of balance?.documentDetails ?? []) {
     const amount = Number(d.outstandingAmount ?? 0);
     const due = d.documentDueDate;
@@ -86,6 +91,7 @@ export function paymentTasksFromHmrc(balance: SaBalance | null, now: Date = new 
       taxYear:  d.taxYear,
       amount,
       source:   'hmrc',
+      ...(due < since ? { earlier: true } : {}),
     });
   }
   return out;

@@ -3,8 +3,6 @@ import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import Link from 'next/link';
 import { getTranslations, getLocale } from 'next-intl/server';
 import NinoForm from '@/components/NinoForm';
-import { anyEoyApproved } from '@/lib/hmrc-eoy/access';
-import { IS_HMRC_PRODUCTION } from '@/lib/hmrc-env';
 import TasksTimeline from '@/components/TasksTimeline';
 import { CheckCircle2, ChevronRight, History, Edit2 } from 'lucide-react';
 
@@ -14,10 +12,7 @@ export default async function TaxPage() {
   const t       = await getTranslations('dashboard.tax');
   const locale  = await getLocale();
 
-  const [{ data: hmrc }, { count: recordCount }] = await Promise.all([
-    supabase.from('hmrc_connections').select('nino, vrn, access_token, connected_at').eq('user_id', profileId).single(),
-    supabase.from('business_records').select('id', { head: true, count: 'exact' }).eq('user_id', profileId).is('client_id', null),
-  ]);
+  const { data: hmrc } = await supabase.from('hmrc_connections').select('nino, vrn, access_token, connected_at').eq('user_id', profileId).single();
 
   const hasNino  = !!hmrc?.nino;
   const hasHmrc  = !!hmrc?.access_token;
@@ -33,6 +28,7 @@ export default async function TaxPage() {
       <p style={{ color: '#6B6256', marginBottom: '2.5rem', fontSize: '0.9rem' }}>
         {t('subtitle')}
       </p>
+
 
       <div className="space-y-4">
 
@@ -83,34 +79,22 @@ export default async function TaxPage() {
                 <p className="text-xs font-bold uppercase tracking-wider" style={{ color: '#6B6256' }}>{t('tasksHeader')}</p>
               </div>
               <TasksTimeline />
-              <div className="mt-4 pt-4 space-y-2" style={{ borderTop: '1px solid #F0EBE1' }}>
-                <ActionLink
-                  href="/dashboard/reconcile"
-                  label={t('connectBank')}
-                  desc={recordCount ? t('bankConnected', { count: recordCount }) : t('bankImport')}
-                  done={!!recordCount}
-                />
-                <ActionLink
-                  href="/dashboard/individual/calculate"
-                  label="View my tax calculation"
-                  desc="Request an in-year Self Assessment calculation from HMRC anytime."
-                />
-                {/* Against the live API, only once HMRC has approved it (lib/hmrc-eoy/access.ts). */}
-                {anyEoyApproved() && (
-                  <ActionLink
-                    href="/dashboard/individual/year-end"
-                    label={IS_HMRC_PRODUCTION ? 'Year end, property and other income' : 'Year end, property and other income (sandbox)'}
-                    desc="Property income, accounting adjustments, losses, employment, pensions, benefits and charges, and your final declaration."
-                  />
-                )}
-                {hmrc?.vrn && (
+              <Link href="/dashboard/individual/history"
+                className="mt-5 w-full flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-semibold"
+                style={{ backgroundColor: '#FFFFFF', color: '#1C1208', border: '1.5px solid #1C1208', textDecoration: 'none' }}>
+                <History size={16} />
+                {t('filingHistory')}
+                <ChevronRight size={14} />
+              </Link>
+              {hmrc?.vrn && (
+                <div className="mt-4 pt-4 space-y-2" style={{ borderTop: '1px solid #F0EBE1' }}>
                   <ActionLink
                     href="/dashboard/individual/vat"
                     label={t('vatReturn')}
                     desc={t('vatDesc', { vrn: hmrc.vrn })}
                   />
-                )}
-              </div>
+                </div>
+              )}
             </div>
           ) : (
             <p className="text-sm" style={{ color: '#6B6256' }}>
@@ -121,14 +105,6 @@ export default async function TaxPage() {
 
       </div>
 
-      {hasSA && (
-        <div className="mt-6 pt-6 flex items-center gap-2" style={{ borderTop: '1px solid #E8E2DA' }}>
-          <History size={14} color="#6B6256" />
-          <Link href="/dashboard/individual/history" style={{ color: '#6B6256', textDecoration: 'none', fontSize: '0.875rem' }}>
-            {t('filingHistory')}
-          </Link>
-        </div>
-      )}
     </div>
   );
 }

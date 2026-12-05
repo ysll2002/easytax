@@ -33,6 +33,9 @@ export type Task = {
   // reminder with no amount when MTD Buddy cannot see the account ('reminder').
   amount?: number;
   source?: 'hmrc' | 'reminder';
+  // A charge HMRC still shows as owed that fell due more than a year ago,
+  // before the window the task list covers. Shown in its own group.
+  earlier?: boolean;
 };
 
 // Self Assessment Accounts is used against the live API only once HMRC has
@@ -100,7 +103,7 @@ export async function GET() {
             dueDate:       ob.dueDate,
             status:        taskStatus(ob.dueDate, completed),
             completedDate: ob.receivedDate,
-            actionHref:    `/dashboard/individual/tasks`,
+            actionHref:    `/dashboard/individual/year-end`,
             taxYear,
           });
         } else {
@@ -163,6 +166,33 @@ export async function GET() {
     return NextResponse.json({ error: msg }, { status: 502 });
   }
 
+  // ── Year end: final declaration ──────────────────────────────────────────
+  // One task for the MTD tax year still to be finalised: the earliest tax
+  // year (from 2026-27, when MTD for Income Tax starts) that has begun and
+  // whose 31 January deadline has not passed. HMRC's final-declaration
+  // obligation, when it comes back with the quarterly ones, takes its place.
+  if (nino) {
+    const today = new Date().toISOString().slice(0, 10);
+    for (let y = 2026; y <= new Date().getUTCFullYear(); y++) {
+      const taxYear = `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
+      const due = `${y + 2}-01-31`;
+      if (today < `${y}-04-06` || today > due) continue;
+      const fromHmrc = tasks.find(t => t.type === 'sa_filing' && t.taxYear === taxYear);
+      if (fromHmrc) { fromHmrc.actionHref = '/dashboard/individual/year-end'; break; }
+      tasks.push({
+        id:         `sa-filing-${taxYear}`,
+        type:       'sa_filing',
+        title:      'Year end · Final declaration',
+        subtitle:   `Tax year ${taxYear} · Due ${new Date(due).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+        dueDate:    due,
+        status:     taskStatus(due, false),
+        actionHref: '/dashboard/individual/year-end',
+        taxYear,
+      });
+      break;
+    }
+  }
+
   // Deduplicate and sort by due date
   const seen = new Set<string>();
   const unique = tasks.filter(t => { if (seen.has(t.id)) return false; seen.add(t.id); return true; });
@@ -170,5 +200,6 @@ export async function GET() {
 
   // payments: 'hmrc' means the payment tasks are what HMRC says is owed, so
   // none of them means nothing to pay.
-  return NextResponse.json({ tasks: unique, payments: paymentsSource });
+  // sandbox: the data is HMRC's test data, not this person's real record.
+  return NextResponse.json({ tasks: unique, payments: paymentsSource, sandbox: !IS_HMRC_PRODUCTION });
 }

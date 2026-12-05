@@ -371,7 +371,11 @@
       "checkOwed": "查看 →",
       "subPaymentOwed": "自我评估 {taxYear} · HMRC 显示应付 {amount}",
       "titleOtherCharge": "自我评估费用",
-      "nothingToPay": "HMRC 显示你目前没有需要支付的款项。"
+      "nothingToPay": "HMRC 显示你目前没有需要支付的款项。",
+      "testCharge": "测试款项",
+      "sandboxNote": "测试数据：此账户连接的是 HMRC 测试环境（sandbox），这里的任务、日期和金额都是 HMRC 为测试编造的，不是真实账单。",
+      "groupEarlier": "更早的欠款",
+      "earlierNote": "HMRC 仍显示这些款项未付，但它们的到期日在一年多以前，早于本列表覆盖的时间范围。请在你的 HMRC 账户中核对。"
     }
   },
   "footer": {
