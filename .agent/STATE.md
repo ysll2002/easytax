@@ -108,6 +108,7 @@
 
 ## 在飞的分支
 
+- PR #132（2026-12-05，**已合进 staging** `2c9b698`，已实测）：年终表单卡片不再重复问税年；简单模式隐藏卡片里的 sandbox 场景。还没上 production。
 - **Production = main `0874ddf` = staging（`d3f857a`，内容一致）**（2026-12-05 PR #130 发布 #127 年终页去 tab 合成一个流程、#128 其他收入改 9 个勾选问题（完整端点只在 sandbox）、#129 税年下拉；之前 #125 发布 #123/#124，#121 发布 #120 去 VAT 卡片）。production 年终页在 HMRC 批准年终前仍显示「暂不支持」。
 - **Production = main `fde4581` = staging（`e2dfef0`，内容一致）**（2026-12-05 owner 说「同步到production」；PR #118 发布 #105–#117：季度页手填/上传 CSV 两种方式 + 确认页；Self Assessment 只分 Upcoming/Done、年终 final declaration 作为任务、Tax Tasks 页重定向、filing history 按钮；sandbox 标签；年终 SE annual 端点仍被 HMRC_PRODUCTION_EOY_APIS 挡着。无迁移，冒烟通过。PR #119 同步回 staging）。⚠️ production 里计算页入口只在年终页，而年终页在 production 显示「暂不支持」，所以用户找不到计算入口——owner 12-05 决定暂不加回。
 - PR #116（2026-12-05，**已合进 staging** `28a7676`）：季度提交后显示确认页，按钮「View filing history」和「Back to Self Assessment」（取代 #115 的自动跳转）。成功页还没在 staging 实际提交测过。staging 比 production（`51fd1d1`）多 #105–#116。

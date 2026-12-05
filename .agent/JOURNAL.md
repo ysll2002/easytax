@@ -38,7 +38,8 @@ PR #127（owner：「all year-end data 不是 flow，不应该和 final declarat
 PR #128（owner「Yes, simplify it」）：Step 3 的其他收入改成提问「In 2026-27, did you have any of these?」，9 个勾选项（英国房产租金、海外房产、工资 PAYE、工作开支、养老金收入、州福利、亏损、charges、其他税额调整）+「None of these」。勾哪个只显示那一节；标签改成「See what HMRC has / Add / Add or update」，不显示 API 名和版本，不显示删除。Business details、BSAS、BISS、SE annual、2025-26 前房产、Tax calculations 不再出现在 Step 3。完整端点列表只在 sandbox 里，藏在「All HMRC endpoints (sandbox testing)」（HMRC 年终测试要用，~12-25 前要重跑）。staging `f9332d5` 实测。仍不够简单：每节里还是一张张 HMRC 端点卡片（如 Employment 有 14 张：Ignore Employment、Create and Amend Employment Financial Details…），要真正简单需按每类收入重新设计表单。
 PR #129：年终页税年从文本框改成下拉：本税年（标「this tax year」）和前 4 年；链接带来的更早年份也会加进去。「Sandbox test scenario」只在 sandbox 显示（代码按 sandbox 判断），production 没有。staging `a713365` 实测：2026-27…2022-23，和 scenario 框对齐。
 **发布 #127–#129**（owner「Release to production」）：PR #130 staging→main `0874ddf`，production READY、alias 已指向，冒烟通过（/、/register 200；year-end 未登录 307→/login；/api/hmrc/tasks 401）；PR #131 同步回 staging（`d3f857a`）。production 年终页在 HMRC 批准年终前仍显示「暂不支持」。
-**staging vs production**：代码一致（main `0874ddf` / staging `d3f857a`）。
+PR #132（owner：上面已选税年，下面卡片不用再选）：EndpointCard 不再显示 taxYear 输入框（始终用页面顶部税年）；简单模式下每张卡片的 sandbox 场景框只在 HMRC 强制要求时显示。staging `2c9b698` 实测：List Employments 卡片只剩说明和按钮。卡片说明和按钮文字仍是 HMRC 原文（「This endpoint allows a developer…」「Retrieve — List Employments」）。
+**staging vs production**：staging `2c9b698` 比 production（`0874ddf`）多 #132。
 
 ## 2026-12-04（owner 对话）
 **小红书笔记 2**：「收到HMRC的信说我被加入MTD了？别慌」（4 图，note2）发布，owner 手动点发布。教训：正文带 1️⃣ ⚠️ 这类表情时，编辑器选话题会插到错误位置（偏移算错），还会误删字；剪切粘贴在内置浏览器里也无效。下次做法：先在空正文里加 6 个话题，再在话题前面填正文，或者正文不用表情。笔记 3（4 步交季度更新）建议隔 2–3 天发。
