@@ -21,7 +21,8 @@
 **计算页**：sandbox 返回的 £5000.99 / £-99999999999.99 也是假数据；问过 owner 要不要在计算页加同样的 sandbox 标签，还没答复。
 **Supabase 组织改名 EasyTax→MTD Buddy**：需要 owner 登录 Supabase 或者自己改，未做。
 **季度申报可手填**：owner 问季度页是不是必须导入 Excel。之前没有记录时，数字框锁住了。PR #107 合进 staging（`1630d88`，部署成功）：没有记录时可以直接手填（从 0 开始）；点继续时，每个数字照原来的流程存成调整记录，再从记录重新汇总后才提交，所以交给 HMRC 的数字仍来自数字化记录；提示用户保留收据和发票。staging 实测：框可输入，显示「Saved to your records as £… when you continue」（没点继续，没写入数据）。
-**staging vs production**：production = main `51fd1d1`；staging `1630d88` 多 #105、#106、#107。
+**季度页简化**（owner：「用户进来就两个功能，要不手填，要不上传excel填写。然后提交，整个流程结束」）：PR #108 去掉「Refill from records」和「See all records」（owner 觉得难懂；页面打开和上传后仍会自动从记录填数；submit-quarter 的 409 提示改成「Reload the page…」）。PR #109 顶部框只剩两个按钮：「Type in the figures」（跳到 Turnover 框）和「Upload a bank statement (CSV)」，去掉调整记录说明和「Filled in」时间。PR #110 修加载时标题闪一下「已填好」。都已合进 staging，实测两个按钮都正常。保留了「Review and submit → Confirm」确认步骤（2025-26 起实际发送的是年初至今累计数，要给用户看）。上传只支持 CSV，不支持 .xlsx。
+**staging vs production**：production = main `51fd1d1`；staging `4f57337` 多 #105–#110。
 
 ## 2026-12-04（owner 对话）
 **小红书笔记 2**：「收到HMRC的信说我被加入MTD了？别慌」（4 图，note2）发布，owner 手动点发布。教训：正文带 1️⃣ ⚠️ 这类表情时，编辑器选话题会插到错误位置（偏移算错），还会误删字；剪切粘贴在内置浏览器里也无效。下次做法：先在空正文里加 6 个话题，再在话题前面填正文，或者正文不用表情。笔记 3（4 步交季度更新）建议隔 2–3 天发。
