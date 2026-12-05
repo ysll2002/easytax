@@ -1,20 +1,17 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import YearEndClient, { lastEndedTaxYear } from './YearEndClient';
-import EoyWorkspace from './EoyWorkspace';
+import YearEndClient, { lastEndedTaxYear, TaxYearSelect } from './YearEndClient';
+import OtherIncome from './OtherIncome';
 
-// Two views of the same tax year: the guided final declaration, and all the
-// year-end data HMRC holds (every endpoint, grouped by subject).
+// One flow: the guided final declaration. Other income for the year (property,
+// employment, pensions, losses and so on) is entered inside it, in step 3.
+// Where HMRC has not yet approved the declaration, only the year-end data can
+// be entered, so that is shown on its own.
 export default function YearEndShell({ clientId, initialTaxYear, sandbox, declarationAvailable, backHref }: {
   clientId?: string; initialTaxYear?: string; sandbox: boolean; declarationAvailable: boolean; backHref: string;
 }) {
   const [taxYear, setTaxYear] = useState(initialTaxYear ?? lastEndedTaxYear());
-  const [tab, setTab] = useState<'declare' | 'data'>(declarationAvailable ? 'declare' : 'data');
-  const tabs: { key: 'declare' | 'data'; label: string }[] = [
-    { key: 'declare', label: 'Final declaration' },
-    { key: 'data',    label: 'All year-end data' },
-  ];
 
   return (
     <div className="p-4 sm:p-8">
@@ -30,35 +27,22 @@ export default function YearEndShell({ clientId, initialTaxYear, sandbox, declar
         </p>
       )}
 
-      <div className="flex flex-wrap items-end gap-4 mb-5">
-        <div role="tablist" aria-label="Year-end views" className="flex gap-1" style={{ backgroundColor: '#F0EBE1', borderRadius: '2rem', padding: '0.25rem' }}>
-          {tabs.map(t => (
-            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-              style={{ padding: '0.45rem 1rem', borderRadius: '2rem', fontSize: '0.85rem', fontWeight: 600, border: 'none', cursor: 'pointer', backgroundColor: tab === t.key ? '#1C1208' : 'transparent', color: tab === t.key ? '#FDFCF8' : '#4A4035' }}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-        {tab === 'data' && (
-          <label className="text-sm" style={{ color: '#4A4035' }}>
-            <span className="block font-medium mb-1">Tax year</span>
-            <input type="text" inputMode="numeric" value={taxYear} onChange={e => setTaxYear(e.target.value.trim())}
-              style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0.4rem 0.75rem', borderRadius: '0.5rem', fontSize: '0.875rem', width: '7rem' }} />
-          </label>
-        )}
-      </div>
-
-      {tab === 'declare' ? (
-        declarationAvailable
-          ? <YearEndClient taxYear={taxYear} setTaxYear={setTaxYear} clientId={clientId} sandbox={sandbox} onOpenWorkspace={() => setTab('data')} />
-          : <p className="text-sm max-w-2xl" style={{ color: '#4A4035', lineHeight: 1.6 }}>
-              HMRC has not yet granted MTD Buddy access to the final declaration. To submit it, use{' '}
-              <a href="https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>other compatible software</a>.
-            </p>
+      {declarationAvailable ? (
+        <YearEndClient taxYear={taxYear} setTaxYear={setTaxYear} clientId={clientId} sandbox={sandbox} />
       ) : (
-        <div className="max-w-4xl">
-          <EoyWorkspace taxYear={taxYear} clientId={clientId} />
-        </div>
+        <>
+          <p className="text-sm max-w-2xl mb-5" style={{ color: '#4A4035', lineHeight: 1.6 }}>
+            HMRC has not yet granted MTD Buddy access to the final declaration. You can add your other income for the year here; to submit the declaration, use{' '}
+            <a href="https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>other compatible software</a>.
+          </p>
+          <div className="text-sm mb-5" style={{ color: '#4A4035' }}>
+            <label htmlFor="ye-data-tax-year" className="block font-medium mb-1">Tax year</label>
+            <TaxYearSelect id="ye-data-tax-year" value={taxYear} onChange={setTaxYear} />
+          </div>
+          <div className="max-w-3xl">
+            <OtherIncome taxYear={taxYear} clientId={clientId} sandbox={sandbox} />
+          </div>
+        </>
       )}
     </div>
   );

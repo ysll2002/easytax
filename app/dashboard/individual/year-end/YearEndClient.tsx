@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { hmrcFetch } from '@/lib/hmrc-client';
+import OtherIncome from './OtherIncome';
 
 // Year-end final declaration for MTD Income Tax, for an individual or, with
 // clientId, an agent's authorised client (main agents only — HMRC does not
@@ -25,6 +26,23 @@ export function lastEndedTaxYear(now = new Date()) {
   const afterYearEnd = now.getMonth() > 3 || (now.getMonth() === 3 && now.getDate() >= 6);
   const start = afterYearEnd ? y - 1 : y - 2;
   return `${start}-${String(start + 1).slice(2)}`;
+}
+
+/** Tax years to choose from: this tax year and the four before it, newest first. */
+export function taxYearOptions(now = new Date()): string[] {
+  const ended = Number(lastEndedTaxYear(now).slice(0, 4));
+  return [0, 1, 2, 3, 4].map(n => { const s = ended + 1 - n; return `${s}-${String(s + 1).slice(2)}`; });
+}
+
+export function TaxYearSelect({ id, value, onChange }: { id: string; value: string; onChange: (y: string) => void }) {
+  const opts = taxYearOptions();
+  const all = opts.includes(value) ? opts : [value, ...opts];
+  return (
+    <select id={id} value={value} onChange={e => onChange(e.target.value)}
+      style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.5rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem' }}>
+      {all.map(y => <option key={y} value={y}>{y}{y === opts[0] ? ' (this tax year)' : ''}</option>)}
+    </select>
+  );
 }
 
 // Gov-Test-Scenario values from HMRC's API documentation, for exercising error
@@ -93,8 +111,8 @@ const ADJUSTABLE_FIELDS: { group: 'income' | 'expenses'; key: string; label: str
   { group: 'expenses', key: 'otherExpenses',        label: 'Other expenses' },
 ];
 
-export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, onOpenWorkspace }: {
-  taxYear: string; setTaxYear: (y: string) => void; clientId?: string; sandbox: boolean; onOpenWorkspace: () => void;
+export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }: {
+  taxYear: string; setTaxYear: (y: string) => void; clientId?: string; sandbox: boolean;
 }) {
   const qs = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
   const [mode,     setMode]     = useState<'finalise' | 'amend'>('finalise');
@@ -259,10 +277,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, 
         <div className="flex flex-wrap items-start gap-4">
           <div>
             <label htmlFor="ye-tax-year" className="block text-sm font-medium mb-1" style={{ color: '#4A4035' }}>Tax year</label>
-            <input id="ye-tax-year" type="text" inputMode="numeric" value={taxYear} aria-describedby="ye-tax-year-hint"
-              onChange={e => { setTaxYear(e.target.value.trim()); resetFrom('year'); }}
-              style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.75rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem', width: '7rem' }} />
-            <p id="ye-tax-year-hint" className="text-xs mt-1" style={{ color: '#6B6256' }}>For example 2025-26</p>
+            <TaxYearSelect id="ye-tax-year" value={taxYear} onChange={y => { setTaxYear(y); resetFrom('year'); }} />
           </div>
           {sandbox && <div>
             <label htmlFor="ye-scenario" className="block text-sm font-medium mb-1" style={{ color: '#4A4035' }}>Sandbox test scenario</label>
@@ -306,7 +321,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, 
                 : overview.losses.data
                 ? numbersIn({ losses: (overview.losses.data as Json).losses, claims: (overview.losses.data as Json).claims })
                     .map(([label, value]) => <Row key={label} label={label.charAt(0).toUpperCase() + label.slice(1)} value={gbp(value)} />)
-                : <Note>None recorded. Add losses brought forward and claims under Losses and claims in All year-end data.</Note>}
+                : <Note>None recorded. Add losses brought forward and claims in step 3, under Losses and claims.</Note>}
             </Part>
           </div>
         )}
@@ -364,7 +379,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, 
         <StepHeading n={3} title="Add everything else for the year" />
         <p className="text-sm mb-3" style={{ color: '#4A4035', lineHeight: 1.6 }}>
           Before the final calculation, make sure HMRC has all your income for the year. Capital allowances, private use, savings interest, dividends and Gift Aid are on the annual adjustments page.
-          Property income, employment, pensions, state benefits, charges, expenses, losses and tax liability adjustments are in <strong>All year-end data</strong>.
+          Then tick anything else you had in the year below. Only what you tick needs filling in.
         </p>
         <div className="flex flex-wrap gap-4">
           {!isAgent && (
@@ -372,9 +387,9 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, 
               Go to annual adjustments
             </Link>
           )}
-          <button type="button" onClick={onOpenWorkspace} className="text-sm font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
-            Open all year-end data
-          </button>
+        </div>
+        <div className="mt-5">
+          <OtherIncome taxYear={taxYear} clientId={clientId} sandbox={sandbox} />
         </div>
         <p className="text-xs mt-3" style={{ color: '#6B6256', lineHeight: 1.55 }}>
           MTD Buddy does not cover capital gains, foreign income other than property, or other income not listed here. If you have any, report it through{' '}
