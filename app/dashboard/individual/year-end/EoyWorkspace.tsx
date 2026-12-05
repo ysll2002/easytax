@@ -238,6 +238,10 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
 }) {
   const [open, setOpen] = useState(false);
   const params = useMemo(() => [...e.path.matchAll(/\{([A-Za-z]+)\}/g)].map(m => m[1]).filter(p => p !== 'nino'), [e.path]);
+  // The tax year comes from the year chosen at the top of the page, so it is not asked again.
+  const shownParams = params.filter(p => p !== 'taxYear');
+  // In plain mode the sandbox scenario is only shown where HMRC requires one.
+  const showScenario = sandbox && e.scenarios.length > 0 && (!plain || !!e.scenarioRequired);
   const [values, setValues] = useState<Record<string, string>>({});
   const [query, setQuery] = useState<Record<string, string>>({});
   // A few sandbox endpoints have no default response: HMRC refuses the call
@@ -316,9 +320,9 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
         <div className="mt-3">
           {e.description && <p className="text-xs mb-3" style={{ color: '#4A4035', lineHeight: 1.55 }}>{e.description.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')}</p>}
 
-          {(params.length > 0 || e.query.length > 0 || (sandbox && scenarios.length > 0)) && (
+          {(shownParams.length > 0 || e.query.length > 0 || showScenario) && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-              {params.map(p => (
+              {shownParams.map(p => (
                 <ParamInput key={p} name={p} value={paramValue(p)} onChange={v => setValues(s => ({ ...s, [p]: v }))} ids={ids[p] ?? []} businesses={businesses} />
               ))}
               {e.query.map(q => (
@@ -334,7 +338,7 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
                   )}
                 </label>
               ))}
-              {sandbox && scenarios.length > 0 && (
+              {showScenario && (
                 <label>
                   <span style={lbl}>Sandbox test scenario</span>
                   <select value={scenario} onChange={ev => setScenario(ev.target.value)} style={input}>
