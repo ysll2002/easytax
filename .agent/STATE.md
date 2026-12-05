@@ -108,7 +108,7 @@
 
 ## 在飞的分支
 
-- **Production = main `54b12f4`**（2026-12-05 PR #121 发布 #120：去掉 VAT Return 卡片；VAT 只能从任务列表的 VAT 任务进入）。staging `4e763b6` 多 #123（年终页字段对齐）、#124（年终任务带税年打开年终页）。
+- **Production = main `0ef4d0d`**（2026-12-05 PR #125 发布 #123 年终字段对齐、#124 年终任务带税年；之前 PR #121 发布 #120 去掉 VAT 卡片）。staging `d5bdb3a` 多 #127（年终页去掉 tab，其他收入并进 Step 3；EoyWorkspace 仍是技术化的端点清单）。
 - **Production = main `fde4581` = staging（`e2dfef0`，内容一致）**（2026-12-05 owner 说「同步到production」；PR #118 发布 #105–#117：季度页手填/上传 CSV 两种方式 + 确认页；Self Assessment 只分 Upcoming/Done、年终 final declaration 作为任务、Tax Tasks 页重定向、filing history 按钮；sandbox 标签；年终 SE annual 端点仍被 HMRC_PRODUCTION_EOY_APIS 挡着。无迁移，冒烟通过。PR #119 同步回 staging）。⚠️ production 里计算页入口只在年终页，而年终页在 production 显示「暂不支持」，所以用户找不到计算入口——owner 12-05 决定暂不加回。
 - PR #116（2026-12-05，**已合进 staging** `28a7676`）：季度提交后显示确认页，按钮「View filing history」和「Back to Self Assessment」（取代 #115 的自动跳转）。成功页还没在 staging 实际提交测过。staging 比 production（`51fd1d1`）多 #105–#116。
 - PR #114–#115（2026-12-05，**已合进 staging** `6b61539`，已实测）：季度页 Tab 跳过 ⓘ；Tax Tasks 页重定向到 Self Assessment；个人提交季度更新后直接回 Self Assessment 并显示「已发送」+ 计算链接。staging 比 production（`51fd1d1`）多 #105–#115。

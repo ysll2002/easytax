@@ -33,7 +33,9 @@ PR #117：Self Assessment 里「View filing history」从页面底部灰色小�
 PR #120（owner：「这个vat的也去掉吧」）：Self Assessment 去掉 VAT Return 卡片（合进 staging `325acbb`，实测已消失）。VAT 申报只能通过任务列表里的 VAT 任务进入；测试账号有 VRN 但 sandbox 没返回窗口内的 VAT 义务，所以这个账号目前从主页进不了 VAT 页。还没上 production。
 **发布 #120**（owner「Release to production」）：PR #121 staging→main `54b12f4`，production READY、mtdbuddy.com 已指向，冒烟通过；PR #122 同步回 staging。PR #123：年终页「Tax year」框和「Sandbox test scenario」下拉没对齐 → 改成顶部对齐、都 2.5rem 高（staging `bd66a3d`，实测对齐）。年终页默认税年是 2025-26，而 Self Assessment 里的年终任务是 2026-27，任务链接没把税年带过去。
 PR #124（owner「Yes, pass it」）：年终任务链接带 ?taxYear=，年终页按这个税年打开（没带参数时仍默认上一个已结束税年）。staging `4e763b6` 实测：点 Start → year-end?taxYear=2026-27，税年框是 2026-27。
-**staging vs production**：staging `4e763b6` 比 production（`54b12f4`）多 #123、#124。
+**发布 #123、#124**（owner「Release to production」）：PR #125 staging→main `0ef4d0d`，production READY、alias 已指向，冒烟通过；PR #126 同步回 staging。
+PR #127（owner：「all year-end data 不是 flow，不应该和 final declaration 同级，应是申报过程中要填的一部分」）：年终页去掉两个 tab；Step 3「Add everything else for the year」里加「Add other income (property, employment, pensions…)」，展开后就是原来的 EoyWorkspace（同一税年）。年终未批准时只显示说明、税年框和 EoyWorkspace。staging `d5bdb3a` 实测。问题：EoyWorkspace 本身是 HMRC 端点清单（Retrieve / Business Details 2.0 等 16 个分区），对普通用户太技术化，且 BSAS 与 Step 2、Tax calculations 与 Step 4 重复。
+**staging vs production**：staging `d5bdb3a` 比 production（`0ef4d0d`）多 #127。
 
 ## 2026-12-04（owner 对话）
 **小红书笔记 2**：「收到HMRC的信说我被加入MTD了？别慌」（4 图，note2）发布，owner 手动点发布。教训：正文带 1️⃣ ⚠️ 这类表情时，编辑器选话题会插到错误位置（偏移算错），还会误删字；剪切粘贴在内置浏览器里也无效。下次做法：先在空正文里加 6 个话题，再在话题前面填正文，或者正文不用表情。笔记 3（4 步交季度更新）建议隔 2–3 天发。
