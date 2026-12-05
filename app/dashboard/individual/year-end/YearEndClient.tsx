@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { hmrcFetch } from '@/lib/hmrc-client';
-import EoyWorkspace from './EoyWorkspace';
+import OtherIncome from './OtherIncome';
 
 // Year-end final declaration for MTD Income Tax, for an individual or, with
 // clientId, an agent's authorised client (main agents only — HMRC does not
@@ -97,8 +97,6 @@ const ADJUSTABLE_FIELDS: { group: 'income' | 'expenses'; key: string; label: str
 export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }: {
   taxYear: string; setTaxYear: (y: string) => void; clientId?: string; sandbox: boolean;
 }) {
-  // Step 3's other income: part of the declaration, opened when it applies.
-  const [showOther, setShowOther] = useState(false);
   const qs = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
   const [mode,     setMode]     = useState<'finalise' | 'amend'>('finalise');
   const [scenario, setScenario] = useState('');
@@ -367,7 +365,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
         <StepHeading n={3} title="Add everything else for the year" />
         <p className="text-sm mb-3" style={{ color: '#4A4035', lineHeight: 1.6 }}>
           Before the final calculation, make sure HMRC has all your income for the year. Capital allowances, private use, savings interest, dividends and Gift Aid are on the annual adjustments page.
-          Property income, employment, pensions, state benefits, charges, expenses, losses and tax liability adjustments are below. Only fill in what applies to you.
+          Then tick anything else you had in the year below. Only what you tick needs filling in.
         </p>
         <div className="flex flex-wrap gap-4">
           {!isAgent && (
@@ -375,15 +373,10 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
               Go to annual adjustments
             </Link>
           )}
-          <button type="button" onClick={() => setShowOther(v => !v)} aria-expanded={showOther} className="text-sm font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
-            {showOther ? 'Hide other income' : 'Add other income (property, employment, pensions…)'}
-          </button>
         </div>
-        {showOther && (
-          <div className="mt-5">
-            <EoyWorkspace taxYear={taxYear} clientId={clientId} />
-          </div>
-        )}
+        <div className="mt-5">
+          <OtherIncome taxYear={taxYear} clientId={clientId} sandbox={sandbox} />
+        </div>
         <p className="text-xs mt-3" style={{ color: '#6B6256', lineHeight: 1.55 }}>
           MTD Buddy does not cover capital gains, foreign income other than property, or other income not listed here. If you have any, report it through{' '}
           <a href="https://www.gov.uk/log-in-file-self-assessment-tax-return" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>HMRC online services</a> or{' '}

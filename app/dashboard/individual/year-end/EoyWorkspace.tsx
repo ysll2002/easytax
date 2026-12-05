@@ -115,7 +115,11 @@ function hmrcErrors(body: unknown): { code: string; message: string; paths?: str
   return out;
 }
 
-export default function EoyWorkspace({ taxYear, clientId }: { taxYear: string; clientId?: string }) {
+// `only`: plain mode for the declaration's step 3. Shows just these sections,
+// one after another with no section menu, without the delete calls, and with
+// plain labels instead of HMRC's API names. Without it: every endpoint, for
+// testing against HMRC's sandbox.
+export default function EoyWorkspace({ taxYear, clientId, only }: { taxYear: string; clientId?: string; only?: string[] }) {
   const qs = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
   const [cat, setCat] = useState<Catalog | null>(null);
   const [loadErr, setLoadErr] = useState('');
@@ -158,6 +162,34 @@ export default function EoyWorkspace({ taxYear, clientId }: { taxYear: string; c
 
   const current = cat.sections.find(s => s.key === section) ?? cat.sections[0];
 
+  if (only) {
+    const shown = cat.sections.filter(s => only.includes(s.key));
+    return (
+      <div className="flex flex-col gap-6">
+        {shown.map(s => (
+          <div key={s.key}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.25rem' }}>{s.title}</h3>
+            <p className="text-sm mb-3" style={{ color: '#4A4035', lineHeight: 1.6 }}>{s.intro}</p>
+            {(s.key === 'uk-property' || s.key === 'foreign-property') && (
+              <p className="text-sm mb-3 p-3 rounded-xl" style={{ backgroundColor: '#F5EDDC', color: '#1C1208', lineHeight: 1.6 }}>
+                Rent and property costs are added up from your records: mark them as business income or expense with <strong>{s.key === 'foreign-property' ? 'Foreign property' : 'UK property'}</strong> as the income source.
+              </p>
+            )}
+            <div className="flex flex-col gap-3">
+              {s.ids.map(id => {
+                const e = byId.get(id);
+                return e && e.method !== 'DELETE' ? (
+                  <EndpointCard key={e.id} e={e} taxYear={taxYear} qs={qs} sandbox={cat.sandbox} ids={ids} businesses={businesses}
+                    lastGet={lastGet[e.path]} onResult={onResult} plain />
+                ) : null;
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div>
       {cat.who.isAgent && (
@@ -197,8 +229,10 @@ export default function EoyWorkspace({ taxYear, clientId }: { taxYear: string; c
   );
 }
 
-function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onResult }: {
-  e: WsEndpoint; taxYear: string; qs: string; sandbox: boolean; ids: Record<string, string[]>;
+const PLAIN_LABEL: Record<string, string> = { GET: 'See what HMRC has', POST: 'Add', PUT: 'Add or update', DELETE: 'Delete' };
+
+function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onResult, plain }: {
+  e: WsEndpoint; taxYear: string; qs: string; sandbox: boolean; ids: Record<string, string[]>; plain?: boolean;
   businesses: { businessId: string; typeOfBusiness?: string; tradingName?: string }[];
   lastGet: unknown; onResult: (e: WsEndpoint, r: CallResult) => void;
 }) {
@@ -270,10 +304,10 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
     <section style={{ ...card, opacity: e.allowed ? 1 : 0.6 }} aria-labelledby={`${e.id}-h`}>
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="w-full flex items-start gap-3 text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
-        <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.5rem', borderRadius: '0.4rem', color: m.color, backgroundColor: m.bg, whiteSpace: 'nowrap', marginTop: '0.1rem' }}>{m.text}</span>
+        <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.5rem', borderRadius: '0.4rem', color: m.color, backgroundColor: m.bg, whiteSpace: 'nowrap', marginTop: '0.1rem' }}>{plain ? PLAIN_LABEL[e.method] : m.text}</span>
         <span style={{ flex: 1 }}>
           <span id={`${e.id}-h`} style={{ display: 'block', fontWeight: 600, color: '#1C1208', fontSize: '0.9rem' }}>{e.summary}</span>
-          <span style={{ display: 'block', fontSize: '0.7rem', color: '#6B6256' }}>{e.api} {e.version}{!e.allowed && ' · not available for this account'}</span>
+          {(!plain || !e.allowed) && <span style={{ display: 'block', fontSize: '0.7rem', color: '#6B6256' }}>{plain ? 'Not available for this account' : `${e.api} ${e.version}`}{!plain && !e.allowed && ' · not available for this account'}</span>}
         </span>
         <span aria-hidden="true" style={{ color: '#6B6256' }}>{open ? '−' : '+'}</span>
       </button>
