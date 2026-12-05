@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { hmrcFetch } from '@/lib/hmrc-client';
@@ -57,6 +58,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function AdjustmentsPage() {
+  const t = useTranslations('adjustmentsPage');
   const router    = useRouter();
   // The year-end page links here with ?taxYear=2025-26&from=year-end, because
   // year-end figures belong to the year being finalised, not the current one.
@@ -141,14 +143,13 @@ export default function AdjustmentsPage() {
 
   return (
     <div className="p-4 sm:p-8 max-w-2xl">
-      <Link href={backHref} className="text-sm mb-6 inline-block" style={{ color: '#6B6256' }}>← Back</Link>
+      <Link href={backHref} className="text-sm mb-6 inline-block" style={{ color: '#6B6256' }}>{t('back')}</Link>
 
       <h1 style={{ fontFamily: 'var(--font-display), Playfair Display, Georgia, serif', fontSize: '2rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.25rem' }}>
-        Annual Adjustments
+        {t('title')}
       </h1>
       <p className="text-sm mb-6" style={{ color: '#6B6256' }}>
-        Tax year {taxYear} — add any year-end adjustments, other income, and reliefs before your final declaration.
-        Leave fields blank if they don&apos;t apply.
+        {t('intro', { year: taxYear })}
       </p>
 
       {error && (
@@ -156,46 +157,46 @@ export default function AdjustmentsPage() {
       )}
 
       <form onSubmit={handleSubmit}>
-        <Section title="Business Adjustments">
+        <Section title={t('business')}>
           <AmountField
-            label="Overlap relief used"
-            hint="Relief carried forward from before MTD — enter the amount you're using this year."
+            label={t('overlap')}
+            hint={t('overlapHint')}
             value={overlapRelief} onChange={setOverlapRelief}
           />
           <AmountField
-            label="Accounting adjustment"
-            hint="Adjustment for change in accounting basis (e.g. cash to accruals)."
+            label={t('accounting')}
+            hint={t('accountingHint')}
             value={acctAdjustment} onChange={setAcctAdjustment}
           />
           <AmountField
-            label="Balancing charge"
-            hint="If you sold business assets and received more than their tax value."
+            label={t('balancing')}
+            hint={t('balancingHint')}
             value={balancingCharge} onChange={setBalancingCharge}
           />
           <AmountField
-            label="Goods/services for own use"
-            hint="Value of business goods you've used personally."
+            label={t('ownUse')}
+            hint={t('ownUseHint')}
             value={goodsOwnUse} onChange={setGoodsOwnUse}
           />
         </Section>
 
-        <Section title="Other Income">
+        <Section title={t('otherIncome')}>
           <AmountField
-            label="UK savings interest"
-            hint="Total gross interest from bank/building society accounts before tax."
+            label={t('savings')}
+            hint={t('savingsHint')}
             value={savingsInterest} onChange={setSavingsInterest}
           />
           <div className="rounded-xl p-4" style={{ backgroundColor: '#F5F0E6', border: '1px solid #E5DDD0' }}>
-            <p className="text-sm font-medium mb-1" style={{ color: '#1C1208' }}>Foreign dividends</p>
+            <p className="text-sm font-medium mb-1" style={{ color: '#1C1208' }}>{t('foreignDiv')}</p>
             <p className="text-xs mb-3" style={{ color: '#6B6256' }}>
-              Dividends from foreign shares or ETFs. UK dividends are reported automatically by HMRC and don&apos;t need to be added here.
+              {t('foreignDivHint')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text" maxLength={3}
                 value={foreignCountry}
                 onChange={e => setForeignCountry(e.target.value)}
-                placeholder="Country (USA, FRA…)"
+                placeholder={t('countryPh')}
                 style={inputStyle}
               />
               <div className="relative">
@@ -204,7 +205,7 @@ export default function AdjustmentsPage() {
                   type="number" min="0" step="0.01"
                   value={foreignAmount}
                   onChange={e => setForeignAmount(e.target.value)}
-                  placeholder="Gross"
+                  placeholder={t('grossPh')}
                   style={{ ...inputStyle, paddingLeft: '1.75rem' }}
                 />
               </div>
@@ -214,28 +215,28 @@ export default function AdjustmentsPage() {
                   type="number" min="0" step="0.01"
                   value={foreignTax}
                   onChange={e => setForeignTax(e.target.value)}
-                  placeholder="Foreign tax"
+                  placeholder={t('foreignTaxPh')}
                   style={{ ...inputStyle, paddingLeft: '1.75rem' }}
                 />
               </div>
             </div>
           </div>
           <AmountField
-            label="Stock dividends"
-            hint="UK company gave you shares instead of a cash dividend (gross value)."
+            label={t('stock')}
+            hint={t('stockHint')}
             value={stockDividend} onChange={setStockDividend}
           />
         </Section>
 
-        <Section title="Reliefs & Allowances">
+        <Section title={t('reliefs')}>
           <AmountField
-            label="Gift Aid donations"
-            hint="Total Gift Aid donations made during the tax year."
+            label={t('giftAid')}
+            hint={t('giftAidHint')}
             value={giftAid} onChange={setGiftAid}
           />
           <div className="pt-2 text-sm" style={{ color: '#6B6256', borderTop: '1px solid #DDD5C8' }}>
-            <p className="font-medium mb-1" style={{ color: '#4A4035' }}>Personal Allowance</p>
-            The standard Personal Allowance (£12,570) is applied automatically by HMRC — no action needed.
+            <p className="font-medium mb-1" style={{ color: '#4A4035' }}>{t('pa')}</p>
+            {t('paHint')}
           </div>
         </Section>
 
@@ -245,12 +246,12 @@ export default function AdjustmentsPage() {
           className="w-full py-3.5 rounded-xl font-medium text-sm"
           style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', opacity: submitting ? 0.6 : 1, cursor: submitting ? 'wait' : 'pointer' }}
         >
-          {submitting ? 'Submitting to HMRC…' : 'Submit Adjustments →'}
+          {submitting ? t('submitting') : t('submit')}
         </button>
 
         <p className="text-xs text-center mt-3" style={{ color: '#6B6256' }}>
-          You can skip this step if you have no adjustments or additional income to declare.{' '}
-          <Link href="/dashboard/individual" style={{ color: '#A04E1C' }}>Skip →</Link>
+          {t('skipNote')}{' '}
+          <Link href="/dashboard/individual" style={{ color: '#A04E1C' }}>{t('skip')}</Link>
         </p>
       </form>
     </div>
