@@ -28,6 +28,23 @@ export function lastEndedTaxYear(now = new Date()) {
   return `${start}-${String(start + 1).slice(2)}`;
 }
 
+/** Tax years to choose from: this tax year and the four before it, newest first. */
+export function taxYearOptions(now = new Date()): string[] {
+  const ended = Number(lastEndedTaxYear(now).slice(0, 4));
+  return [0, 1, 2, 3, 4].map(n => { const s = ended + 1 - n; return `${s}-${String(s + 1).slice(2)}`; });
+}
+
+export function TaxYearSelect({ id, value, onChange }: { id: string; value: string; onChange: (y: string) => void }) {
+  const opts = taxYearOptions();
+  const all = opts.includes(value) ? opts : [value, ...opts];
+  return (
+    <select id={id} value={value} onChange={e => onChange(e.target.value)}
+      style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.5rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem' }}>
+      {all.map(y => <option key={y} value={y}>{y}{y === opts[0] ? ' (this tax year)' : ''}</option>)}
+    </select>
+  );
+}
+
 // Gov-Test-Scenario values from HMRC's API documentation, for exercising error
 // handling in the sandbox. The server drops the header in production.
 const SCENARIOS = [
@@ -260,10 +277,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
         <div className="flex flex-wrap items-start gap-4">
           <div>
             <label htmlFor="ye-tax-year" className="block text-sm font-medium mb-1" style={{ color: '#4A4035' }}>Tax year</label>
-            <input id="ye-tax-year" type="text" inputMode="numeric" value={taxYear} aria-describedby="ye-tax-year-hint"
-              onChange={e => { setTaxYear(e.target.value.trim()); resetFrom('year'); }}
-              style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.75rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem', width: '7rem' }} />
-            <p id="ye-tax-year-hint" className="text-xs mt-1" style={{ color: '#6B6256' }}>For example 2025-26</p>
+            <TaxYearSelect id="ye-tax-year" value={taxYear} onChange={y => { setTaxYear(y); resetFrom('year'); }} />
           </div>
           {sandbox && <div>
             <label htmlFor="ye-scenario" className="block text-sm font-medium mb-1" style={{ color: '#4A4035' }}>Sandbox test scenario</label>
