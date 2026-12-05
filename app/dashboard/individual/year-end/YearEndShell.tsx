@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import YearEndClient, { lastEndedTaxYear, TaxYearSelect } from './YearEndClient';
 import OtherIncome from './OtherIncome';
 
@@ -11,19 +12,20 @@ import OtherIncome from './OtherIncome';
 export default function YearEndShell({ clientId, initialTaxYear, sandbox, declarationAvailable, backHref }: {
   clientId?: string; initialTaxYear?: string; sandbox: boolean; declarationAvailable: boolean; backHref: string;
 }) {
+  const t = useTranslations('yearEnd');
   const [taxYear, setTaxYear] = useState(initialTaxYear ?? lastEndedTaxYear());
 
   return (
     <div className="p-4 sm:p-8">
       <Link href={backHref} className="text-sm mb-6 inline-block" style={{ color: '#6B6256' }}>
-        ← Back
+        {t('back')}
       </Link>
       <h1 style={{ fontFamily: 'var(--font-display), Playfair Display, Georgia, serif', fontSize: '2rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.5rem' }}>
-        Year end
+        {t('title')}
       </h1>
       {sandbox && (
         <p className="text-sm mb-4 p-3 rounded-xl max-w-2xl" style={{ backgroundColor: '#FEF3C7', color: '#713F12', border: '1px solid #E5CFA8' }}>
-          <strong>HMRC sandbox.</strong> This uses HMRC&apos;s test service, so nothing here is a real tax return.
+          {t.rich('sandboxBanner', { b: c => <strong>{c}</strong> })}
         </p>
       )}
 
@@ -32,11 +34,10 @@ export default function YearEndShell({ clientId, initialTaxYear, sandbox, declar
       ) : (
         <>
           <p className="text-sm max-w-2xl mb-5" style={{ color: '#4A4035', lineHeight: 1.6 }}>
-            HMRC has not yet granted MTD Buddy access to the final declaration. You can add your other income for the year here; to submit the declaration, use{' '}
-            <a href="https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>other compatible software</a>.
+            {t.rich('noFdAccess', { sw: c => <a href="https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>{c}</a> })}
           </p>
           <div className="text-sm mb-5" style={{ color: '#4A4035' }}>
-            <label htmlFor="ye-data-tax-year" className="block font-medium mb-1">Tax year</label>
+            <label htmlFor="ye-data-tax-year" className="block font-medium mb-1">{t('taxYear')}</label>
             <TaxYearSelect id="ye-data-tax-year" value={taxYear} onChange={setTaxYear} />
           </div>
           <div className="max-w-3xl">

@@ -189,7 +189,7 @@ export default function SiteFooter({ source = 'footer' }: { source?: string }) {
                 style={{ color: '#E8C7A8', textDecoration: 'underline', textUnderlineOffset: '3px' }}
               >
                 {t('hmrcListing')}
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only"> ({t('newTab')})</span>
               </a>
             </p>
           </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import { verifyUnsubscribeToken } from '@/lib/unsubscribe';
@@ -29,6 +30,7 @@ export default async function UnsubscribePage({
 
   const valid = verifyUnsubscribeToken(email, token);
   const result = valid ? await optOut(email) : { ok: false, reason: 'invalid' as const };
+  const tr = await getTranslations('unsubscribe');
 
   return (
     <div style={{ backgroundColor: '#F0EBE1', minHeight: '100vh' }}>
@@ -50,17 +52,13 @@ export default async function UnsubscribePage({
                   color: '#1C1208',
                 }}
               >
-                You&apos;re unsubscribed
+                {tr('doneTitle')}
               </h1>
               <p className="text-sm sm:text-base leading-relaxed" style={{ color: '#4A4035' }}>
-                We&apos;ve stopped sending deadline reminders to{' '}
-                <strong style={{ color: '#1C1208' }}>{email}</strong>. You won&apos;t get any
-                further marketing email from us.
+                {tr.rich('doneBody', { email, b: c => <strong style={{ color: '#1C1208' }}>{c}</strong> })}
               </p>
               <p className="mt-4 text-sm leading-relaxed" style={{ color: '#6B6256' }}>
-                If you still have an MTD Buddy account, you&apos;ll continue to receive essential
-                service messages — password resets and submission receipts — because those
-                aren&apos;t marketing and we can&apos;t run your account without them.
+                {tr('essential')}
               </p>
             </>
           ) : (
@@ -75,22 +73,15 @@ export default async function UnsubscribePage({
                   color: '#1C1208',
                 }}
               >
-                We couldn&apos;t action that link
+                {tr('failTitle')}
               </h1>
               <p className="text-sm sm:text-base leading-relaxed" style={{ color: '#4A4035' }}>
                 {result.reason === 'invalid'
-                  ? 'That unsubscribe link is incomplete or has been altered. Please use the link exactly as it appears in the email.'
-                  : 'Something went wrong on our side. Your request has not been recorded yet.'}
+                  ? tr('invalid')
+                  : tr('serverError')}
               </p>
               <p className="mt-4 text-sm leading-relaxed" style={{ color: '#4A4035' }}>
-                Email{' '}
-                <a
-                  href="mailto:hello@mtdbuddy.com?subject=Unsubscribe"
-                  style={{ color: '#A04E1C', textDecoration: 'underline' }}
-                >
-                  hello@mtdbuddy.com
-                </a>{' '}
-                and we will remove you by hand within one working day.
+                {tr.rich('byHand', { a: c => <a href="mailto:hello@mtdbuddy.com?subject=Unsubscribe" style={{ color: '#A04E1C', textDecoration: 'underline' }}>{c}</a> })}
               </p>
             </>
           )}
@@ -100,7 +91,7 @@ export default async function UnsubscribePage({
             className="inline-block mt-8 px-6 py-3 rounded-full text-sm font-medium"
             style={{ backgroundColor: '#1C1208', color: '#FDFCF8' }}
           >
-            Back to MTD Buddy
+            {tr('back')}
           </Link>
         </div>
       </main>

@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useCall, errorText, type CallOut } from './plain/api';
 
 // "Pay from a job" in the declaration's step 3, in plain terms. Most people's
@@ -45,6 +46,7 @@ const gbp = (n: number) => n.toLocaleString('en-GB', { style: 'currency', curren
 
 
 export default function YourJobs({ taxYear, clientId }: { taxYear: string; clientId?: string }) {
+  const t = useTranslations('yearEndJobs');
   const qs = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [loadErr, setLoadErr] = useState('');
@@ -72,8 +74,8 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
       customEmployments?: { employmentId: string; employerName?: string }[];
     };
     const list: Job[] = [
-      ...(b.employments ?? []).map(e => ({ employmentId: e.employmentId, employerName: e.employerName ?? 'Employer', custom: false, ignored: !!e.dateIgnored, detailsLoaded: false })),
-      ...(b.customEmployments ?? []).map(e => ({ employmentId: e.employmentId, employerName: e.employerName ?? 'Employer', custom: true, ignored: false, detailsLoaded: false })),
+      ...(b.employments ?? []).map(e => ({ employmentId: e.employmentId, employerName: e.employerName ?? t('employer'), custom: false, ignored: !!e.dateIgnored, detailsLoaded: false })),
+      ...(b.customEmployments ?? []).map(e => ({ employmentId: e.employmentId, employerName: e.employerName ?? t('employer'), custom: true, ignored: false, detailsLoaded: false })),
     ];
     setJobs(list);
     // Pay and tax for each job, as HMRC currently holds them.
@@ -84,7 +86,7 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
       return { ...j, pay: emp?.pay?.taxablePayToDate, tax: emp?.pay?.totalTaxToDate, offPayroll: emp?.offPayrollWorker, detailsLoaded: true };
     }));
     setJobs(withFigures);
-  }, [call]);
+  }, [call, t]);
 
   useEffect(() => { setJobs(null); setEditing(null); setAdding(false); setMsg(null); load(); }, [load]);
 
@@ -103,14 +105,14 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
 
   return (
     <div>
-      <h3 className="text-base font-semibold" style={{ color: '#1C1208' }}>Your jobs in {taxYear}</h3>
+      <h3 className="text-base font-semibold" style={{ color: '#1C1208' }}>{t('title', { year: taxYear })}</h3>
       <p className="text-sm mt-1 mb-4" style={{ color: '#4A4035' }}>
-        Your employer normally sends your pay and tax to HMRC. Check the jobs below are right.
+        {t('intro')}
       </p>
 
       {!yearEnded && (
         <p className="text-sm mb-4 p-3 rounded-lg" style={{ backgroundColor: '#F5EDDC', color: '#7A4A1E' }}>
-          HMRC lets you change jobs only after the tax year ends on 5 April {endYear}. Until then you can only look.
+          {t('notEnded', { year: endYear })}
         </p>
       )}
 
@@ -118,11 +120,11 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
         <p role="status" className="text-sm mb-4 p-3 rounded-lg" style={{ backgroundColor: msg.ok ? '#E2EDE2' : '#FEE2E2', color: msg.ok ? '#2F5232' : '#991B1B' }}>{msg.text}</p>
       )}
 
-      {jobs === null && <p className="text-sm" style={{ color: '#6B6256' }}>Getting your jobs from HMRC…</p>}
+      {jobs === null && <p className="text-sm" style={{ color: '#6B6256' }}>{t('loading')}</p>}
       {loadErr && <p className="text-sm mb-3" style={{ color: '#991B1B' }}>{loadErr}</p>}
 
       {jobs !== null && !loadErr && shown.length === 0 && (
-        <p className="text-sm mb-3" style={{ color: '#4A4035' }}>HMRC has no jobs for you in {taxYear}.</p>
+        <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{t('none', { year: taxYear })}</p>
       )}
 
       <div className="flex flex-col gap-3">
@@ -131,14 +133,14 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-semibold text-sm" style={{ color: '#1C1208' }}>{j.employerName}</p>
-                <p className="text-xs" style={{ color: '#6B6256' }}>{j.custom ? 'Added by you' : 'From your employer'}</p>
+                <p className="text-xs" style={{ color: '#6B6256' }}>{j.custom ? t('addedByYou') : t('fromEmployer')}</p>
               </div>
               <div className="text-sm text-right" style={{ color: '#1C1208' }}>
-                {!j.detailsLoaded ? <span style={{ color: '#6B6256' }}>Loading…</span>
-                  : j.pay === undefined ? <span style={{ color: '#7A4A1E' }}>No pay figures yet</span>
+                {!j.detailsLoaded ? <span style={{ color: '#6B6256' }}>{t('loadingShort')}</span>
+                  : j.pay === undefined ? <span style={{ color: '#7A4A1E' }}>{t('noPay')}</span>
                   : <>
-                      <div>Pay <strong>{gbp(j.pay)}</strong></div>
-                      <div>Tax paid <strong>{gbp(j.tax ?? 0)}</strong></div>
+                      <div>{t('pay')} <strong>{gbp(j.pay)}</strong></div>
+                      <div>{t('taxPaid')} <strong>{gbp(j.tax ?? 0)}</strong></div>
                     </>}
               </div>
             </div>
@@ -146,17 +148,17 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
             {yearEnded && editing !== j.employmentId && (
               <div className="flex flex-wrap items-center gap-4 mt-3">
                 <button type="button" style={secondaryBtn} disabled={busy} onClick={() => { setEditing(j.employmentId); setMsg(null); }}>
-                  {j.pay === undefined ? 'Add pay and tax' : 'Change pay or tax'}
+                  {j.pay === undefined ? t('addPay') : t('changePay')}
                 </button>
                 {j.custom ? (
                   <button type="button" style={linkBtn} disabled={busy}
-                    onClick={() => window.confirm(`Remove ${j.employerName}?`) && act(() => call(EP.remove, { employmentId: j.employmentId }), `${j.employerName} removed.`)}>
-                    Remove this job
+                    onClick={() => window.confirm(t('confirmRemove', { name: j.employerName })) && act(() => call(EP.remove, { employmentId: j.employmentId }), t('removed', { name: j.employerName }))}>
+                    {t('remove')}
                   </button>
                 ) : (
                   <button type="button" style={linkBtn} disabled={busy}
-                    onClick={() => act(() => call(EP.ignore, { employmentId: j.employmentId }), `${j.employerName} is hidden and won't count towards your tax.`)}>
-                    This isn&apos;t my job
+                    onClick={() => act(() => call(EP.ignore, { employmentId: j.employmentId }), t('hiddenMsg', { name: j.employerName }))}>
+                    {t('notMine')}
                   </button>
                 )}
               </div>
@@ -167,7 +169,7 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
                 onSave={async (pay, tax, offPayroll) => {
                   const employment: Record<string, unknown> = { pay: { taxablePayToDate: pay, totalTaxToDate: tax } };
                   if (Number(taxYear.slice(0, 4)) >= 2023) employment.offPayrollWorker = offPayroll;
-                  const ok = await act(() => call(EP.figures, { employmentId: j.employmentId }, { employment }), `Pay and tax for ${j.employerName} saved.`);
+                  const ok = await act(() => call(EP.figures, { employmentId: j.employmentId }, { employment }), t('savedMsg', { name: j.employerName }));
                   if (ok) setEditing(null);
                 }} />
             )}
@@ -179,26 +181,26 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
         adding ? (
           <AddJobForm taxYear={taxYear} busy={busy} onCancel={() => setAdding(false)}
             onSave={async body => {
-              const ok = await act(() => call(EP.add, {}, body), `${body.employerName} added. Now add its pay and tax.`);
+              const ok = await act(() => call(EP.add, {}, body), t('addedMsg', { name: body.employerName }));
               if (ok) setAdding(false);
             }} />
         ) : (
           <button type="button" className="mt-4" style={primaryBtn} disabled={busy} onClick={() => { setAdding(true); setMsg(null); }}>
-            + Add a job HMRC doesn&apos;t have
+            {t('addBtn')}
           </button>
         )
       )}
 
       {hidden.length > 0 && (
         <div className="mt-5">
-          <p className="text-xs font-semibold mb-2" style={{ color: '#6B6256' }}>Hidden jobs (not counted)</p>
+          <p className="text-xs font-semibold mb-2" style={{ color: '#6B6256' }}>{t('hiddenTitle')}</p>
           {hidden.map(j => (
             <div key={j.employmentId} className="flex items-center justify-between gap-3 text-sm py-1" style={{ color: '#6B6256' }}>
               <span>{j.employerName}</span>
               {yearEnded && (
                 <button type="button" style={linkBtn} disabled={busy}
-                  onClick={() => act(() => call(EP.unignore, { employmentId: j.employmentId }), `${j.employerName} is back on your list.`)}>
-                  Bring it back
+                  onClick={() => act(() => call(EP.unignore, { employmentId: j.employmentId }), t('backMsg', { name: j.employerName }))}>
+                  {t('bringBack')}
                 </button>
               )}
             </div>
@@ -222,36 +224,37 @@ function FiguresForm({ job, taxYear, busy, onSave, onCancel }: {
   const [tax, setTax] = useState(job.tax !== undefined ? String(job.tax) : '');
   const [off, setOff] = useState(!!job.offPayroll);
   const [err, setErr] = useState('');
+  const t = useTranslations('yearEndJobs');
   const id = job.employmentId;
   return (
     <form className="mt-3 pt-3" style={{ borderTop: '1px solid #E8E2DA' }}
       onSubmit={ev => {
         ev.preventDefault();
-        const p = money(pay), t = money(tax);
-        if (p === null || t === null) { setErr('Enter both amounts in pounds, for example 24500.00.'); return; }
-        setErr(''); onSave(p, t, off);
+        const p = money(pay), tx = money(tax);
+        if (p === null || tx === null) { setErr(t('enterBoth')); return; }
+        setErr(''); onSave(p, tx, off);
       }}>
-      <p className="text-xs mb-3" style={{ color: '#4A4035' }}>Use the figures on your P60 or P45 from {job.employerName}.</p>
+      <p className="text-xs mb-3" style={{ color: '#4A4035' }}>{t('useP60', { name: job.employerName })}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
         <label htmlFor={`${id}-pay`}>
-          <span style={lbl}>Pay before tax (£)</span>
+          <span style={lbl}>{t('payBefore')}</span>
           <input id={`${id}-pay`} inputMode="decimal" style={input} value={pay} onChange={e => setPay(e.target.value)} />
         </label>
         <label htmlFor={`${id}-tax`}>
-          <span style={lbl}>Tax taken off (£)</span>
+          <span style={lbl}>{t('taxOff')}</span>
           <input id={`${id}-tax`} inputMode="decimal" style={input} value={tax} onChange={e => setTax(e.target.value)} />
         </label>
       </div>
       {Number(taxYear.slice(0, 4)) >= 2023 && (
         <label className="flex items-start gap-2 text-sm mt-3" style={{ color: '#1C1208' }}>
           <input type="checkbox" className="mt-1" checked={off} onChange={e => setOff(e.target.checked)} />
-          I worked through my own company and this employer treated me as an off-payroll worker (IR35)
+          {t('offPayroll')}
         </label>
       )}
       {err && <p className="text-sm mt-2" style={{ color: '#991B1B' }}>{err}</p>}
       <div className="flex gap-3 mt-3">
-        <button type="submit" style={primaryBtn} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
-        <button type="button" style={secondaryBtn} onClick={onCancel}>Cancel</button>
+        <button type="submit" style={primaryBtn} disabled={busy}>{busy ? t('saving') : t('save')}</button>
+        <button type="button" style={secondaryBtn} onClick={onCancel}>{t('cancel')}</button>
       </div>
     </form>
   );
@@ -268,14 +271,15 @@ function AddJobForm({ taxYear, busy, onSave, onCancel }: {
   const [end, setEnd] = useState('');
   const [pension, setPension] = useState(false);
   const [err, setErr] = useState('');
+  const t = useTranslations('yearEndJobs');
   const y = Number(taxYear.slice(0, 4));
   return (
     <form className="mt-4" style={card}
       onSubmit={ev => {
         ev.preventDefault();
-        if (!name.trim() || !start) { setErr('Enter the employer’s name and the date you started.'); return; }
-        if (ref.trim() && !/^\d{3}\/[^ ].{0,9}$/.test(ref.trim())) { setErr('The PAYE reference looks like 123/AB456. Leave it empty if you don’t have it.'); return; }
-        if (end && end < start) { setErr('The end date is before the start date.'); return; }
+        if (!name.trim() || !start) { setErr(t('errNameStart')); return; }
+        if (ref.trim() && !/^\d{3}\/[^ ].{0,9}$/.test(ref.trim())) { setErr(t('errRef')); return; }
+        if (end && end < start) { setErr(t('errEnd')); return; }
         setErr('');
         onSave({
           employerName: name.trim(), startDate: start, occupationalPension: pension,
@@ -283,33 +287,33 @@ function AddJobForm({ taxYear, busy, onSave, onCancel }: {
           ...(end ? { cessationDate: end } : {}),
         });
       }}>
-      <p className="font-semibold text-sm mb-3" style={{ color: '#1C1208' }}>Add a job HMRC doesn&apos;t have</p>
+      <p className="font-semibold text-sm mb-3" style={{ color: '#1C1208' }}>{t('addTitle')}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
         <label htmlFor="job-name">
-          <span style={lbl}>Employer&apos;s name</span>
+          <span style={lbl}>{t('employerName')}</span>
           <input id="job-name" style={input} maxLength={74} value={name} onChange={e => setName(e.target.value)} />
         </label>
         <label htmlFor="job-ref">
-          <span style={lbl}>Employer PAYE reference (optional)</span>
+          <span style={lbl}>{t('payeRef')}</span>
           <input id="job-ref" style={input} placeholder="123/AB456" value={ref} onChange={e => setRef(e.target.value)} />
         </label>
         <label htmlFor="job-start">
-          <span style={lbl}>Date you started</span>
+          <span style={lbl}>{t('started')}</span>
           <input id="job-start" type="date" style={input} max={`${y + 1}-04-05`} value={start} onChange={e => setStart(e.target.value)} />
         </label>
         <label htmlFor="job-end">
-          <span style={lbl}>Date you left (if you left)</span>
+          <span style={lbl}>{t('left')}</span>
           <input id="job-end" type="date" style={input} max={`${y + 1}-04-05`} value={end} onChange={e => setEnd(e.target.value)} />
         </label>
       </div>
       <label className="flex items-start gap-2 text-sm mt-3" style={{ color: '#1C1208' }}>
         <input type="checkbox" className="mt-1" checked={pension} onChange={e => setPension(e.target.checked)} />
-        This is a work pension, not a job
+        {t('isPension')}
       </label>
       {err && <p className="text-sm mt-2" style={{ color: '#991B1B' }}>{err}</p>}
       <div className="flex gap-3 mt-3">
-        <button type="submit" style={primaryBtn} disabled={busy}>{busy ? 'Adding…' : 'Add job'}</button>
-        <button type="button" style={secondaryBtn} onClick={onCancel}>Cancel</button>
+        <button type="submit" style={primaryBtn} disabled={busy}>{busy ? t('adding') : t('addJob')}</button>
+        <button type="button" style={secondaryBtn} onClick={onCancel}>{t('cancel')}</button>
       </div>
     </form>
   );

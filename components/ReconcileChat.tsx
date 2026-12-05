@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { ReconcileAction, Tx } from '@/app/api/ai/reconcile/route';
 
 type Message = { role: 'user' | 'assistant'; content: string };
@@ -15,8 +16,9 @@ export default function ReconcileChat({
   onUndo: () => void;
   canUndo: boolean;
 }) {
+  const t = useTranslations('reconcileChat');
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: 'Hi! I can help you categorise transactions. Try "mark all Stripe payments as business income" or "everything from Amazon is a business expense".' },
+    { role: 'assistant', content: t('greeting') },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -47,9 +49,9 @@ export default function ReconcileChat({
 
       const data = await res.json();
       if (data.actions?.length) onActions(data.actions);
-      setMessages(prev => [...prev, { role: 'assistant', content: data.reply || 'Done.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: data.reply || t('done') }]);
     } catch {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, something went wrong. Please try again.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: t('error') }]);
     } finally {
       setLoading(false);
     }
@@ -61,7 +63,7 @@ export default function ReconcileChat({
       <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: '#DDD5C8' }}>
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm" style={{ backgroundColor: '#1C1208', color: '#FDFCF8' }}>✦</div>
-          <span className="font-semibold text-sm" style={{ color: '#1C1208' }}>AI Assistant</span>
+          <span className="font-semibold text-sm" style={{ color: '#1C1208' }}>{t('title')}</span>
         </div>
         {canUndo && (
           <button
@@ -69,7 +71,7 @@ export default function ReconcileChat({
             className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium"
             style={{ backgroundColor: '#F0EBE1', color: '#6B6256', border: '1px solid #DDD5C8' }}
           >
-            ↩ Undo
+            {t('undo')}
           </button>
         )}
       </div>
@@ -115,7 +117,7 @@ export default function ReconcileChat({
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && !e.shiftKey && send()}
-            placeholder="e.g. mark all Monzo payments as personal…"
+            placeholder={t('placeholder')}
             disabled={loading}
             className="flex-1 px-3 py-2 rounded-xl text-sm outline-none"
             style={{ backgroundColor: '#F0EBE1', border: '1px solid #DDD5C8', color: '#1C1208' }}
@@ -134,7 +136,7 @@ export default function ReconcileChat({
           </button>
         </div>
         <p className="text-xs mt-2 text-center" style={{ color: '#6B6256' }}>
-          Powered by Claude · Changes apply instantly
+          {t('footer')}
         </p>
       </div>
     </div>

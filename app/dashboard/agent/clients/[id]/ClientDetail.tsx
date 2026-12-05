@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import type { AgentClientView, AuthStatus } from '@/lib/agent-types';
 import { card, primaryBtn, secondaryBtn, h1Style, h2Style, StatusBadge, api } from '../../ui';
 import { EXPENSE_BUCKETS } from '@/lib/records';
@@ -16,25 +17,30 @@ type Filing = {
   submitted_at: string;
 };
 
-const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const fmtTime = (d: string) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+// Dates follow the page language; set by ClientDetail on render.
+let LOCALE = 'en-GB';
+const fmt = (d: string) => new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtTime = (d: string) => new Date(d).toLocaleString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const gbp = (v: number | string | null | undefined) =>
   `£${(Math.round(Number(v ?? 0) * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // The button on a Done item that opens and closes its submitted figures.
 function SubmissionToggle() {
+  const t = useTranslations('agentClient');
   return (
     // Same size as the Prepare update button (primaryBtn), in green.
     <span className="inline-flex items-center bg-[#2F5232] text-[#FDFCF8] group-hover:bg-[#24401F]"
       style={{ padding: primaryBtn.padding, borderRadius: primaryBtn.borderRadius, fontWeight: primaryBtn.fontWeight, fontSize: primaryBtn.fontSize }}>
-      <span className="group-open:hidden">View submission</span>
-      <span className="hidden group-open:inline">Hide submission</span>
+      <span className="group-open:hidden">{t('viewSubmission')}</span>
+      <span className="hidden group-open:inline">{t('hideSubmission')}</span>
     </span>
   );
 }
 
 // The figures sent to HMRC for one filing, as they were submitted.
 function SubmittedFigures({ f }: { f: Filing }) {
+  const t = useTranslations('agentClient');
+  const tl = useTranslations('recordLabels');
   const ref = f.hmrc_response?.result?.periodId ?? f.hmrc_response?.result?.submissionId ?? f.hmrc_response?.result?.formBundleNumber;
   const row = (label: string, value: string, strong = false) => (
     <tr key={label} style={{ borderTop: '1px solid #F0EBE1' }}>
@@ -45,16 +51,16 @@ function SubmittedFigures({ f }: { f: Filing }) {
   return (
     <div className="mt-2 p-3 rounded-xl" style={{ backgroundColor: '#F7F3EC', border: '1px solid #EDE6DA' }}>
       <table className="w-full text-sm" style={{ borderCollapse: 'collapse', maxWidth: '32rem' }}>
-        <caption className="sr-only">Figures submitted to HMRC</caption>
+        <caption className="sr-only">{t('figuresCaption')}</caption>
         <tbody>
-          {row('Turnover', gbp(f.turnover), true)}
-          {EXPENSE_BUCKETS.map(b => row(b.label, gbp(f.expenses_detail?.[b.key])))}
-          {row('Total expenses', gbp(f.total_expenses), true)}
-          {row('Net profit', gbp(f.net_profit), true)}
+          {row(t('turnover'), gbp(f.turnover), true)}
+          {EXPENSE_BUCKETS.map(b => row(tl(`expense.${b.key}`), gbp(f.expenses_detail?.[b.key])))}
+          {row(t('totalExpenses'), gbp(f.total_expenses), true)}
+          {row(t('netProfit'), gbp(f.net_profit), true)}
         </tbody>
       </table>
       <p className="text-xs mt-2" style={{ color: '#4A4035' }}>
-        Submitted {fmtTime(f.submitted_at)} by you as agent · tax year {f.tax_year}{ref ? ` · HMRC reference ${ref}` : ''}
+        {t('submittedBy', { when: fmtTime(f.submitted_at), year: f.tax_year })}{ref ? ' · ' + t('hmrcRef', { ref }) : ''}
       </p>
     </div>
   );
@@ -67,6 +73,8 @@ function taxYearOf(d: string) {
 }
 
 export default function ClientDetail({ initial, sandbox = false }: { initial: AgentClientView; sandbox?: boolean }) {
+  const t = useTranslations('agentClient');
+  LOCALE = useLocale();
   const [client, setClient] = useState(initial);
   const [obs, setObs] = useState<Obligations | null>(null);
   const [filings, setFilings] = useState<Filing[]>([]);
@@ -86,7 +94,7 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
     try {
       const r = await api<{ client: AgentClientView }>(`/api/agent/clients/${client.id}`, { method: 'PATCH', body: JSON.stringify({ action, service }) });
       setClient(r.client);
-      setStatus({ refresh: 'Checked with HMRC.', invite: 'New authorisation request sent.', cancel: 'Request cancelled.', deauthorise: 'You are no longer authorised for this client.', 'sandbox-accept': 'Sandbox: the client accepted. You are now authorised.', 'sandbox-reject': 'Sandbox: the client declined the request.' }[action] ?? 'Done.');
+      setStatus(t.has(`done.${action}`) ? t(`done.${action}`) : t('done.other'));
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(''); }
   }
@@ -98,25 +106,25 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
     const st = (isItsa ? client.itsa_status : client.vat_status) as AuthStatus;
     const link = isItsa ? client.itsa_client_action_url : client.vat_client_action_url;
     const expires = isItsa ? client.itsa_expires_on : client.vat_expires_on;
-    const label = isItsa ? 'Income Tax' : 'VAT';
+    const label = isItsa ? t('itsa') : 'VAT';
     return (
       <div className="py-3" style={{ borderTop: '1px solid #F0EBE1' }}>
         <div className="flex flex-wrap items-center gap-2 mb-1">
           <span className="font-semibold text-sm" style={{ color: '#1C1208', minWidth: '6rem' }}>{label}</span>
           <StatusBadge status={st} />
-          <span className="text-xs" style={{ color: '#4A4035' }}>{isItsa ? `${client.nino} · ${client.itsa_agent_type} agent` : `VRN ${client.vrn}`}</span>
+          <span className="text-xs" style={{ color: '#4A4035' }}>{isItsa ? `${client.nino} · ${client.itsa_agent_type === 'supporting' ? t('supportingAgent') : t('mainAgent')}` : `VRN ${client.vrn}`}</span>
         </div>
         {st === 'pending' && link && (
           <div className="text-sm mt-2" style={{ color: '#1C1208' }}>
-            <p className="mb-1">Send your client this link. They sign in with their own Government Gateway to approve you{expires ? ` before ${fmt(expires)}` : ''}:</p>
+            <p className="mb-1">{expires ? t('sendLinkBefore', { date: fmt(expires) }) : t('sendLink')}</p>
             <div className="flex flex-wrap gap-2 items-center">
               <code className="text-xs p-2 rounded" style={{ backgroundColor: '#F0EBE1', overflowWrap: 'anywhere', flex: '1 1 16rem' }}>{link}</code>
-              <button type="button" style={secondaryBtn} onClick={() => navigator.clipboard?.writeText(link).then(() => setStatus('Link copied.'))}>Copy link</button>
+              <button type="button" style={secondaryBtn} onClick={() => navigator.clipboard?.writeText(link).then(() => setStatus(t('linkCopied')))}>{t('copyLink')}</button>
             </div>
           </div>
         )}
         <div className="flex flex-wrap gap-2 mt-2">
-          {st === 'pending' && <button type="button" style={secondaryBtn} disabled={!!busy} onClick={() => act('cancel', service, `Cancel the ${label} authorisation request?`)}>Cancel request</button>}
+          {st === 'pending' && <button type="button" style={secondaryBtn} disabled={!!busy} onClick={() => act('cancel', service, t('confirmCancel', { service: label }))}>{t('cancelRequest')}</button>}
           {st === 'pending' && sandbox && (
             <span className="inline-flex flex-wrap items-center gap-2 px-2 py-1 rounded-full" style={{ border: '1px dashed #B8AE9F' }}>
               <span className="text-xs font-semibold" style={{ color: '#7A4A1E' }}>Sandbox test:</span>
@@ -128,8 +136,8 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
               </button>
             </span>
           )}
-          {['none', 'rejected', 'expired', 'cancelled', 'deauthorised'].includes(st) && <button type="button" style={secondaryBtn} disabled={!!busy} onClick={() => act('invite', service)}>Send a new request</button>}
-          {st === 'authorised' && <button type="button" style={secondaryBtn} disabled={!!busy} onClick={() => act('deauthorise', service, `Stop acting for ${client.display_name} for ${label}? HMRC will remove your authorisation, and your client would have to approve you again.`)}>Stop acting for client</button>}
+          {['none', 'rejected', 'expired', 'cancelled', 'deauthorised'].includes(st) && <button type="button" style={secondaryBtn} disabled={!!busy} onClick={() => act('invite', service)}>{t('newRequest')}</button>}
+          {st === 'authorised' && <button type="button" style={secondaryBtn} disabled={!!busy} onClick={() => act('deauthorise', service, t('confirmStop', { name: client.display_name, service: label }))}>{t('stopActing')}</button>}
         </div>
       </div>
     );
@@ -157,15 +165,15 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
   return (
     <div>
       <div className="p-4 sm:p-8 max-w-4xl">
-        <Link href="/dashboard/agent" className="text-sm mb-4 inline-block" style={{ color: '#4A4035' }}>← All clients</Link>
+        <Link href="/dashboard/agent" className="text-sm mb-4 inline-block" style={{ color: '#4A4035' }}>{t('allClients')}</Link>
         <h1 style={h1Style}>{client.display_name}</h1>
-        <p className="text-sm mb-4" style={{ color: '#4A4035' }}>{client.client_type === 'business' ? 'Company or partnership' : 'Individual or sole trader'}{client.last_checked_at ? ` · checked with HMRC ${fmt(client.last_checked_at)}` : ''}</p>
+        <p className="text-sm mb-4" style={{ color: '#4A4035' }}>{client.client_type === 'business' ? t('company') : t('individual')}{client.last_checked_at ? ' · ' + t('checkedOn', { date: fmt(client.last_checked_at) }) : ''}</p>
 
 
         <section style={card} className="mb-6" aria-labelledby="auth-h">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="auth-h" style={{ ...h2Style, marginBottom: 0 }}>HMRC authorisation</h2>
-            <button type="button" style={secondaryBtn} disabled={!!busy} onClick={() => act('refresh')}>{busy === 'refresh' ? 'Checking…' : 'Check with HMRC'}</button>
+            <h2 id="auth-h" style={{ ...h2Style, marginBottom: 0 }}>{t('authTitle')}</h2>
+            <button type="button" style={secondaryBtn} disabled={!!busy} onClick={() => act('refresh')}>{busy === 'refresh' ? t('checking') : t('checkHmrc')}</button>
           </div>
           {authRow('itsa')}
           {authRow('vat')}
@@ -177,33 +185,33 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
 
         {client.itsa_status === 'authorised' && (
           <section style={card} className="mb-6" aria-labelledby="ye-h">
-            <h2 id="ye-h" style={h2Style}>Year end and other income</h2>
+            <h2 id="ye-h" style={h2Style}>{t('yeTitle')}</h2>
             <p className="text-sm mb-3" style={{ color: '#4A4035', lineHeight: 1.6 }}>
-              Property income, accounting adjustments, losses, employment, pensions, benefits and charges, and the final declaration for {client.display_name}.
+              {t('yeBody', { name: client.display_name })}
             </p>
-            <Link style={primaryBtn} href={`/dashboard/individual/year-end?clientId=${client.id}`}>Open year end</Link>
+            <Link style={primaryBtn} href={`/dashboard/individual/year-end?clientId=${client.id}`}>{t('openYe')}</Link>
           </section>
         )}
 
         <section style={card} className="mb-6" aria-labelledby="due-h">
-          <h2 id="due-h" style={h2Style}>To do{obs && anyAuthorised ? ` (${todoCount})` : ''}</h2>
+          <h2 id="due-h" style={h2Style}>{t('todo')}{obs && anyAuthorised ? ` (${todoCount})` : ''}</h2>
           {!anyAuthorised ? (
-            <p className="text-sm" style={{ color: '#4A4035' }}>Once your client approves you, their Income Tax and VAT deadlines appear here.</p>
+            <p className="text-sm" style={{ color: '#4A4035' }}>{t('todoWaiting')}</p>
           ) : !obs ? (
-            <p className="text-sm" style={{ color: '#6B6256' }}>Loading…</p>
+            <p className="text-sm" style={{ color: '#6B6256' }}>{t('loading')}</p>
           ) : (
             <>
-              {obs.itsa?.error && <p className="text-sm mb-2" style={{ color: '#991B1B' }}>Income Tax — HMRC: {obs.itsa.error}</p>}
+              {obs.itsa?.error && <p className="text-sm mb-2" style={{ color: '#991B1B' }}>{t('itsa')} — HMRC: {obs.itsa.error}</p>}
               {obs.vat?.error && <p className="text-sm mb-2" style={{ color: '#991B1B' }}>VAT — HMRC: {obs.vat.error}</p>}
-              {todoCount === 0 && !obs.itsa?.error && !obs.vat?.error && <p className="text-sm" style={{ color: '#4A4035' }}>Nothing to file right now.</p>}
+              {todoCount === 0 && !obs.itsa?.error && !obs.vat?.error && <p className="text-sm" style={{ color: '#4A4035' }}>{t('nothingDue')}</p>}
               {itsaTodo.length > 0 && (
                 <div className="mb-4">
-                  <h3 className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>Income Tax quarterly updates</h3>
+                  <h3 className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>{t('itsaUpdates')}</h3>
                   <ul className="space-y-2" style={{ listStyle: 'none', padding: 0 }}>
                     {itsaTodo.map(o => (
                       <li key={o.periodKey + o.periodStartDate} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <span style={{ color: '#1C1208' }}>{fmt(o.periodStartDate)} – {fmt(o.periodEndDate)} · due {fmt(o.dueDate)}</span>
-                        <Link style={primaryBtn} href={`/dashboard/individual/quarter?clientId=${client.id}&taxYear=${taxYearOf(o.periodStartDate)}&start=${o.periodStartDate}&end=${o.periodEndDate}&key=${o.periodKey}`}>Prepare update</Link>
+                        <span style={{ color: '#1C1208' }}>{fmt(o.periodStartDate)} – {fmt(o.periodEndDate)} · {t('due', { date: fmt(o.dueDate) })}</span>
+                        <Link style={primaryBtn} href={`/dashboard/individual/quarter?clientId=${client.id}&taxYear=${taxYearOf(o.periodStartDate)}&start=${o.periodStartDate}&end=${o.periodEndDate}&key=${o.periodKey}`}>{t('prepareUpdate')}</Link>
                       </li>
                     ))}
                   </ul>
@@ -211,12 +219,12 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
               )}
               {vatTodo.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>VAT returns</h3>
+                  <h3 className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>{t('vatReturns')}</h3>
                   <ul className="space-y-2" style={{ listStyle: 'none', padding: 0 }}>
                     {vatTodo.map(o => (
                       <li key={o.periodKey} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <span style={{ color: '#1C1208' }}>{fmt(o.start)} – {fmt(o.end)} · due {fmt(o.due)}</span>
-                        <Link style={primaryBtn} href={`/dashboard/individual/vat?clientId=${client.id}`}>Prepare VAT return</Link>
+                        <span style={{ color: '#1C1208' }}>{fmt(o.start)} – {fmt(o.end)} · {t('due', { date: fmt(o.due) })}</span>
+                        <Link style={primaryBtn} href={`/dashboard/individual/vat?clientId=${client.id}`}>{t('prepareVat')}</Link>
                       </li>
                     ))}
                   </ul>
@@ -228,7 +236,7 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
 
         {anyAuthorised && obs && doneCount > 0 && (
           <section style={card} className="mb-6" aria-labelledby="done-h">
-            <h2 id="done-h" style={h2Style}>Done ({doneCount})</h2>
+            <h2 id="done-h" style={h2Style}>{t('doneTitle', { count: doneCount })}</h2>
             <ul className="space-y-2 text-sm" style={{ listStyle: 'none', padding: 0, color: '#1C1208' }}>
               {itsaDone.map(o => {
                 const f = filedQuarter(o.periodStartDate, o.periodEndDate);
@@ -236,8 +244,8 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
                 const head = (
                   <>
                     <span aria-hidden="true" style={{ color: '#2F5232', fontWeight: 700 }}>✓</span>
-                    <span>Income Tax quarterly update · {fmt(o.periodStartDate)} – {fmt(o.periodEndDate)}</span>
-                    <span style={{ color: '#4A4035' }}>{when ? `· submitted ${fmt(when)}` : '· submitted'}{f ? ' from MTD Buddy' : ''}</span>
+                    <span>{t('itsaUpdate')} · {fmt(o.periodStartDate)} – {fmt(o.periodEndDate)}</span>
+                    <span style={{ color: '#4A4035' }}>· {f ? (when ? t('submittedFromOn', { date: fmt(when) }) : t('submittedFrom')) : (when ? t('submittedOn', { date: fmt(when) }) : t('submitted'))}</span>
                   </>
                 );
                 return (
@@ -248,7 +256,7 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
                         <SubmittedFigures f={f} />
                       </details>
                     ) : (
-                      <div className="flex flex-wrap items-center gap-2">{head}<span className="text-xs" style={{ color: '#6B6256' }}>(submitted outside MTD Buddy — no copy here)</span></div>
+                      <div className="flex flex-wrap items-center gap-2">{head}<span className="text-xs" style={{ color: '#6B6256' }}>{t('outside')}</span></div>
                     )}
                   </li>
                 );
@@ -256,8 +264,8 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
               {vatDone.map(o => (
                 <li key={'v' + o.periodKey} className="flex flex-wrap items-center gap-2">
                   <span aria-hidden="true" style={{ color: '#2F5232', fontWeight: 700 }}>✓</span>
-                  <span>VAT return · {fmt(o.start)} – {fmt(o.end)}</span>
-                  <span style={{ color: '#4A4035' }}>{o.received ? `· submitted ${fmt(o.received)}` : '· submitted'}</span>
+                  <span>{t('vatReturn')} · {fmt(o.start)} – {fmt(o.end)}</span>
+                  <span style={{ color: '#4A4035' }}>· {o.received ? t('submittedOn', { date: fmt(o.received) }) : t('submitted')}</span>
                 </li>
               ))}
               {otherFilings.map(f => (
@@ -265,8 +273,8 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
                   <details className="group">
                     <summary className="flex flex-wrap items-center gap-2 cursor-pointer">
                       <span aria-hidden="true" style={{ color: '#2F5232', fontWeight: 700 }}>✓</span>
-                      <span>{f.filing_type === 'quarterly' ? 'Income Tax quarterly update' : f.filing_type} · {f.period_start && f.period_end ? `${fmt(f.period_start)} – ${fmt(f.period_end)}` : f.tax_year}</span>
-                      <span style={{ color: '#4A4035' }}>· submitted {fmt(f.submitted_at)} from MTD Buddy</span>
+                      <span>{f.filing_type === 'quarterly' ? t('itsaUpdate') : f.filing_type} · {f.period_start && f.period_end ? `${fmt(f.period_start)} – ${fmt(f.period_end)}` : f.tax_year}</span>
+                      <span style={{ color: '#4A4035' }}>· {t('submittedFromOn', { date: fmt(f.submitted_at) })}</span>
                       <SubmissionToggle />
                     </summary>
                     <SubmittedFigures f={f} />

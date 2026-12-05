@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Clock, Check, Bell } from 'lucide-react';
 
@@ -32,6 +33,7 @@ import { Clock, Check, Bell } from 'lucide-react';
 // asking a customer to re-introduce themselves.
 
 export default function FilingStatus({ initiallySubscribed = false }: { initiallySubscribed?: boolean }) {
+  const t = useTranslations('filingStatus');
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>(
     initiallySubscribed ? 'done' : 'idle',
   );
@@ -56,13 +58,10 @@ export default function FilingStatus({ initiallySubscribed = false }: { initiall
         <Clock size={18} color="#A04E1C" strokeWidth={2} className="flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm mb-1" style={{ color: '#7A4A1E' }}>
-            Filing to HMRC is not open yet
+            {t('title')}
           </p>
           <p className="text-xs mb-3" style={{ color: '#7A4A1E', lineHeight: 1.6 }}>
-            Everything here works against HMRC&apos;s test systems today. Submitting a real
-            return needs HMRC to grant production access, and that review is still in
-            progress — we have not been given a date. You can connect HMRC and add or
-            import your records in the meantime, and none of that has to be redone afterwards.
+            {t('body')}
           </p>
 
           {state === 'done' ? (
@@ -71,7 +70,7 @@ export default function FilingStatus({ initiallySubscribed = false }: { initiall
               style={{ color: '#1C1208', backgroundColor: '#F0EBE1', minHeight: 36 }}
             >
               <Check size={14} color="#4B6A4E" strokeWidth={2.5} />
-              We&apos;ll email you the day filing opens.
+              {t('done')}
             </p>
           ) : (
             <>
@@ -92,11 +91,11 @@ export default function FilingStatus({ initiallySubscribed = false }: { initiall
                 }}
               >
                 <Bell size={15} strokeWidth={2} />
-                {state === 'loading' ? 'Saving…' : 'Email me when filing opens'}
+                {state === 'loading' ? t('saving') : t('cta')}
               </button>
               {state === 'error' && (
                 <p className="text-xs mt-2" style={{ color: '#B3261E' }}>
-                  That didn&apos;t save. Please try again.
+                  {t('error')}
                 </p>
               )}
             </>

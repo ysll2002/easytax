@@ -1,10 +1,12 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Edit2 } from 'lucide-react';
 
 export default function NinoForm({ initialNino }: { initialNino: string }) {
   const router = useRouter();
+  const t = useTranslations('nino');
   const [editing, setEditing] = useState(!initialNino);
   const [nino,    setNino]    = useState(initialNino);
   const [input,   setInput]   = useState(initialNino);
@@ -23,7 +25,7 @@ export default function NinoForm({ initialNino }: { initialNino: string }) {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (input.length !== 9) { setError('NINO must be 9 characters, e.g. QQ 12 34 56 A'); return; }
+    if (input.length !== 9) { setError(t('length')); return; }
     setError('');
     setSaving(true);
     try {
@@ -51,13 +53,13 @@ export default function NinoForm({ initialNino }: { initialNino: string }) {
             <p className="text-sm font-semibold" style={{ color: '#1C1208' }}>
               {displayNino(nino)}
             </p>
-            <p className="text-xs" style={{ color: '#6B6256' }}>National Insurance Number on file</p>
+            <p className="text-xs" style={{ color: '#6B6256' }}>{t('onFile')}</p>
           </div>
         </div>
         <button onClick={() => { setInput(nino); setEditing(true); }}
           className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-full"
           style={{ border: '1px solid #1C1208', color: '#1C1208', backgroundColor: 'transparent', cursor: 'pointer', fontWeight: 600 }}>
-          <Edit2 size={12} /> Edit
+          <Edit2 size={12} /> {t('edit')}
         </button>
       </div>
     );
@@ -66,7 +68,7 @@ export default function NinoForm({ initialNino }: { initialNino: string }) {
   return (
     <form onSubmit={handleSave}>
       <p className="text-sm mb-3" style={{ color: '#4A4035' }}>
-        Your NINO is required for all HMRC Self Assessment submissions. You can find it on a payslip, P60, or letter from HMRC.
+        {t('intro')}
       </p>
       {error && <p className="text-xs mb-2" style={{ color: '#B3261E' }}>{error}</p>}
       <div className="flex gap-2">
@@ -82,13 +84,13 @@ export default function NinoForm({ initialNino }: { initialNino: string }) {
         <button type="submit" disabled={saving}
           className="px-4 py-2.5 rounded-xl text-sm font-semibold"
           style={{ backgroundColor: '#1C1208', color: '#FDFCF8', border: 'none', cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1 }}>
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? t('saving') : t('save')}
         </button>
         {nino && (
           <button type="button" onClick={() => setEditing(false)}
             className="px-4 py-2.5 rounded-xl text-sm"
             style={{ border: '1px solid #DDD5C8', color: '#6B6256', backgroundColor: 'transparent', cursor: 'pointer' }}>
-            Cancel
+            {t('cancel')}
           </button>
         )}
       </div>

@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useCatalog, useCall, errorText, isNotFound, money, gbp, ui, type CallOut } from './api';
 
 // Taxable state benefits, in plain terms: the ones HMRC holds (from DWP) with
@@ -14,22 +15,15 @@ const EP = {
   unignore: 'individuals-state-benefits-post-unignore-state-benefit',
 };
 
-const TYPES: [string, string][] = [
-  ['statePension', 'State Pension'],
-  ['statePensionLumpSum', 'State Pension lump sum'],
-  ['jobSeekersAllowance', 'Jobseeker’s Allowance'],
-  ['employmentSupportAllowance', 'Employment and Support Allowance'],
-  ['incapacityBenefit', 'Incapacity Benefit'],
-  ['bereavementAllowance', 'Bereavement Allowance'],
-  ['otherStateBenefits', 'Other taxable state benefit'],
-];
+// HMRC's benefit types; names in messages yeBenefits.type.<type>.
+const TYPES = ['statePension', 'statePensionLumpSum', 'jobSeekersAllowance', 'employmentSupportAllowance',
+  'incapacityBenefit', 'bereavementAllowance', 'otherStateBenefits'];
 // HMRC's list answer groups benefits under these keys.
 const GROUP_TYPE: Record<string, string> = {
   statePension: 'statePension', statePensionLumpSum: 'statePensionLumpSum',
   jobSeekersAllowances: 'jobSeekersAllowance', employmentSupportAllowances: 'employmentSupportAllowance',
   incapacityBenefits: 'incapacityBenefit', bereavementAllowance: 'bereavementAllowance', other: 'otherStateBenefits',
 };
-const typeName = (t: string) => TYPES.find(([k]) => k === t)?.[1] ?? 'State benefit';
 
 type Benefit = { benefitId: string; type: string; custom: boolean; ignored: boolean; startDate?: string; endDate?: string; amount?: number; taxPaid?: number };
 
@@ -53,6 +47,8 @@ function flatten(body: unknown): Benefit[] {
 
 export default function StateBenefits({ taxYear, qs }: { taxYear: string; qs: string }) {
   const { cat } = useCatalog(qs);
+  const t = useTranslations('yeBenefits');
+  const typeName = (type: string) => TYPES.includes(type) ? t(`type.${type}`) : t('type.unknown');
   const call = useCall(qs, taxYear);
   const [list, setList] = useState<Benefit[] | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -84,12 +80,12 @@ export default function StateBenefits({ taxYear, qs }: { taxYear: string; qs: st
   return (
     <div>
       <p className="text-sm mb-3" style={{ color: '#4A4035' }}>
-        HMRC gets most taxable benefits from the Department for Work and Pensions. Check the amounts below.
+        {t('intro')}
       </p>
-      {cat && !allowed && <p className="text-sm mb-3 p-3 rounded-lg" style={ui.note}>HMRC hasn&apos;t switched this on for MTD Buddy yet.</p>}
+      {cat && !allowed && <p className="text-sm mb-3 p-3 rounded-lg" style={ui.note}>{t('notOn')}</p>}
       {msg && <p role="status" className="text-sm mb-3 p-3 rounded-lg" style={{ backgroundColor: msg.ok ? '#E2EDE2' : '#FEE2E2', color: msg.ok ? '#2F5232' : '#991B1B' }}>{msg.text}</p>}
-      {list === null && <p className="text-sm" style={{ color: '#6B6256' }}>Getting your benefits from HMRC…</p>}
-      {list !== null && shown.length === 0 && <p className="text-sm mb-3" style={{ color: '#4A4035' }}>HMRC has no taxable state benefits for you in {taxYear}.</p>}
+      {list === null && <p className="text-sm" style={{ color: '#6B6256' }}>{t('loading')}</p>}
+      {list !== null && shown.length === 0 && <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{t('none', { year: taxYear })}</p>}
 
       <div className="flex flex-col gap-3">
         {shown.map(b => (
@@ -98,30 +94,30 @@ export default function StateBenefits({ taxYear, qs }: { taxYear: string; qs: st
               <div>
                 <p className="font-semibold text-sm" style={{ color: '#1C1208' }}>{typeName(b.type)}</p>
                 <p className="text-xs" style={{ color: '#6B6256' }}>
-                  {b.custom ? 'Added by you' : 'From DWP'}{b.startDate ? ` · from ${b.startDate}` : ''}{b.endDate ? ` to ${b.endDate}` : ''}
+                  {b.custom ? t('addedByYou') : t('fromDwp')}{b.startDate ? ' · ' + (b.endDate ? t('fromTo', { from: b.startDate, to: b.endDate }) : t('from', { from: b.startDate })) : ''}
                 </p>
               </div>
               <div className="text-sm text-right" style={{ color: '#1C1208' }}>
-                {b.amount === undefined ? <span style={{ color: '#7A4A1E' }}>No amount yet</span> : <>
-                  <div>Amount <strong>{gbp(b.amount)}</strong></div>
-                  {b.taxPaid !== undefined && <div>Tax paid <strong>{gbp(b.taxPaid)}</strong></div>}
+                {b.amount === undefined ? <span style={{ color: '#7A4A1E' }}>{t('noAmount')}</span> : <>
+                  <div>{t('amount')} <strong>{gbp(b.amount)}</strong></div>
+                  {b.taxPaid !== undefined && <div>{t('taxPaid')} <strong>{gbp(b.taxPaid)}</strong></div>}
                 </>}
               </div>
             </div>
             {allowed && editing !== b.benefitId && (
               <div className="flex flex-wrap items-center gap-4 mt-3">
                 <button type="button" style={ui.secondaryBtn} disabled={busy} onClick={() => { setEditing(b.benefitId); setMsg(null); }}>
-                  {b.amount === undefined ? 'Add the amount' : 'Change the amount'}
+                  {b.amount === undefined ? t('addAmount') : t('changeAmount')}
                 </button>
                 {b.custom ? (
                   <button type="button" style={ui.linkBtn} disabled={busy}
-                    onClick={() => window.confirm(`Remove ${typeName(b.type)}?`) && act(() => call(EP.remove, { benefitId: b.benefitId }), `${typeName(b.type)} removed.`)}>
-                    Remove
+                    onClick={() => window.confirm(t('confirmRemove', { name: typeName(b.type) })) && act(() => call(EP.remove, { benefitId: b.benefitId }), t('removed', { name: typeName(b.type) }))}>
+                    {t('remove')}
                   </button>
                 ) : (
                   <button type="button" style={ui.linkBtn} disabled={busy}
-                    onClick={() => act(() => call(EP.ignore, { benefitId: b.benefitId }), `${typeName(b.type)} is hidden and won't count towards your tax.`)}>
-                    I didn&apos;t get this
+                    onClick={() => act(() => call(EP.ignore, { benefitId: b.benefitId }), t('hiddenMsg', { name: typeName(b.type) }))}>
+                    {t('notMine')}
                   </button>
                 )}
               </div>
@@ -129,7 +125,7 @@ export default function StateBenefits({ taxYear, qs }: { taxYear: string; qs: st
             {editing === b.benefitId && (
               <AmountsForm b={b} busy={busy} onCancel={() => setEditing(null)}
                 onSave={async (amount, taxPaid) => {
-                  const ok = await act(() => call(EP.amounts, { benefitId: b.benefitId }, taxPaid === null ? { amount } : { amount, taxPaid }), 'Amount saved.');
+                  const ok = await act(() => call(EP.amounts, { benefitId: b.benefitId }, taxPaid === null ? { amount } : { amount, taxPaid }), t('amountSaved'));
                   if (ok) setEditing(null);
                 }} />
             )}
@@ -140,27 +136,27 @@ export default function StateBenefits({ taxYear, qs }: { taxYear: string; qs: st
       {allowed && list !== null && (adding ? (
         <AddForm busy={busy} onCancel={() => setAdding(false)}
           onSave={async (body, amount, taxPaid) => {
-            const r = await act(() => call(EP.create, {}, body), `${typeName(body.benefitType)} added.`);
+            const r = await act(() => call(EP.create, {}, body), t('added', { name: typeName(body.benefitType) }));
             const id = (r?.body as { benefitId?: string } | null)?.benefitId;
             if (r && id && amount !== null) {
-              await act(() => call(EP.amounts, { benefitId: id }, taxPaid === null ? { amount } : { amount, taxPaid }), `${typeName(body.benefitType)} added with its amount.`);
+              await act(() => call(EP.amounts, { benefitId: id }, taxPaid === null ? { amount } : { amount, taxPaid }), t('addedWithAmount', { name: typeName(body.benefitType) }));
             }
             if (r) setAdding(false);
           }} />
       ) : (
         <button type="button" className="mt-4" style={ui.primaryBtn} disabled={busy} onClick={() => { setAdding(true); setMsg(null); }}>
-          + Add a benefit HMRC doesn&apos;t have
+          {t('addBtn')}
         </button>
       ))}
 
       {hidden.length > 0 && (
         <div className="mt-5">
-          <p className="text-xs font-semibold mb-2" style={{ color: '#6B6256' }}>Hidden benefits (not counted)</p>
+          <p className="text-xs font-semibold mb-2" style={{ color: '#6B6256' }}>{t('hiddenTitle')}</p>
           {hidden.map(b => (
             <div key={b.benefitId} className="flex items-center justify-between gap-3 text-sm py-1" style={{ color: '#6B6256' }}>
               <span>{typeName(b.type)}{b.amount !== undefined ? ` · ${gbp(b.amount)}` : ''}</span>
               {allowed && <button type="button" style={ui.linkBtn} disabled={busy}
-                onClick={() => act(() => call(EP.unignore, { benefitId: b.benefitId }), `${typeName(b.type)} is back on your list.`)}>Bring it back</button>}
+                onClick={() => act(() => call(EP.unignore, { benefitId: b.benefitId }), t('backMsg', { name: typeName(b.type) }))}>{t('bringBack')}</button>}
             </div>
           ))}
         </div>
@@ -173,23 +169,24 @@ function AmountsForm({ b, busy, onSave, onCancel }: { b: Benefit; busy: boolean;
   const [amount, setAmount] = useState(b.amount !== undefined ? String(b.amount) : '');
   const [tax, setTax] = useState(b.taxPaid !== undefined ? String(b.taxPaid) : '');
   const [err, setErr] = useState('');
+  const t = useTranslations('yeBenefits');
   return (
     <form className="mt-3 pt-3" style={{ borderTop: '1px solid #E8E2DA' }} onSubmit={ev => {
       ev.preventDefault();
-      const a = money(amount), t = tax.trim() ? money(tax) : null;
-      if (a === null || a < 0 || (tax.trim() && t === null)) { setErr('Enter the amounts in pounds, for example 4200.00.'); return; }
-      setErr(''); onSave(a, t);
+      const a = money(amount), tx = tax.trim() ? money(tax) : null;
+      if (a === null || a < 0 || (tax.trim() && tx === null)) { setErr(t('errAmounts')); return; }
+      setErr(''); onSave(a, tx);
     }}>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-        <label htmlFor={`${b.benefitId}-amt`}><span style={ui.lbl}>Total received (£)</span>
+        <label htmlFor={`${b.benefitId}-amt`}><span style={ui.lbl}>{t('totalReceived')}</span>
           <input id={`${b.benefitId}-amt`} inputMode="decimal" style={ui.input} value={amount} onChange={e => setAmount(e.target.value)} /></label>
-        <label htmlFor={`${b.benefitId}-tax`}><span style={ui.lbl}>Tax taken off (£, optional)</span>
+        <label htmlFor={`${b.benefitId}-tax`}><span style={ui.lbl}>{t('taxOffOpt')}</span>
           <input id={`${b.benefitId}-tax`} inputMode="decimal" style={ui.input} value={tax} onChange={e => setTax(e.target.value)} /></label>
       </div>
       {err && <p className="text-sm mt-2" style={{ color: '#991B1B' }}>{err}</p>}
       <div className="flex gap-3 mt-3">
-        <button type="submit" style={ui.primaryBtn} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
-        <button type="button" style={ui.secondaryBtn} onClick={onCancel}>Cancel</button>
+        <button type="submit" style={ui.primaryBtn} disabled={busy}>{busy ? t('saving') : t('save')}</button>
+        <button type="button" style={ui.secondaryBtn} onClick={onCancel}>{t('cancel')}</button>
       </div>
     </form>
   );
@@ -205,35 +202,36 @@ function AddForm({ busy, onSave, onCancel }: {
   const [amount, setAmount] = useState('');
   const [tax, setTax] = useState('');
   const [err, setErr] = useState('');
+  const t = useTranslations('yeBenefits');
   return (
     <form className="mt-4" style={ui.card} onSubmit={ev => {
       ev.preventDefault();
-      if (!type || !start) { setErr('Choose the benefit and the date it started.'); return; }
-      if (end && end < start) { setErr('The end date is before the start date.'); return; }
-      const a = amount.trim() ? money(amount) : null, t = tax.trim() ? money(tax) : null;
-      if ((amount.trim() && (a === null || a < 0)) || (tax.trim() && t === null)) { setErr('Enter the amounts in pounds.'); return; }
-      setErr(''); onSave({ benefitType: type, startDate: start, ...(end ? { endDate: end } : {}) }, a, t);
+      if (!type || !start) { setErr(t('errTypeStart')); return; }
+      if (end && end < start) { setErr(t('errEnd')); return; }
+      const a = amount.trim() ? money(amount) : null, tx = tax.trim() ? money(tax) : null;
+      if ((amount.trim() && (a === null || a < 0)) || (tax.trim() && tx === null)) { setErr(t('errAmountsShort')); return; }
+      setErr(''); onSave({ benefitType: type, startDate: start, ...(end ? { endDate: end } : {}) }, a, tx);
     }}>
-      <p className="font-semibold text-sm mb-3" style={{ color: '#1C1208' }}>Add a benefit HMRC doesn&apos;t have</p>
+      <p className="font-semibold text-sm mb-3" style={{ color: '#1C1208' }}>{t('addTitle')}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-        <label htmlFor="sb-type" className="sm:col-span-2"><span style={ui.lbl}>Benefit</span>
+        <label htmlFor="sb-type" className="sm:col-span-2"><span style={ui.lbl}>{t('benefit')}</span>
           <select id="sb-type" style={ui.input} value={type} onChange={e => setType(e.target.value)}>
-            <option value="">Choose…</option>
-            {TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            <option value="">{t('choose')}</option>
+            {TYPES.map(k => <option key={k} value={k}>{t(`type.${k}`)}</option>)}
           </select></label>
-        <label htmlFor="sb-start"><span style={ui.lbl}>Date it started</span>
+        <label htmlFor="sb-start"><span style={ui.lbl}>{t('started')}</span>
           <input id="sb-start" type="date" style={ui.input} value={start} onChange={e => setStart(e.target.value)} /></label>
-        <label htmlFor="sb-end"><span style={ui.lbl}>Date it ended (if it ended)</span>
+        <label htmlFor="sb-end"><span style={ui.lbl}>{t('ended')}</span>
           <input id="sb-end" type="date" style={ui.input} value={end} onChange={e => setEnd(e.target.value)} /></label>
-        <label htmlFor="sb-amt"><span style={ui.lbl}>Total received in the year (£)</span>
+        <label htmlFor="sb-amt"><span style={ui.lbl}>{t('totalYear')}</span>
           <input id="sb-amt" inputMode="decimal" style={ui.input} value={amount} onChange={e => setAmount(e.target.value)} /></label>
-        <label htmlFor="sb-tax"><span style={ui.lbl}>Tax taken off (£, optional)</span>
+        <label htmlFor="sb-tax"><span style={ui.lbl}>{t('taxOffOpt')}</span>
           <input id="sb-tax" inputMode="decimal" style={ui.input} value={tax} onChange={e => setTax(e.target.value)} /></label>
       </div>
       {err && <p className="text-sm mt-2" style={{ color: '#991B1B' }}>{err}</p>}
       <div className="flex gap-3 mt-3">
-        <button type="submit" style={ui.primaryBtn} disabled={busy}>{busy ? 'Adding…' : 'Add benefit'}</button>
-        <button type="button" style={ui.secondaryBtn} onClick={onCancel}>Cancel</button>
+        <button type="submit" style={ui.primaryBtn} disabled={busy}>{busy ? t('adding') : t('addBenefit')}</button>
+        <button type="button" style={ui.secondaryBtn} onClick={onCancel}>{t('cancel')}</button>
       </div>
     </form>
   );

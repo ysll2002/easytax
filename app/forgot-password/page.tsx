@@ -1,9 +1,11 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import SiteHeader from '@/components/SiteHeader';
 
 export default function ForgotPassword() {
+  const t = useTranslations('auth.forgot');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -32,7 +34,7 @@ export default function ForgotPassword() {
       });
       setDone(true);
     } catch {
-      setError('Something went wrong. Please try again.');
+      setError(t('error'));
     } finally {
       setLoading(false);
     }
@@ -48,35 +50,35 @@ export default function ForgotPassword() {
 
           <div className="text-center mb-10">
             <h1 style={{ fontFamily: display, fontSize: '2rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.5rem' }}>
-              Reset your password
+              {t('title')}
             </h1>
             <p style={{ color: '#6B6256', fontSize: '0.95rem' }}>
-              Enter your email and we&apos;ll send a reset link.
+              {t('subtitle')}
             </p>
           </div>
 
           <div className="p-8 rounded-2xl" style={{ backgroundColor: '#F0EBE1', border: '1px solid #DDD5C8' }}>
             {done ? (
               <div className="text-center">
-                <p className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>Check your inbox</p>
+                <p className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>{t('checkInbox')}</p>
                 <p className="text-sm mb-6" style={{ color: '#4A4035' }}>
-                  If an account exists for <strong>{email}</strong>, we&apos;ve sent a reset link. It expires in 1 hour.
+                  {t.rich('sent', { email, b: c => <strong>{c}</strong> })}
                 </p>
                 <Link href="/login" className="text-sm font-semibold" style={{ color: '#A04E1C' }}>
-                  Back to login →
+                  {t('backArrow')}
                 </Link>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label htmlFor="email" className="block text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>
-                    Email address
+                    {t('email')}
                   </label>
                   <input autoComplete="email"
                     id="email"
                     type="email"
                     required
-                    placeholder="you@example.com"
+                    placeholder={t('emailPlaceholder')}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     style={inputStyle}
@@ -105,15 +107,15 @@ export default function ForgotPassword() {
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                       </svg>
-                      Sending…
+                      {t('sending')}
                     </>
-                  ) : 'Send reset link →'}
+                  ) : t('send')}
                 </button>
 
                 <p className="text-center text-sm mt-4" style={{ color: '#6B6256' }}>
-                  Remembered it?{' '}
+                  {t('remembered')}{' '}
                   <Link href="/login" style={{ color: '#A04E1C', fontWeight: 600 }}>
-                    Back to login
+                    {t('back')}
                   </Link>
                 </p>
               </form>
