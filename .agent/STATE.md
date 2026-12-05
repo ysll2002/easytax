@@ -108,6 +108,7 @@
 
 ## 在飞的分支
 
+- PR #112–#113（2026-12-05，**已合进 staging** `afaff6f`，已实测）：dashboard 去掉 records/计算/年终三张卡片；Self Assessment 只分 Upcoming / Done；年终 final declaration 作为 Upcoming 任务（2026-27，2028-01-31）。计算页入口在季度提交成功页。staging 比 production（`51fd1d1`）多 #105–#113。
 - PR #108–#111（2026-12-05，**已合进 staging** `7a884e2`，已实测）：季度页简化成「手填 / 上传 CSV」两个按钮，然后提交；去掉 Refill from records 和 See all records。staging 比 production（`51fd1d1`）多 #105–#111；#111 修了窄屏半宽和按钮样式。
 - [PR #107](https://github.com/ysll2002/easytax/pull/107)（2026-12-05，**已合进 staging** `1630d88`，已在 staging 实测）：季度申报页没有记录时也能手填数字；继续时存成调整记录再汇总提交。staging 比 production（`51fd1d1`）多 #105、#106、#107。
 - [PR #106](https://github.com/ysll2002/easytax/pull/106)（2026-12-05，**已合进 staging** `c74fe98`，已在 staging 实测）：sandbox 显示「Test data」横幅、付款显示「Test charge」；一年以前到期的欠款折叠进「Earlier balance」。staging 比 production（`51fd1d1`）多 #105、#106。

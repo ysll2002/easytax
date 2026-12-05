@@ -23,7 +23,8 @@
 **季度申报可手填**：owner 问季度页是不是必须导入 Excel。之前没有记录时，数字框锁住了。PR #107 合进 staging（`1630d88`，部署成功）：没有记录时可以直接手填（从 0 开始）；点继续时，每个数字照原来的流程存成调整记录，再从记录重新汇总后才提交，所以交给 HMRC 的数字仍来自数字化记录；提示用户保留收据和发票。staging 实测：框可输入，显示「Saved to your records as £… when you continue」（没点继续，没写入数据）。
 **季度页简化**（owner：「用户进来就两个功能，要不手填，要不上传excel填写。然后提交，整个流程结束」）：PR #108 去掉「Refill from records」和「See all records」（owner 觉得难懂；页面打开和上传后仍会自动从记录填数；submit-quarter 的 409 提示改成「Reload the page…」）。PR #109 顶部框只剩两个按钮：「Type in the figures」（跳到 Turnover 框）和「Upload a bank statement (CSV)」，去掉调整记录说明和「Filled in」时间。PR #110 修加载时标题闪一下「已填好」。都已合进 staging，实测两个按钮都正常。保留了「Review and submit → Confirm」确认步骤（2025-26 起实际发送的是年初至今累计数，要给用户看）。上传只支持 CSV，不支持 .xlsx。
 PR #111（owner 截图反馈）：「Type in the figures」像输入框 → 两个都改成实心圆角按钮（深色 / 棕色）；窄屏（lg 以下）表单只占半屏 → 是 `items-start` 让单列不拉伸，改成 `lg:items-start` + 表单列 `w-full`；Turnover 去掉 required（空 = £0，不再弹「Please fill in this field」）。staging 实测 900px 和 1400px 都正常。
-**staging vs production**：production = main `51fd1d1`；staging `7a884e2` 多 #105–#111。
+**Self Assessment 只分 Upcoming / Done**（owner：去掉 records、计算、year end 三张卡片；year end 作为 upcoming 的一项子任务）：PR #112 去掉三张卡片（VAT 卡片保留，只对有 VRN 的用户）；任务列表只有 Upcoming（逾期/即将到期也在里面，保留红/黄标记）和 Done 两组；新增「Self Assessment Final Declaration」任务：从 2026-27 起、已开始且 1 月 31 日截止日未过的最早税年（现在是 2026-27，2028-01-31 截止），链接 /dashboard/individual/year-end（production 未批准年终时该页提示暂不支持、链接 GOV.UK）；HMRC 的 #001 义务出现时替代它。计算页入口移到季度提交成功页（仅个人）。PR #113 英文组名 Completed→Done。staging 实测：1 upcoming（年终）/1 done，Start 打开年终页。「Earlier balance」组仍保留（只在有一年前的欠款时出现，production 因 SA Accounts 未开通不会出现）。Records 页现在只能从季度页的「Review them in Records」进入。
+**staging vs production**：production = main `51fd1d1`；staging `afaff6f` 多 #105–#113。
 
 ## 2026-12-04（owner 对话）
 **小红书笔记 2**：「收到HMRC的信说我被加入MTD了？别慌」（4 图，note2）发布，owner 手动点发布。教训：正文带 1️⃣ ⚠️ 这类表情时，编辑器选话题会插到错误位置（偏移算错），还会误删字；剪切粘贴在内置浏览器里也无效。下次做法：先在空正文里加 6 个话题，再在话题前面填正文，或者正文不用表情。笔记 3（4 步交季度更新）建议隔 2–3 天发。
