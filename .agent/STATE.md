@@ -108,6 +108,7 @@
 
 ## 在飞的分支
 
+- PR #116（2026-12-05，**已合进 staging** `28a7676`）：季度提交后显示确认页，按钮「View filing history」和「Back to Self Assessment」（取代 #115 的自动跳转）。成功页还没在 staging 实际提交测过。staging 比 production（`51fd1d1`）多 #105–#116。
 - PR #114–#115（2026-12-05，**已合进 staging** `6b61539`，已实测）：季度页 Tab 跳过 ⓘ；Tax Tasks 页重定向到 Self Assessment；个人提交季度更新后直接回 Self Assessment 并显示「已发送」+ 计算链接。staging 比 production（`51fd1d1`）多 #105–#115。
 - PR #112–#113（2026-12-05，**已合进 staging** `afaff6f`，已实测）：dashboard 去掉 records/计算/年终三张卡片；Self Assessment 只分 Upcoming / Done；年终 final declaration 作为 Upcoming 任务（2026-27，2028-01-31）。计算页入口在季度提交成功页。staging 比 production（`51fd1d1`）多 #105–#113。
 - PR #108–#111（2026-12-05，**已合进 staging** `7a884e2`，已实测）：季度页简化成「手填 / 上传 CSV」两个按钮，然后提交；去掉 Refill from records 和 See all records。staging 比 production（`51fd1d1`）多 #105–#111；#111 修了窄屏半宽和按钮样式。
