@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { pruneValue, fitToSchema } from '@/components/hmrc/SchemaForm';
 import { variantFor } from '../EoyWorkspace';
-import { useCatalog, useCall, errorText, isNotFound, yearEnded, money, ui, COUNTRIES, type CallOut } from './api';
+import { useTranslations } from 'next-intl';
+import { useCatalog, useCall, useCountryName, useTopicText, errorText, isNotFound, yearEnded, money, ui, COUNTRIES, type CallOut } from './api';
 import type { Topic, Field } from './topics';
 
 // One plain year-end form: a few questions in everyday words, mapped onto one
@@ -39,18 +40,20 @@ function toText(f: Field, v: Json): string {
 }
 
 /** The text as HMRC's value; undefined drops it; an error string when it can't be read. */
-function fromText(f: Field, t: string): { v: Json } | { err: string } {
+type Words = { label: string; amount: string; whole: string };
+function fromText(f: Field, t: string, w?: Words): { v: Json } | { err: string } {
+  const label = w?.label ?? f.label;
   const s = t.trim();
   switch (f.kind) {
     case 'money': {
       if (!s) return { v: undefined };
       const n = money(s);
-      return n === null || (n < 0 && !f.negative) ? { err: `${f.label}: enter an amount in pounds.` } : { v: n };
+      return n === null || (n < 0 && !f.negative) ? { err: `${label}: ${w?.amount ?? 'enter an amount in pounds.'}` } : { v: n };
     }
     case 'int': {
       if (!s) return { v: undefined };
       const n = Number(s);
-      return Number.isInteger(n) && n >= 0 ? { v: n } : { err: `${f.label}: enter a whole number.` };
+      return Number.isInteger(n) && n >= 0 ? { v: n } : { err: `${label}: ${w?.whole ?? 'enter a whole number.'}` };
     }
     case 'bool': return { v: s === 'true' ? true : (f.always ? false : undefined) };
     case 'refs': return { v: s ? s.split(/[,\s]+/).filter(Boolean).map(x => x.toUpperCase()) : undefined };
@@ -67,6 +70,9 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
   propertyOptions?: [string, string][];
 }) {
   const { cat, err: catErr } = useCatalog(qs);
+  const t = useTranslations('yePlainUi');
+  const tx = useTopicText(topic);
+  const words = (f: Field): Words => ({ label: tx.label(f), amount: t('errAmount'), whole: t('errWhole') });
   const call = useCall(qs, taxYear);
   const putEp = cat?.endpoints.find(e => e.id === topic.put);
   const allowed = !!putEp?.allowed;
@@ -142,10 +148,10 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
     const problems: string[] = [];
 
     for (const f of topic.fields ?? []) {
-      const t = values[f.path] ?? '';
-      if (f.kind === 'presence') { if (t !== 'true') setPath(body, f.path, undefined); else if (getPath(body, f.path) === undefined) setPath(body, f.path, {}); continue; }
+      const text = values[f.path] ?? '';
+      if (f.kind === 'presence') { if (text !== 'true') setPath(body, f.path, undefined); else if (getPath(body, f.path) === undefined) setPath(body, f.path, {}); continue; }
       if (!shown(f, values)) continue;
-      const out = fromText(f, t);
+      const out = fromText(f, text, words(f));
       if ('err' in out) { problems.push(out.err); continue; }
       setPath(body, f.path, out.v);
     }
@@ -154,14 +160,14 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
       rows.forEach((row, i) => {
         const r = JSON.parse(JSON.stringify(row.base ?? {})) as Record<string, Json>;
         for (const f of topic.list!.fields) {
-          const o = fromText(f, row.values[f.path] ?? '');
-          if ('err' in o) { problems.push(`${topic.list!.item} ${i + 1}: ${o.err}`); continue; }
+          const o = fromText(f, row.values[f.path] ?? '', words(f));
+          if ('err' in o) { problems.push(`${tx.item} ${i + 1}: ${o.err}`); continue; }
           setPath(r, f.path, o.v);
         }
         const hasAmount = topic.list!.fields.some(f => f.kind === 'money' && getPath(r, f.path) !== undefined);
         if (!hasAmount) return; // an untouched row
         for (const f of topic.list!.fields) {
-          if (f.required && getPath(r, f.path) === undefined) problems.push(`${topic.list!.item} ${i + 1}: fill in ${f.label.toLowerCase()}.`);
+          if (f.required && getPath(r, f.path) === undefined) problems.push(`${tx.item} ${i + 1}: ${t('fillIn', { field: tx.label(f) })}`);
         }
         out.push(r);
       });
@@ -175,7 +181,7 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
     }
     for (const f of topic.fields ?? []) {
       if (f.required && shown(f, values) && getPath(body, f.path) === undefined && JSON.stringify(pruneValue(body as never) ?? {}) !== '{}') {
-        problems.push(`Fill in ${f.label.toLowerCase()}.`);
+        problems.push(t('fillIn', { field: tx.label(f) }));
       }
     }
     if (problems.length) { setMsg({ ok: false, text: problems.join(' ') }); return; }
@@ -187,33 +193,33 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
     setBusy(true);
     let r: CallOut;
     if (!final || allEmpty) {
-      if (!topic.del || held === undefined) { setBusy(false); setMsg({ ok: false, text: 'Fill in at least one amount first.' }); return; }
+      if (!topic.del || held === undefined) { setBusy(false); setMsg({ ok: false, text: t('fillOne') }); return; }
       r = await call(topic.del, params);
       setBusy(false);
-      if (r.ok) { setMsg({ ok: true, text: 'Cleared. HMRC no longer holds anything here for this year.' }); fill(undefined); }
+      if (r.ok) { setMsg({ ok: true, text: t('cleared') }); fill(undefined); }
       else setMsg({ ok: false, text: errorText(r) });
       return;
     }
     r = await call(topic.put, params, final);
     setBusy(false);
     if (!r.ok) { setMsg({ ok: false, text: errorText(r) }); return; }
-    setMsg({ ok: true, text: 'Saved with HMRC.' });
+    setMsg({ ok: true, text: t('saved') });
     await load();
   }
 
   if (catErr) return <p className="text-sm" style={{ color: '#991B1B' }}>{catErr}</p>;
-  if (!cat) return <p className="text-sm" style={{ color: '#6B6256' }}>Loading…</p>;
+  if (!cat) return <p className="text-sm" style={{ color: '#6B6256' }}>{t('loading')}</p>;
 
   const disabled = !allowed || locked || busy;
 
   return (
     <form onSubmit={save} noValidate>
-      {topic.intro && <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{topic.intro}</p>}
-      {!allowed && <p className="text-sm mb-3 p-3 rounded-lg" style={ui.note}>HMRC hasn&apos;t switched this on for MTD Buddy yet. You can&apos;t send it from here for now.</p>}
-      {allowed && locked && <p className="text-sm mb-3 p-3 rounded-lg" style={ui.note}>HMRC takes this only after the tax year ends on 5 April {Number(taxYear.slice(0, 4)) + 1}.</p>}
+      {tx.intro && <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{tx.intro}</p>}
+      {!allowed && <p className="text-sm mb-3 p-3 rounded-lg" style={ui.note}>{t('notOn')}</p>}
+      {allowed && locked && <p className="text-sm mb-3 p-3 rounded-lg" style={ui.note}>{t('afterYearEnd', { year: Number(taxYear.slice(0, 4)) + 1 })}</p>}
 
       {topic.business && businesses !== null && businesses.length === 0 && (
-        <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{topic.noBusiness ?? 'HMRC has no matching business for you.'}</p>
+        <p className="text-sm mb-3" style={{ color: '#4A4035' }}>{tx.noBusiness ?? t('noBusiness')}</p>
       )}
       {/* The sandbox test user has no property business: let testers name one. */}
       {cat.sandbox && topic.business && businesses !== null && businesses.length === 0 && (
@@ -222,22 +228,22 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
       )}
       {topic.business && businesses && businesses.length > 1 && (
         <label className="block mb-3" style={{ maxWidth: '22rem' }}>
-          <span style={ui.lbl}>Which business</span>
+          <span style={ui.lbl}>{t('whichBusiness')}</span>
           <select style={ui.input} value={businessId} onChange={e => setBusinessId(e.target.value)}>
             {businesses.map(b => <option key={b.businessId} value={b.businessId}>{b.tradingName || b.typeOfBusiness} ({b.businessId})</option>)}
           </select>
         </label>
       )}
 
-      {loading && (!topic.business || (businesses?.length ?? 0) > 0) && <p className="text-sm" style={{ color: '#6B6256' }}>Checking what HMRC holds…</p>}
+      {loading && (!topic.business || (businesses?.length ?? 0) > 0) && <p className="text-sm" style={{ color: '#6B6256' }}>{t('checking')}</p>}
 
       {!loading && (!topic.business || (businesses?.length ?? 0) > 0) && (
         <>
-          {held !== undefined && <p className="text-xs mb-3" style={{ color: '#2F5232' }}>Filled in with what HMRC already holds.</p>}
+          {held !== undefined && <p className="text-xs mb-3" style={{ color: '#2F5232' }}>{t('filledIn')}</p>}
           {topic.fields && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 items-start">
               {topic.fields.filter(f => shown(f, values)).map(f => (
-                <FieldInput key={f.path} f={f} value={values[f.path] ?? ''} disabled={disabled} idBase={`${topic.key}-${f.path}`}
+                <FieldInput key={f.path} f={f} tx={tx} value={values[f.path] ?? ''} disabled={disabled} idBase={`${topic.key}-${f.path}`}
                   onChange={v => setValues(s => ({ ...s, [f.path]: v }))} propertyOptions={propertyOptions} />
               ))}
             </div>
@@ -248,14 +254,14 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
               {rows.map((row, i) => (
                 <div key={i} style={ui.card}>
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-semibold" style={{ color: '#1C1208' }}>{topic.list!.item} {rows.length > 1 ? i + 1 : ''}</p>
+                    <p className="text-sm font-semibold" style={{ color: '#1C1208' }}>{tx.item} {rows.length > 1 ? i + 1 : ''}</p>
                     {rows.length > 1 && !disabled && (
-                      <button type="button" style={ui.linkBtn} onClick={() => setRows(rs => rs.filter((_, j) => j !== i))}>Remove</button>
+                      <button type="button" style={ui.linkBtn} onClick={() => setRows(rs => rs.filter((_, j) => j !== i))}>{t('remove')}</button>
                     )}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 items-start">
                     {topic.list!.fields.map(f => (
-                      <FieldInput key={f.path} f={f} value={row.values[f.path] ?? ''} disabled={disabled} idBase={`${topic.key}-${i}-${f.path}`}
+                      <FieldInput key={f.path} f={f} tx={tx} value={row.values[f.path] ?? ''} disabled={disabled} idBase={`${topic.key}-${i}-${f.path}`}
                         propertyOptions={propertyOptions}
                         onChange={v => setRows(rs => rs.map((x, j) => j === i ? { ...x, values: { ...x.values, [f.path]: v } } : x))} />
                     ))}
@@ -264,7 +270,7 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
               ))}
               {!disabled && (
                 <button type="button" style={{ ...ui.secondaryBtn, alignSelf: 'flex-start' }} onClick={() => setRows(rs => [...rs, { base: {}, values: {} }])}>
-                  + {topic.list.add}
+                  + {tx.add}
                 </button>
               )}
             </div>
@@ -275,9 +281,9 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
           )}
           {!disabled || busy ? (
             <div className="flex items-center gap-4 mt-4">
-              <button type="submit" style={ui.primaryBtn} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+              <button type="submit" style={ui.primaryBtn} disabled={busy}>{busy ? t('saving') : t('save')}</button>
               {topic.del && held !== undefined && (
-                <span className="text-xs" style={{ color: '#6B6256' }}>To remove everything here, empty the boxes and save.</span>
+                <span className="text-xs" style={{ color: '#6B6256' }}>{t('toRemove')}</span>
               )}
             </div>
           ) : null}
@@ -290,41 +296,44 @@ export default function PlainForm({ topic, taxYear, qs, propertyOptions }: {
   );
 }
 
-function FieldInput({ f, value, onChange, disabled, idBase, propertyOptions }: {
-  f: Field; value: string; onChange: (v: string) => void; disabled: boolean; idBase: string; propertyOptions?: [string, string][];
+function FieldInput({ f, tx, value, onChange, disabled, idBase, propertyOptions }: {
+  f: Field; tx: ReturnType<typeof useTopicText>; value: string; onChange: (v: string) => void; disabled: boolean; idBase: string; propertyOptions?: [string, string][];
 }) {
   const id = idBase.replace(/[^A-Za-z0-9-]/g, '-');
+  const t = useTranslations('yePlainUi');
+  const countryName = useCountryName();
+  const label = tx.label(f), hint = tx.hint(f);
   if (f.kind === 'bool' || f.kind === 'presence') {
     return (
       <label className="flex items-start gap-2 text-sm sm:col-span-2" style={{ color: '#1C1208' }}>
         <input type="checkbox" className="mt-1" checked={value === 'true'} disabled={disabled} onChange={e => onChange(e.target.checked ? 'true' : '')} />
-        <span>{f.label}{f.hint && <span style={{ ...ui.hint, marginBottom: 0 }}>{f.hint}</span>}</span>
+        <span>{label}{hint && <span style={{ ...ui.hint, marginBottom: 0 }}>{hint}</span>}</span>
       </label>
     );
   }
   const common = { id, value, disabled, style: ui.input, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange(e.target.value) };
   let control: React.ReactNode;
   if (f.kind === 'select') {
-    control = <select {...common}><option value="">Choose…</option>{f.options?.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>;
+    control = <select {...common}><option value="">{t('choose')}</option>{f.options?.map(([v, l]) => <option key={v} value={v}>{tx.option(f, v, l)}</option>)}</select>;
   } else if (f.kind === 'country') {
     const known = COUNTRIES.some(([c]) => c === value);
     control = (
       <select {...common}>
-        <option value="">Choose a country…</option>
+        <option value="">{t('chooseCountry')}</option>
         {!known && value && <option value={value}>{value}</option>}
-        {COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+        {COUNTRIES.map(([c]) => <option key={c} value={c}>{countryName(c)}</option>)}
       </select>
     );
   } else if (f.kind === 'property') {
-    control = <select {...common}><option value="">Choose a property…</option>{(propertyOptions ?? []).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>;
+    control = <select {...common}><option value="">{t('chooseProperty')}</option>{(propertyOptions ?? []).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>;
   } else {
     control = <input {...common} type={f.kind === 'date' ? 'date' : 'text'} inputMode={f.kind === 'money' ? 'decimal' : f.kind === 'int' ? 'numeric' : undefined}
       placeholder={f.placeholder} />;
   }
   return (
     <div>
-      <label htmlFor={id} style={ui.lbl}>{f.label}{f.kind === 'money' ? ' (£)' : ''}{!f.required && f.kind !== 'money' ? ' (optional)' : ''}</label>
-      {f.hint && <span style={ui.hint}>{f.hint}</span>}
+      <label htmlFor={id} style={ui.lbl}>{label}{f.kind === 'money' ? ' (£)' : ''}{!f.required && f.kind !== 'money' ? ` (${t('optional')})` : ''}</label>
+      {hint && <span style={ui.hint}>{hint}</span>}
       {control}
     </div>
   );

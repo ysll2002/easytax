@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { hmrcFetch } from '@/lib/hmrc-client';
 import OtherIncome from './OtherIncome';
 
@@ -35,12 +36,13 @@ export function taxYearOptions(now = new Date()): string[] {
 }
 
 export function TaxYearSelect({ id, value, onChange }: { id: string; value: string; onChange: (y: string) => void }) {
+  const t = useTranslations('yearEnd');
   const opts = taxYearOptions();
   const all = opts.includes(value) ? opts : [value, ...opts];
   return (
     <select id={id} value={value} onChange={e => onChange(e.target.value)}
       style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.5rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem' }}>
-      {all.map(y => <option key={y} value={y}>{y}{y === opts[0] ? ' (this tax year)' : ''}</option>)}
+      {all.map(y => <option key={y} value={y}>{y}{y === opts[0] ? ` (${t('thisTaxYear')})` : ''}</option>)}
     </select>
   );
 }
@@ -98,22 +100,25 @@ function num(obj: unknown, path: string): number | undefined {
 const gbp = (n: number | undefined) =>
   n === undefined ? '—' : n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP' });
 
-const ADJUSTABLE_FIELDS: { group: 'income' | 'expenses'; key: string; label: string }[] = [
-  { group: 'income',   key: 'turnover',             label: 'Turnover' },
-  { group: 'income',   key: 'other',                label: 'Other business income' },
-  { group: 'expenses', key: 'costOfGoods',          label: 'Cost of goods' },
-  { group: 'expenses', key: 'wagesAndStaffCosts',   label: 'Wages and staff costs' },
-  { group: 'expenses', key: 'carVanTravelExpenses', label: 'Car, van and travel' },
-  { group: 'expenses', key: 'premisesRunningCosts', label: 'Premises running costs' },
-  { group: 'expenses', key: 'adminCosts',           label: 'Phone, stationery and office costs' },
-  { group: 'expenses', key: 'advertisingCosts',     label: 'Advertising' },
-  { group: 'expenses', key: 'professionalFees',     label: 'Accountancy and professional fees' },
-  { group: 'expenses', key: 'otherExpenses',        label: 'Other expenses' },
+// Labels: yearEnd.adj.<key>.
+const ADJUSTABLE_FIELDS: { group: 'income' | 'expenses'; key: string }[] = [
+  { group: 'income',   key: 'turnover' },
+  { group: 'income',   key: 'other' },
+  { group: 'expenses', key: 'costOfGoods' },
+  { group: 'expenses', key: 'wagesAndStaffCosts' },
+  { group: 'expenses', key: 'carVanTravelExpenses' },
+  { group: 'expenses', key: 'premisesRunningCosts' },
+  { group: 'expenses', key: 'adminCosts' },
+  { group: 'expenses', key: 'advertisingCosts' },
+  { group: 'expenses', key: 'professionalFees' },
+  { group: 'expenses', key: 'otherExpenses' },
 ];
 
 export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }: {
   taxYear: string; setTaxYear: (y: string) => void; clientId?: string; sandbox: boolean;
 }) {
+  const t = useTranslations('yearEnd');
+  const locale = useLocale();
   const qs = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
   const [mode,     setMode]     = useState<'finalise' | 'amend'>('finalise');
   const [scenario, setScenario] = useState('');
@@ -163,7 +168,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
         if (!lastError.includes('HMRC 404')) throw err;
       }
     }
-    throw new Error(`HMRC is still working on this. Try again in a minute. (${lastError})`);
+    throw new Error(`${t('stillWorking')} (${lastError})`);
   }
 
   function resetFrom(step: 'year' | 'bsas' | 'calc') {
@@ -201,11 +206,11 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
           const raw = adjust[f.key]?.trim();
           if (!raw) continue;
           const value = Number(raw);
-          if (!Number.isFinite(value)) throw new Error(`${f.label}: enter a number, for example -150 or 200.`);
+          if (!Number.isFinite(value)) throw new Error(t('enterNumber', { field: t(`adj.${f.key}`) }));
           if (value !== 0) (f.group === 'income' ? income : expenses)[f.key] = Math.round(value * 100) / 100;
         }
         if (!Object.keys(income).length && !Object.keys(expenses).length) {
-          throw new Error('Enter at least one adjustment, or choose "No adjustments needed".');
+          throw new Error(t('enterOne'));
         }
         adjustments = {
           ...(Object.keys(income).length ? { income } : {}),
@@ -213,7 +218,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
         };
       }
       await call('bsas-adjust', { calculationId: bsasId, adjustments });
-      setAdjustDone(zero ? 'Recorded with HMRC: no adjustments needed.' : 'Adjustments sent to HMRC.');
+      setAdjustDone(zero ? t('noAdjRecorded') : t('adjSent'));
       resetFrom('calc');
       // Re-read so the adjusted figures are what the customer sees.
       setBsas(await poll('bsas-get', bsasId, { afterAdjust: true }));
@@ -261,22 +266,20 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
   return (
     <div className="max-w-2xl" id="year-end">
       <p className="text-sm mb-4" style={{ color: '#4A4035', lineHeight: 1.6 }}>
-        {mode === 'amend'
-          ? 'Change a tax return you have already filed: correct the figures, review HMRC’s new calculation and confirm the amendment. You have until 12 months after the 31 January filing deadline.'
-          : 'Finish your tax year with HMRC: check your figures, make any final adjustments, review HMRC’s calculation and submit your final declaration.'}
+        {mode === 'amend' ? t('introAmend') : t('introFinalise')}
       </p>
 
       <Card>
         <fieldset className="mb-4">
-          <legend className="text-sm font-medium mb-2" style={{ color: '#4A4035' }}>What do you want to do?</legend>
+          <legend className="text-sm font-medium mb-2" style={{ color: '#4A4035' }}>{t('whatToDo')}</legend>
           <div className="flex flex-wrap gap-4 text-sm" style={{ color: '#1C1208' }}>
-            <label className="flex items-center gap-2"><input type="radio" name="ye-mode" checked={mode === 'finalise'} onChange={() => { setMode('finalise'); resetFrom('calc'); }} /> Make the final declaration</label>
-            <label className="flex items-center gap-2"><input type="radio" name="ye-mode" checked={mode === 'amend'} onChange={() => { setMode('amend'); resetFrom('calc'); }} /> Amend a return already filed</label>
+            <label className="flex items-center gap-2"><input type="radio" name="ye-mode" checked={mode === 'finalise'} onChange={() => { setMode('finalise'); resetFrom('calc'); }} /> {t('modeFinalise')}</label>
+            <label className="flex items-center gap-2"><input type="radio" name="ye-mode" checked={mode === 'amend'} onChange={() => { setMode('amend'); resetFrom('calc'); }} /> {t('modeAmend')}</label>
           </div>
         </fieldset>
         <div className="flex flex-wrap items-start gap-4">
           <div>
-            <label htmlFor="ye-tax-year" className="block text-sm font-medium mb-1" style={{ color: '#4A4035' }}>Tax year</label>
+            <label htmlFor="ye-tax-year" className="block text-sm font-medium mb-1" style={{ color: '#4A4035' }}>{t('taxYear')}</label>
             <TaxYearSelect id="ye-tax-year" value={taxYear} onChange={y => { setTaxYear(y); resetFrom('year'); }} />
           </div>
           {sandbox && <div>
@@ -291,37 +294,37 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
 
       {/* 1 — What HMRC holds */}
       <Card>
-        <StepHeading n={1} title="Check what HMRC holds for the year" />
-        <Button onClick={loadOverview} busy={busy === 'overview'} disabled={!!busy}>Load from HMRC</Button>
+        <StepHeading n={1} title={t('step1')} />
+        <Button onClick={loadOverview} busy={busy === 'overview'} disabled={!!busy}>{t('loadHmrc')}</Button>
         <ErrorBox text={overviewErr} />
         {overview && (
           <div className="mt-5 space-y-5">
-            <Part title="Final declaration due" error={overview.obligations.error}>
+            <Part title={t('fdDue')} error={overview.obligations.error}>
               {overview.obligations.data?.length
                 ? overview.obligations.data.map(o => (
-                    <Row key={o.periodStartDate} label={`${o.periodStartDate} to ${o.periodEndDate}`}
-                      value={o.status === 'fulfilled' ? `Submitted ${o.receivedDate ?? ''}` : `Due ${o.dueDate}`} />
+                    <Row key={o.periodStartDate} label={t('range', { from: o.periodStartDate, to: o.periodEndDate })}
+                      value={o.status === 'fulfilled' ? t('submittedOn', { date: o.receivedDate ?? '' }) : t('dueOn', { date: o.dueDate })} />
                   ))
-                : <Note>No final declaration obligation found for {taxYear}.</Note>}
+                : <Note>{t('noObligation', { year: taxYear })}</Note>}
             </Part>
-            <Part title="Your business for the year" error={overview.biss.error}>
+            <Part title={t('yourBusiness')} error={overview.biss.error}>
               {overview.biss.data && (
                 <>
-                  <Row label="Income" value={gbp(num(overview.biss.data, 'total.income'))} />
-                  <Row label="Expenses" value={gbp(num(overview.biss.data, 'total.expenses'))} />
-                  <Row label="Net profit" value={gbp(num(overview.biss.data, 'profit.net'))} />
-                  <Row label="Net loss" value={gbp(num(overview.biss.data, 'loss.net'))} />
-                  <Row label="Taxable profit" value={gbp(num(overview.biss.data, 'profit.taxable'))} strong />
+                  <Row label={t('income')} value={gbp(num(overview.biss.data, 'total.income'))} />
+                  <Row label={t('expenses')} value={gbp(num(overview.biss.data, 'total.expenses'))} />
+                  <Row label={t('netProfit')} value={gbp(num(overview.biss.data, 'profit.net'))} />
+                  <Row label={t('netLoss')} value={gbp(num(overview.biss.data, 'loss.net'))} />
+                  <Row label={t('taxableProfit')} value={gbp(num(overview.biss.data, 'profit.taxable'))} strong />
                 </>
               )}
             </Part>
-            <Part title="Losses and claims" error={overview.losses.error}>
+            <Part title={t('lossesClaims')} error={overview.losses.error}>
               {overview.losses.notCovered
-                ? <Note>MTD Buddy covers losses and loss claims from the 2026-27 tax year. If you have losses brought forward or want to claim a loss for {taxYear}, report them through HMRC online services or other compatible software before the final declaration.</Note>
+                ? <Note>{t('lossesNotCovered', { year: taxYear })}</Note>
                 : overview.losses.data
                 ? numbersIn({ losses: (overview.losses.data as Json).losses, claims: (overview.losses.data as Json).claims })
                     .map(([label, value]) => <Row key={label} label={label.charAt(0).toUpperCase() + label.slice(1)} value={gbp(value)} />)
-                : <Note>None recorded. Add losses brought forward and claims in step 3, under Losses and claims.</Note>}
+                : <Note>{t('lossesNone')}</Note>}
             </Part>
           </div>
         )}
@@ -329,35 +332,35 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
 
       {/* 2 — Accounting adjustments */}
       <Card>
-        <StepHeading n={2} title="Make accounting adjustments (if you need to)" />
+        <StepHeading n={2} title={t('step2')} />
         <p className="text-sm mb-4" style={{ color: '#4A4035', lineHeight: 1.6 }}>
-          HMRC adds up your four quarterly updates. If anything needs correcting for the whole year — a missed invoice, an expense in the wrong category — adjust it here. You can only adjust a summary once.
+          {t('step2Body')}
         </p>
-        <Button onClick={loadBsas} busy={busy === 'bsas'} disabled={!!busy}>Get my business summary</Button>
+        <Button onClick={loadBsas} busy={busy === 'bsas'} disabled={!!busy}>{t('getSummary')}</Button>
         <ErrorBox text={bsasErr} />
         {bsasSummary && (
           <div className="mt-5">
             <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: '#6B6256' }}>
-              {bsasAdjusted ? 'After your adjustments' : 'HMRC’s summary'}
+              {bsasAdjusted ? t('afterAdj') : t('hmrcSummary')}
             </p>
-            <Row label="Total income" value={gbp(num(bsasSummary, 'totalIncome'))} />
-            <Row label="Total expenses" value={gbp(num(bsasSummary, 'totalExpenses'))} />
-            <Row label="Net profit" value={gbp(num(bsasSummary, 'netProfit'))} />
-            <Row label="Net loss" value={gbp(num(bsasSummary, 'netLoss'))} />
-            <Row label="Taxable profit" value={gbp(num(bsasSummary, 'taxableProfit'))} strong />
+            <Row label={t('totalIncome')} value={gbp(num(bsasSummary, 'totalIncome'))} />
+            <Row label={t('totalExpenses')} value={gbp(num(bsasSummary, 'totalExpenses'))} />
+            <Row label={t('netProfit')} value={gbp(num(bsasSummary, 'netProfit'))} />
+            <Row label={t('netLoss')} value={gbp(num(bsasSummary, 'netLoss'))} />
+            <Row label={t('taxableProfit')} value={gbp(num(bsasSummary, 'taxableProfit'))} strong />
 
             {adjustDone
               ? <p role="status" className="text-sm mt-4 p-3 rounded-xl" style={{ backgroundColor: '#E7F0E8', color: '#2F4A31' }}>{adjustDone}</p>
               : !bsasAdjusted && (
                 <fieldset className="mt-5">
-                  <legend className="text-sm font-semibold mb-1" style={{ color: '#1C1208' }}>Adjustments</legend>
+                  <legend className="text-sm font-semibold mb-1" style={{ color: '#1C1208' }}>{t('adjustments')}</legend>
                   <p id="ye-adjust-hint" className="text-xs mb-3" style={{ color: '#6B6256' }}>
-                    Enter the change, not the new total: 200 adds £200, -150 takes £150 off. Leave a box empty for no change.
+                    {t('adjHint')}
                   </p>
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADJUSTABLE_FIELDS.map(f => (
                       <div key={f.key}>
-                        <label htmlFor={`ye-adj-${f.key}`} className="block text-xs mb-1" style={{ color: '#4A4035' }}>{f.label}</label>
+                        <label htmlFor={`ye-adj-${f.key}`} className="block text-xs mb-1" style={{ color: '#4A4035' }}>{t(`adj.${f.key}`)}</label>
                         <input id={`ye-adj-${f.key}`} type="text" inputMode="decimal" aria-describedby="ye-adjust-hint"
                           value={adjust[f.key] ?? ''} onChange={e => setAdjust(a => ({ ...a, [f.key]: e.target.value }))}
                           style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0.4rem 0.6rem', borderRadius: '0.5rem', fontSize: '0.875rem', width: '100%' }} />
@@ -365,8 +368,8 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
                     ))}
                   </div>
                   <div className="flex flex-wrap gap-3 mt-4">
-                    <Button onClick={() => submitAdjustments(false)} busy={busy === 'adjust'} disabled={!!busy}>Send adjustments to HMRC</Button>
-                    <Button onClick={() => submitAdjustments(true)} disabled={!!busy} secondary>No adjustments needed</Button>
+                    <Button onClick={() => submitAdjustments(false)} busy={busy === 'adjust'} disabled={!!busy}>{t('sendAdj')}</Button>
+                    <Button onClick={() => submitAdjustments(true)} disabled={!!busy} secondary>{t('noAdj')}</Button>
                   </div>
                 </fieldset>
               )}
@@ -376,15 +379,14 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
 
       {/* 3 — Allowances and other income */}
       <Card>
-        <StepHeading n={3} title="Add everything else for the year" />
+        <StepHeading n={3} title={t('step3')} />
         <p className="text-sm mb-3" style={{ color: '#4A4035', lineHeight: 1.6 }}>
-          Before the final calculation, make sure HMRC has all your income for the year. Capital allowances, private use, savings interest, dividends and Gift Aid are on the annual adjustments page.
-          Then tick anything else you had in the year below. Only what you tick needs filling in.
+          {t('step3Body')}
         </p>
         <div className="flex flex-wrap gap-4">
           {!isAgent && (
             <Link href={`/dashboard/individual/adjustments?taxYear=${encodeURIComponent(taxYear)}&from=year-end`} className="text-sm font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline' }}>
-              Go to annual adjustments
+              {t('goAdjustments')}
             </Link>
           )}
         </div>
@@ -392,52 +394,51 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
           <OtherIncome taxYear={taxYear} clientId={clientId} sandbox={sandbox} />
         </div>
         <p className="text-xs mt-3" style={{ color: '#6B6256', lineHeight: 1.55 }}>
-          MTD Buddy does not cover capital gains, foreign income other than property, or other income not listed here. If you have any, report it through{' '}
-          <a href="https://www.gov.uk/log-in-file-self-assessment-tax-return" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>HMRC online services</a> or{' '}
-          <a href="https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax"
-            target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>other compatible software</a>{' '}
-          before the final declaration.
+          {t.rich('notCovered', {
+            hmrc: c => <a href="https://www.gov.uk/log-in-file-self-assessment-tax-return" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>{c}</a>,
+            sw: c => <a href="https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>{c}</a>,
+          })}
         </p>
       </Card>
 
       {/* 4 — Final calculation */}
       <Card>
-        <StepHeading n={4} title="Get your final tax calculation" />
+        <StepHeading n={4} title={t('step4')} />
         <p className="text-xs mb-3" style={{ color: '#6B6256', lineHeight: 1.55 }}>
-          This calculation is based only on the information HMRC has received about {isAgent ? 'your client’s' : 'your'} income and expenses for {taxYear}. It may change if HMRC receives further information.
+          {isAgent ? t('calcNoteAgent', { year: taxYear }) : t('calcNote', { year: taxYear })}
         </p>
-        <Button onClick={runCalculation} busy={busy === 'calc'} disabled={!!busy}>{mode === 'amend' ? 'Calculate the amended tax' : `Calculate the tax for ${taxYear}`}</Button>
+        <Button onClick={runCalculation} busy={busy === 'calc'} disabled={!!busy}>{mode === 'amend' ? t('calcAmend') : t('calcYear', { year: taxYear })}</Button>
         <ErrorBox text={calcErr} />
         {calc && (
           <div className="mt-5">
-            <Row label="Total income" value={gbp(num(calc, 'calculation.taxCalculation.incomeTax.totalIncomeReceivedFromAllSources'))} />
-            <Row label="Allowances and deductions" value={gbp(num(calc, 'calculation.taxCalculation.incomeTax.totalAllowancesAndDeductions'))} />
-            <Row label="Taxable income" value={gbp(num(calc, 'calculation.taxCalculation.incomeTax.totalTaxableIncome'))} />
-            <Row label="Income Tax" value={gbp(num(calc, 'calculation.taxCalculation.incomeTax.totalIncomeTaxDue'))} />
-            <Row label="Class 2 National Insurance" value={gbp(num(calc, 'calculation.taxCalculation.nics.class2Nics.amount'))} />
-            <Row label="Class 4 National Insurance" value={gbp(num(calc, 'calculation.taxCalculation.nics.class4Nics.totalAmount'))} />
-            <Row label="Total Income Tax and National Insurance due" value={gbp(num(calc, 'calculation.taxCalculation.totalIncomeTaxAndNicsDue'))} strong />
+            <Row label={t('totalIncome')} value={gbp(num(calc, 'calculation.taxCalculation.incomeTax.totalIncomeReceivedFromAllSources'))} />
+            <Row label={t('allowances')} value={gbp(num(calc, 'calculation.taxCalculation.incomeTax.totalAllowancesAndDeductions'))} />
+            <Row label={t('taxableIncome')} value={gbp(num(calc, 'calculation.taxCalculation.incomeTax.totalTaxableIncome'))} />
+            <Row label={t('incomeTax')} value={gbp(num(calc, 'calculation.taxCalculation.incomeTax.totalIncomeTaxDue'))} />
+            <Row label={t('class2')} value={gbp(num(calc, 'calculation.taxCalculation.nics.class2Nics.amount'))} />
+            <Row label={t('class4')} value={gbp(num(calc, 'calculation.taxCalculation.nics.class4Nics.totalAmount'))} />
+            <Row label={t('totalDue')} value={gbp(num(calc, 'calculation.taxCalculation.totalIncomeTaxAndNicsDue'))} strong />
 
-            <MessageList title="Errors — you must fix these before you can declare" items={calcErrors} tone="error" />
-            <MessageList title="Warnings — check these" items={messages.warnings ?? []} tone="warning" />
-            <MessageList title="Information from HMRC" items={messages.info ?? []} tone="info" />
+            <MessageList title={t('msgErrors')} items={calcErrors} tone="error" />
+            <MessageList title={t('msgWarnings')} items={messages.warnings ?? []} tone="warning" />
+            <MessageList title={t('msgInfo')} items={messages.info ?? []} tone="info" />
           </div>
         )}
       </Card>
 
       {/* 5 — Declaration */}
       <Card>
-        <StepHeading n={5} title={mode === 'amend' ? 'Confirm the amendment' : 'Make the final declaration'} />
+        <StepHeading n={5} title={mode === 'amend' ? t('step5Amend') : t('step5')} />
         {declared ? (
           <div role="status" className="p-4 rounded-xl text-sm" style={{ backgroundColor: '#E7F0E8', color: '#2F4A31', lineHeight: 1.6 }}>
-            <p className="font-semibold mb-1">{mode === 'amend' ? 'Amendment confirmed with HMRC' : 'Final declaration submitted to HMRC'}{sandbox ? ' (sandbox)' : ''}.</p>
-            <p>Submitted {new Date(declared.submittedAt).toLocaleString('en-GB')}. Calculation ID {declared.calculationId}.</p>
+            <p className="font-semibold mb-1">{mode === 'amend' ? t('amendDone') : t('fdDone')}{sandbox ? ' (sandbox)' : ''}.</p>
+            <p>{t('declaredMeta', { when: new Date(declared.submittedAt).toLocaleString(locale), id: declared.calculationId })}</p>
           </div>
         ) : !calc ? (
-          <Note>Run the final calculation first. You can only declare against a calculation you have reviewed.</Note>
+          <Note>{t('runCalcFirst')}</Note>
         ) : !canDeclare ? (
           <>
-            <Note>You cannot declare yet: HMRC reported errors on this calculation, or it is not a final calculation. Fix the errors and calculate again.</Note>
+            <Note>{t('cannotDeclare')}</Note>
             {sandbox && !!calc && (
               <div className="flex gap-3 items-start p-4 rounded-xl mt-3" style={{ backgroundColor: '#FFF4D6', border: '1px solid #E8D29A' }}>
                 <input id="ye-ignore" type="checkbox" checked={ignoreErrors} onChange={e => setIgnoreErrors(e.target.checked)}
@@ -456,7 +457,7 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox }
                 style={{ width: '1.25rem', height: '1.25rem', marginTop: '0.15rem', flexShrink: 0 }} />
               <label htmlFor="ye-declare" className="text-sm" style={{ color: '#1C1208', lineHeight: 1.6 }}>{isAgent ? AGENT_DECLARATION : DECLARATION}</label>
             </div>
-            <Button onClick={declare} busy={busy === 'declare'} disabled={!!busy || !agreed}>{mode === 'amend' ? 'Confirm the amendment with HMRC' : 'Submit final declaration to HMRC'}</Button>
+            <Button onClick={declare} busy={busy === 'declare'} disabled={!!busy || !agreed}>{mode === 'amend' ? t('confirmAmend') : t('submitFd')}</Button>
           </>
         )}
         <ErrorBox text={declareErr} />
@@ -472,11 +473,12 @@ function Card({ children }: { children: React.ReactNode }) {
 }
 
 function StepHeading({ n, title }: { n: number; title: string }) {
+  const t = useTranslations('yearEnd');
   return (
     <h2 className="flex items-center gap-3 mb-3" style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1C1208' }}>
       <span aria-hidden="true" className="inline-flex items-center justify-center rounded-full text-xs"
         style={{ width: '1.6rem', height: '1.6rem', backgroundColor: '#1C1208', color: '#FDFCF8', flexShrink: 0 }}>{n}</span>
-      <span><span className="sr-only">Step {n}: </span>{title}</span>
+      <span><span className="sr-only">{t('stepN', { n })} </span>{title}</span>
     </h2>
   );
 }
@@ -484,6 +486,7 @@ function StepHeading({ n, title }: { n: number; title: string }) {
 function Button({ children, onClick, busy, disabled, secondary }: {
   children: React.ReactNode; onClick: () => void; busy?: boolean; disabled?: boolean; secondary?: boolean;
 }) {
+  const t = useTranslations('yearEnd');
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-busy={busy || undefined}
       className="inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-full"
@@ -495,7 +498,7 @@ function Button({ children, onClick, busy, disabled, secondary }: {
         cursor: busy ? 'wait' : disabled ? 'not-allowed' : 'pointer',
       }}>
       {busy && <span aria-hidden="true" className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />}
-      {busy ? 'Working…' : children}
+      {busy ? t('working') : children}
     </button>
   );
 }
@@ -506,10 +509,11 @@ function ErrorBox({ text }: { text: string }) {
 }
 
 function Part({ title, error, children }: { title: string; error?: string; children: React.ReactNode }) {
+  const t = useTranslations('yearEnd');
   return (
     <div>
       <h3 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: '#6B6256' }}>{title}</h3>
-      {error ? <p className="text-sm" style={{ color: '#B3261E', wordBreak: 'break-word' }}>Could not load: {error}</p> : children}
+      {error ? <p className="text-sm" style={{ color: '#B3261E', wordBreak: 'break-word' }}>{t('couldNotLoad', { error })}</p> : children}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations, useLocale } from 'next-intl';
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -24,8 +25,10 @@ function currentTaxYear() {
   return `${year}-${String(year + 1).slice(2)}`;
 }
 
+// The page's language, for dates; set by QuarterForm from next-intl.
+let LOCALE = 'en-GB';
 function fmtDate(d: string) {
-  return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 const num = (v: string | undefined) => { const n = parseFloat(v || '0'); return Number.isFinite(n) ? n : 0; };
@@ -37,6 +40,10 @@ type Figures = { turnover: number; expenses: Record<string, number> };
 function QuarterForm() {
   const params  = useSearchParams();
   const router  = useRouter();
+  const t  = useTranslations('quarter');
+  const tE = useTranslations('history.exp');
+  const tH = useTranslations('quarter.hint');
+  LOCALE = useLocale();
   void router;
   const start   = params.get('start') ?? '';
   const end     = params.get('end')   ?? '';
@@ -89,7 +96,7 @@ function QuarterForm() {
   // figures are pulled from the records again. What is sent to HMRC is
   // therefore always what the records add up to.
   const handlePull = useCallback(async (): Promise<Figures | null> => {
-    if (!start || !end) { setError('Missing period dates in URL.'); return null; }
+    if (!start || !end) { setError(t('missingDates')); return null; }
     setPulling(true); setError(''); setConfirming(false);
     try {
       const res  = await fetch(`/api/individual/quarter-totals?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${clientQs ? `&${clientQs}` : ''}`);
@@ -104,7 +111,7 @@ function QuarterForm() {
         return zero;
       }
       if (!res.ok || data.error) {
-        setError(data.detail ?? data.error ?? 'Failed to pull totals from your records.');
+        setError(data.detail ?? data.error ?? t('pullFailed'));
         return null;
       }
       setNoRecords(false);
@@ -133,14 +140,14 @@ function QuarterForm() {
   // AI, then fill the figures in from the records.
   async function afterImport(msg: string) {
     setShowImport(false);
-    setNotice(msg.replace(' AI is now sorting them.', ''));
+    setNotice(msg);
     try {
       const res = await fetch(`${recordsUrl(clientId)}${clientId ? '&' : '?'}start=${start}&end=${end}`);
       const data = await res.json();
       const ids: string[] = (data.records ?? []).filter((r: { category: string }) => r.category === 'unreviewed').map((r: { id: string }) => r.id);
       if (ids.length) {
         const { sorted } = await aiSortIds(clientId, ids, (done, total) => setSorting({ done, total }));
-        setNotice(n => `${n} AI sorted ${sorted} of the ${ids.length} records in this quarter.`);
+        setNotice(n => `${n} ${t('aiSorted', { sorted, total: ids.length })}`);
       }
     } catch { /* sorting is a convenience; the figures are still pulled below */ }
     finally { setSorting(null); }
@@ -151,9 +158,9 @@ function QuarterForm() {
   function pendingAdjustments() {
     if (!baseline) return [];
     const out: { description: string; amount: number; category: 'business_income' | 'business_expense'; expenseBucket?: string; label: string; from: number; to: number }[] = [];
-    const t = round2(num(turnover));
-    if (!sameMoney(t, baseline.turnover)) {
-      out.push({ label: 'Turnover', from: baseline.turnover, to: t, category: 'business_income', amount: round2(t - baseline.turnover),
+    const tv = round2(num(turnover));
+    if (!sameMoney(tv, baseline.turnover)) {
+      out.push({ label: t('turnover'), from: baseline.turnover, to: tv, category: 'business_income', amount: round2(tv - baseline.turnover),
         description: `Adjustment to turnover, quarterly update ${start} to ${end}` });
     }
     for (const f of EXPENSE_FIELDS) {
@@ -161,7 +168,7 @@ function QuarterForm() {
       const was = baseline.expenses[f.key] ?? 0;
       if (!sameMoney(v, was)) {
         // Expenses are stored as money out (negative), so a higher expense is a more negative record.
-        out.push({ label: f.label, from: was, to: v, category: 'business_expense', expenseBucket: f.key, amount: round2(-(v - was)),
+        out.push({ label: tE(f.key), from: was, to: v, category: 'business_expense', expenseBucket: f.key, amount: round2(-(v - was)),
           description: `Adjustment to ${f.label.toLowerCase()}, quarterly update ${start} to ${end}` });
       }
     }
@@ -183,13 +190,13 @@ function QuarterForm() {
       const wanted = { t: round2(num(turnover)), e: Object.fromEntries(EXPENSE_FIELDS.map(f => [f.key, round2(num(expenses[f.key]))])) };
       const fig = await handlePull();
       if (!fig || !sameMoney(fig.turnover, wanted.t) || EXPENSE_FIELDS.some(f => !sameMoney(fig.expenses[f.key] ?? 0, wanted.e[f.key]))) {
-        setError('Your changes were saved to your records, but the records now add up to different figures. Please check the figures below.');
+        setError(t('mismatch'));
         return false;
       }
       setAdjSaved(n => n + adj.length);
       return true;
     } catch {
-      setError('Your changes could not be saved to your records, so nothing has been sent. Please try again.');
+      setError(t('saveFailed'));
       return false;
     } finally {
       setSavingAdj(false);
@@ -224,7 +231,7 @@ function QuarterForm() {
       if (data.error) { setError(data.error); setConfirming(false); return; }
       setSubmitted(true);
     } catch {
-      setError('Submission failed. Please try again.');
+      setError(t('submitFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -238,31 +245,31 @@ function QuarterForm() {
             <CheckCircle2 size={36} color="#A04E1C" />
           </div>
           <h1 style={{ fontFamily: 'var(--font-display), Playfair Display, Georgia, serif', fontSize: '1.75rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.5rem' }}>
-            Update Submitted
+            {t('doneTitle')}
           </h1>
           <p className="text-sm mb-2" style={{ color: '#6B6256' }}>
             {start && end ? `${fmtDate(start)} – ${fmtDate(end)}` : taxYear}
           </p>
           <p className="text-sm mb-8" style={{ color: '#4A4035' }}>
-            Your quarterly update has been sent to HMRC successfully.
+            {t('doneBody')}
           </p>
           {clientId ? (
             <Link href={backHref}
               className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
               style={{ backgroundColor: '#1C1208', color: '#FDFCF8', textDecoration: 'none' }}>
-              Back to client <ChevronRight size={14} />
+              {t('backToClient')} <ChevronRight size={14} />
             </Link>
           ) : (
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
               <Link href="/dashboard/individual/history"
                 className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
                 style={{ backgroundColor: '#FFFFFF', color: '#1C1208', border: '1.5px solid #1C1208', textDecoration: 'none' }}>
-                View filing history
+                {t('viewHistory')}
               </Link>
               <Link href="/dashboard/individual"
                 className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
                 style={{ backgroundColor: '#1C1208', color: '#FDFCF8', border: '1.5px solid #1C1208', textDecoration: 'none' }}>
-                Back to Self Assessment <ChevronRight size={14} />
+                {t('backToSa')} <ChevronRight size={14} />
               </Link>
             </div>
           )}
@@ -274,20 +281,20 @@ function QuarterForm() {
   return (
     <div className="p-4 sm:p-8">
       <Link href={backHref} className="text-sm mb-6 inline-block" style={{ color: '#6B6256', textDecoration: 'none' }}>
-        ← {clientId ? 'Back to client' : 'Self Assessment'}
+        ← {clientId ? t('backToClient') : t('sa')}
       </Link>
 
       <div className="mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-3" style={{ backgroundColor: '#F0EBE1', color: '#A04E1C', border: '1px solid #A04E1C30' }}>
-          Quarterly Update · {taxYear}
+          {t('badge', { year: taxYear })}
         </div>
         <h1 style={{ fontFamily: 'var(--font-display), Playfair Display, Georgia, serif', fontSize: '2rem', fontWeight: 700, color: '#1C1208' }}>
-          {start ? fmtDate(start) : 'Quarterly Update'}
+          {start ? fmtDate(start) : t('title')}
         </h1>
-        {start && end && <p className="text-sm mt-1" style={{ color: '#6B6256' }}>to {fmtDate(end)}</p>}
+        {start && end && <p className="text-sm mt-1" style={{ color: '#6B6256' }}>{t('to', { date: fmtDate(end) })}</p>}
         {clientId && (
           <p className="text-sm mt-2 font-semibold" style={{ color: '#7A4A1E' }}>
-            You are submitting this update for a client, as their agent. <Link href={backHref} style={{ color: '#A04E1C' }}>Back to client</Link>
+            {t('agentNote')} <Link href={backHref} style={{ color: '#A04E1C' }}>{t('backToClient')}</Link>
           </p>
         )}
       </div>
@@ -302,7 +309,7 @@ function QuarterForm() {
         <div className="flex items-start gap-3">
           <div className="flex-1 text-sm" style={{ color: '#4A4035', lineHeight: 1.55 }}>
             <p className="font-semibold mb-3" style={{ color: '#1C1208' }}>
-              {noRecords || !pulledAt ? 'Fill in this quarter in one of two ways' : 'Your figures are filled in. Check them, then submit.'}
+              {noRecords || !pulledAt ? t('twoWays') : t('filledIn')}
             </p>
             <div className="grid sm:grid-cols-2 gap-2">
               <button type="button"
@@ -310,25 +317,25 @@ function QuarterForm() {
                 className="flex items-center justify-center gap-2 text-sm font-semibold px-4 py-3 rounded-full"
                 style={{ backgroundColor: '#1C1208', color: '#FDFCF8', border: '1.5px solid #1C1208', cursor: 'pointer' }}>
                 <PenLine size={16} style={{ flexShrink: 0 }} />
-                {noRecords || !pulledAt ? 'Type in the figures' : 'Change a figure'}
+                {noRecords || !pulledAt ? t('typeIn') : t('changeFigure')}
               </button>
               <button type="button" onClick={() => setShowImport(v => !v)} aria-expanded={showImport}
                 className="flex items-center justify-center gap-2 text-sm font-semibold px-4 py-3 rounded-full"
                 style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', border: '1.5px solid #A04E1C', cursor: 'pointer' }}>
                 <Upload size={16} style={{ flexShrink: 0 }} />
-                Upload a bank statement (CSV)
+                {t('upload')}
               </button>
             </div>
             <div aria-live="polite">
-              {sorting && <p role="status" className="mt-2 text-xs font-semibold" style={{ color: '#7A4A1E' }}>✦ AI is sorting this quarter&apos;s records… {sorting.done} of {sorting.total}</p>}
+              {sorting && <p role="status" className="mt-2 text-xs font-semibold" style={{ color: '#7A4A1E' }}>✦ {t('aiSorting', { done: sorting.done, total: sorting.total })}</p>}
               {notice && !sorting && <p role="status" className="mt-2 text-xs font-semibold" style={{ color: '#4B6A4E' }}>{notice}</p>}
             </div>
             {pulledAt && unreviewed > 0 && (
               <p role="status" className="mt-2 text-xs font-semibold" style={{ color: '#8A3A12' }}>
-                {unreviewed} record{unreviewed === 1 ? '' : 's'} in this period {unreviewed === 1 ? 'is' : 'are'} not yet marked as business or personal and {unreviewed === 1 ? 'is' : 'are'} not included.{' '}
+                {t('unreviewed', { n: unreviewed })}{' '}
                 {recordsHref
-                  ? <Link href={recordsHref} style={{ color: '#A04E1C', textDecoration: 'underline' }}>Review them in Records</Link>
-                  : 'Change a figure below if any of them should be counted.'}
+                  ? <Link href={recordsHref} style={{ color: '#A04E1C', textDecoration: 'underline' }}>{t('reviewRecords')}</Link>
+                  : t('changeIfCounted')}
               </p>
             )}
           </div>
@@ -348,10 +355,10 @@ function QuarterForm() {
             <div className="p-6 rounded-2xl" style={{ border: '1.5px solid #E8E2DA', backgroundColor: '#FDFCF8' }}>
               <div className="flex items-center gap-2 mb-4">
                 <TrendingUp size={18} color="#4B6A4E" />
-                <h2 className="font-bold text-sm" style={{ color: '#1C1208' }}>Income</h2>
+                <h2 className="font-bold text-sm" style={{ color: '#1C1208' }}>{t('income')}</h2>
               </div>
               <label className="block">
-                <span className="text-sm block mb-1.5" style={{ color: '#4A4035' }}>Turnover for this quarter</span>
+                <span className="text-sm block mb-1.5" style={{ color: '#4A4035' }}>{t('turnoverQuarter')}</span>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold" style={{ color: '#6B6256' }}>£</span>
                   <input
@@ -369,30 +376,30 @@ function QuarterForm() {
             <div className="p-6 rounded-2xl" style={{ border: '1.5px solid #E8E2DA', backgroundColor: '#FDFCF8' }}>
               <div className="flex items-center gap-2 mb-4">
                 <TrendingDown size={18} color="#A04E1C" />
-                <h2 className="font-bold text-sm" style={{ color: '#1C1208' }}>Allowable Expenses</h2>
+                <h2 className="font-bold text-sm" style={{ color: '#1C1208' }}>{t('expenses')}</h2>
               </div>
               <div className="space-y-3">
                 {EXPENSE_FIELDS.map(f => (
                   <div key={f.key}>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm" style={{ color: '#4A4035' }}>{f.label}</span>
+                      <span className="text-sm" style={{ color: '#4A4035' }}>{tE(f.key)}</span>
                       {/* Out of the tab order: Tab goes box to box. Focusing a box shows its hint instead. */}
                       <button type="button" tabIndex={-1} onMouseEnter={() => setHinted(f.key)} onMouseLeave={() => setHinted(null)}
                         onClick={() => setHinted(h => h === f.key ? null : f.key)}
-                        aria-label={`About ${f.label}`} aria-expanded={hinted === f.key}
+                        aria-label={t('about', { label: tE(f.key) })} aria-expanded={hinted === f.key}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#6B6256' }}>
                         <Info size={13} aria-hidden />
                       </button>
                     </div>
-                    <span id={`hint-${f.key}`} className="sr-only">{f.hint}</span>
+                    <span id={`hint-${f.key}`} className="sr-only">{tH(f.key)}</span>
                     {hinted === f.key && (
-                      <p aria-hidden className="text-xs px-2 py-1 rounded-lg mb-1" style={{ backgroundColor: '#F0EBE1', color: '#4A4035' }}>{f.hint}</p>
+                      <p aria-hidden className="text-xs px-2 py-1 rounded-lg mb-1" style={{ backgroundColor: '#F0EBE1', color: '#4A4035' }}>{tH(f.key)}</p>
                     )}
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: '#6B6256' }}>£</span>
                       <input
                         type="number" min="0" step="0.01" inputMode="decimal"
-                        aria-label={f.label} aria-describedby={`hint-${f.key}`}
+                        aria-label={tE(f.key)} aria-describedby={`hint-${f.key}`}
                         onFocus={() => setHinted(f.key)} onBlur={() => setHinted(h => h === f.key ? null : h)}
                         value={expenses[f.key] ?? ''}
                         placeholder="0.00" disabled={!pulledAt}
@@ -409,28 +416,28 @@ function QuarterForm() {
 
             {confirming && canSubmit && (
               <div role="region" aria-labelledby="confirm-heading" className="p-5 rounded-2xl" style={{ border: '1.5px solid #1C1208', backgroundColor: '#FFFFFF' }}>
-                <h2 id="confirm-heading" className="font-bold text-sm mb-3" style={{ color: '#1C1208' }}>Check before you submit to HMRC</h2>
+                <h2 id="confirm-heading" className="font-bold text-sm mb-3" style={{ color: '#1C1208' }}>{t('checkTitle')}</h2>
                 <dl className="text-sm space-y-1.5 mb-3" style={{ color: '#1C1208' }}>
-                  <div className="flex justify-between gap-4"><dt>Period</dt><dd style={{ fontWeight: 600 }}>{start && end ? `${fmtDate(start)} – ${fmtDate(end)}` : taxYear}</dd></div>
-                  <div className="flex justify-between gap-4"><dt>Turnover</dt><dd style={{ fontWeight: 600 }}>£{income.toFixed(2)}</dd></div>
-                  <div className="flex justify-between gap-4"><dt>Total expenses</dt><dd style={{ fontWeight: 600 }}>£{totalExpenses.toFixed(2)}</dd></div>
+                  <div className="flex justify-between gap-4"><dt>{t('period')}</dt><dd style={{ fontWeight: 600 }}>{start && end ? `${fmtDate(start)} – ${fmtDate(end)}` : taxYear}</dd></div>
+                  <div className="flex justify-between gap-4"><dt>{t('turnover')}</dt><dd style={{ fontWeight: 600 }}>£{income.toFixed(2)}</dd></div>
+                  <div className="flex justify-between gap-4"><dt>{t('totalExpenses')}</dt><dd style={{ fontWeight: 600 }}>£{totalExpenses.toFixed(2)}</dd></div>
                 </dl>
                 {yearToDate && (
                   <div className="text-sm mb-3 p-3 rounded-xl" style={{ backgroundColor: '#F5F0E8', color: '#1C1208' }}>
                     <p className="text-xs mb-2" style={{ color: '#4A4035', lineHeight: 1.55 }}>
-                      From the 2025-26 tax year HMRC takes your totals for the year so far, not just this quarter. MTD Buddy adds up your records from {fmtDate(yearToDate.periodStartDate)} to {fmtDate(yearToDate.periodEndDate)} and sends:
+                      {t('ytdIntro', { from: fmtDate(yearToDate.periodStartDate), to: fmtDate(yearToDate.periodEndDate) })}
                     </p>
                     <dl className="space-y-1">
-                      <div className="flex justify-between gap-4"><dt>Turnover, year to date</dt><dd style={{ fontWeight: 600 }}>£{yearToDate.turnover.toFixed(2)}</dd></div>
-                      <div className="flex justify-between gap-4"><dt>Expenses, year to date</dt><dd style={{ fontWeight: 600 }}>£{Object.values(yearToDate.expenses).reduce((a, b) => a + (Number(b) || 0), 0).toFixed(2)}</dd></div>
+                      <div className="flex justify-between gap-4"><dt>{t('ytdTurnover')}</dt><dd style={{ fontWeight: 600 }}>£{yearToDate.turnover.toFixed(2)}</dd></div>
+                      <div className="flex justify-between gap-4"><dt>{t('ytdExpenses')}</dt><dd style={{ fontWeight: 600 }}>£{Object.values(yearToDate.expenses).reduce((a, b) => a + (Number(b) || 0), 0).toFixed(2)}</dd></div>
                     </dl>
                   </div>
                 )}
                 <p className="text-xs mb-4" style={{ color: '#4A4035', lineHeight: 1.55 }}>
-                  {yearToDate ? 'These totals will be sent to HMRC as your quarterly update.' : 'These figures will be sent to HMRC as your quarterly update.'}{adjSaved > 0 ? ` ${adjSaved} change${adjSaved === 1 ? ' was' : 's were'} saved to your records as adjustment${adjSaved === 1 ? '' : 's'}.` : ''} If something is wrong, go back and change it. You can also correct a quarterly update later by submitting it again.
+                  {yearToDate ? t('sendTotals') : t('sendFigures')}{adjSaved > 0 ? ` ${t('adjSaved', { n: adjSaved })}` : ''} {t('fixLater')}
                 </p>
                 <button type="button" onClick={() => setConfirming(false)} className="text-sm font-semibold" style={{ background: 'none', border: 'none', padding: 0, color: '#A04E1C', textDecoration: 'underline', cursor: 'pointer' }}>
-                  Go back and edit
+                  {t('goBack')}
                 </button>
               </div>
             )}
@@ -438,16 +445,16 @@ function QuarterForm() {
             <button type="submit" disabled={submitting || savingAdj || !canSubmit}
               className="w-full flex items-center justify-center gap-2 py-4 rounded-xl font-semibold"
               style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', opacity: (submitting || !canSubmit) ? 0.5 : 1, cursor: (submitting || !canSubmit) ? 'not-allowed' : 'pointer', border: 'none', fontSize: '0.95rem' }}
-              title={!canSubmit ? 'Upload a statement or add records for this quarter first.' : undefined}>
+              title={!canSubmit ? t('needRecordsTitle') : undefined}>
               {savingAdj
-                ? <><div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Saving your changes to records…</>
+                ? <><div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />{t('savingChanges')}</>
                 : submitting
-                ? <><div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Submitting to HMRC…</>
+                ? <><div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />{t('submitting')}</>
                 : canSubmit && confirming
-                ? <>Confirm and submit to HMRC <ChevronRight size={16} /></>
+                ? <>{t('confirm')} <ChevronRight size={16} /></>
                 : canSubmit
-                ? <>Review and submit <ChevronRight size={16} /></>
-                : <>Add records for this quarter first</>}
+                ? <>{t('review')} <ChevronRight size={16} /></>
+                : <>{t('needRecords')}</>}
             </button>
           </div>
 
@@ -455,34 +462,34 @@ function QuarterForm() {
           <div className="w-full lg:w-72 lg:flex-shrink-0 lg:sticky lg:top-8">
             <div className="rounded-2xl overflow-hidden" style={{ border: '1.5px solid #DDD5C8' }}>
               <div className="px-5 py-4" style={{ backgroundColor: '#1C1208' }}>
-                <p className="text-xs font-semibold mb-1" style={{ color: '#C9BFB2' }}>LIVE SUMMARY</p>
+                <p className="text-xs font-semibold mb-1" style={{ color: '#C9BFB2' }}>{t('summary')}</p>
                 <p className="text-xs" style={{ color: '#A89D90' }}>
                   {start && end
-                    ? `${new Date(start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${new Date(end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+                    ? `${new Date(start).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} – ${new Date(end).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}`
                     : taxYear}
                 </p>
               </div>
               <div className="p-5 space-y-3" style={{ backgroundColor: '#FDFCF8' }}>
-                <div className="flex justify-between text-sm"><span style={{ color: '#6B6256' }}>Turnover</span><span style={{ fontWeight: 600, color: '#4B6A4E' }}>+£{income.toFixed(2)}</span></div>
-                <div className="flex justify-between text-sm"><span style={{ color: '#6B6256' }}>Total expenses</span><span style={{ fontWeight: 600, color: '#A04E1C' }}>−£{totalExpenses.toFixed(2)}</span></div>
+                <div className="flex justify-between text-sm"><span style={{ color: '#6B6256' }}>{t('turnover')}</span><span style={{ fontWeight: 600, color: '#4B6A4E' }}>+£{income.toFixed(2)}</span></div>
+                <div className="flex justify-between text-sm"><span style={{ color: '#6B6256' }}>{t('totalExpenses')}</span><span style={{ fontWeight: 600, color: '#A04E1C' }}>−£{totalExpenses.toFixed(2)}</span></div>
                 <div style={{ borderTop: '1px solid #E8E2DA', paddingTop: '0.75rem' }}>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm font-bold" style={{ color: '#1C1208' }}>Net profit</span>
+                    <span className="text-sm font-bold" style={{ color: '#1C1208' }}>{t('netProfit')}</span>
                     <span style={{ fontSize: '1.2rem', fontWeight: 700, color: profit >= 0 ? '#4B6A4E' : '#EF4444' }}>£{profit.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
               <div className="px-5 py-4" style={{ backgroundColor: '#F0EBE1', borderTop: '1px solid #E8E2DA' }}>
-                <p className="text-xs mb-1" style={{ color: '#6B6256' }}>Estimated tax on this quarter</p>
+                <p className="text-xs mb-1" style={{ color: '#6B6256' }}>{t('estTax')}</p>
                 <p style={{ fontSize: '1.4rem', fontWeight: 700, color: '#A04E1C' }}>£{estTax.toFixed(2)}</p>
-                <p className="text-xs mt-1" style={{ color: '#6B6256' }}>Indicative only — final bill calculated at year end.</p>
+                <p className="text-xs mt-1" style={{ color: '#6B6256' }}>{t('estNote')}</p>
               </div>
               {EXPENSE_FIELDS.some(f => parseFloat(expenses[f.key] || '0') > 0) && (
                 <div className="px-5 py-4" style={{ backgroundColor: '#F8F7F5', borderTop: '1px solid #E8E2DA' }}>
-                  <p className="text-xs font-semibold mb-2" style={{ color: '#1C1208' }}>Expense breakdown</p>
+                  <p className="text-xs font-semibold mb-2" style={{ color: '#1C1208' }}>{t('breakdown')}</p>
                   {EXPENSE_FIELDS.filter(f => parseFloat(expenses[f.key] || '0') > 0).map(f => (
                     <div key={f.key} className="flex justify-between text-xs mb-1" style={{ color: '#4A4035' }}>
-                      <span style={{ maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.label}</span>
+                      <span style={{ maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tE(f.key)}</span>
                       <span>£{parseFloat(expenses[f.key]).toFixed(2)}</span>
                     </div>
                   ))}
@@ -500,9 +507,14 @@ function QuarterForm() {
 function ChangedNote({ from, to, fresh }: { from: number | undefined; to: number; fresh?: boolean }) {
   if (from == null || sameMoney(from, to)) return null;
   if (fresh) return null;
+  return <ChangedText from={from} to={to} />;
+}
+
+function ChangedText({ from, to }: { from: number; to: number }) {
+  const t = useTranslations('quarter');
   return (
     <p className="text-xs mt-1" style={{ color: '#7A4A1E' }}>
-      Changed from {gbp(from)} in your records. It will be saved as an adjustment of {to > from ? '+' : '−'}{gbp(Math.abs(round2(to - from)))} when you continue.
+      {t('changed', { from: gbp(from), diff: `${to > from ? '+' : '−'}${gbp(Math.abs(round2(to - from)))}` })}
     </p>
   );
 }

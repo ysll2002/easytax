@@ -2,9 +2,11 @@
 import { useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import SiteHeader from '@/components/SiteHeader';
 
 function ResetPasswordForm() {
+  const t = useTranslations('auth.reset');
   const params = useSearchParams();
   const token = params.get('token') ?? '';
   const router = useRouter();
@@ -29,11 +31,11 @@ function ResetPasswordForm() {
     e.preventDefault();
     setError('');
     if (password !== confirm) {
-      setError('Passwords do not match.');
+      setError(t('mismatch'));
       return;
     }
     if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+      setError(t('tooShort'));
       return;
     }
     setLoading(true);
@@ -45,12 +47,12 @@ function ResetPasswordForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'Something went wrong.');
+        setError(data.error ?? t('error'));
       } else {
         router.push('/login?reset=1');
       }
     } catch {
-      setError('Network error. Please try again.');
+      setError(t('network'));
     } finally {
       setLoading(false);
     }
@@ -61,8 +63,8 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <p className="text-center text-sm" style={{ color: '#A04E1C' }}>
-        Invalid reset link.{' '}
-        <Link href="/forgot-password" style={{ fontWeight: 600 }}>Request a new one →</Link>
+        {t('invalid')}{' '}
+        <Link href="/forgot-password" style={{ fontWeight: 600 }}>{t('requestNew')}</Link>
       </p>
     );
   }
@@ -71,13 +73,13 @@ function ResetPasswordForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label htmlFor="password" className="block text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>
-          New password
+          {t('newPassword')}
         </label>
         <input autoComplete="new-password"
           id="password"
           type="password"
           required
-          placeholder="Min. 8 characters"
+          placeholder={t('minPlaceholder')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           style={inputStyle}
@@ -85,13 +87,13 @@ function ResetPasswordForm() {
       </div>
       <div>
         <label htmlFor="confirm" className="block text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>
-          Confirm new password
+          {t('confirm')}
         </label>
         <input autoComplete="new-password"
           id="confirm"
           type="password"
           required
-          placeholder="Repeat password"
+          placeholder={t('repeatPlaceholder')}
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           style={inputStyle}
@@ -120,15 +122,16 @@ function ResetPasswordForm() {
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            Saving…
+            {t('saving')}
           </>
-        ) : 'Set new password →'}
+        ) : t('submit')}
       </button>
     </form>
   );
 }
 
 export default function ResetPassword() {
+  const t = useTranslations('auth.reset');
   const display = 'var(--font-display), Playfair Display, Georgia, serif';
 
   return (
@@ -138,14 +141,14 @@ export default function ResetPassword() {
         <div className="w-full max-w-md">
           <div className="text-center mb-10">
             <h1 style={{ fontFamily: display, fontSize: '2rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.5rem' }}>
-              Set a new password
+              {t('title')}
             </h1>
             <p style={{ color: '#6B6256', fontSize: '0.95rem' }}>
-              Choose a new password for your MTD Buddy account.
+              {t('subtitle')}
             </p>
           </div>
           <div className="p-8 rounded-2xl" style={{ backgroundColor: '#F0EBE1', border: '1px solid #DDD5C8' }}>
-            <Suspense fallback={<p className="text-sm text-center" style={{ color: '#6B6256' }}>Loading…</p>}>
+            <Suspense fallback={<p className="text-sm text-center" style={{ color: '#6B6256' }}>{t('loading')}</p>}>
               <ResetPasswordForm />
             </Suspense>
           </div>
