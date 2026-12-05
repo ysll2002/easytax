@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import type { AgentClientView } from '@/lib/agent-types';
 import { card, input, labelStyle, primaryBtn, secondaryBtn, h1Style, h2Style, StatusBadge, api } from './ui';
@@ -8,22 +9,19 @@ import { card, input, labelStyle, primaryBtn, secondaryBtn, h1Style, h2Style, St
 type Setup = { available: boolean; firmName: string | null; arn: string | null; connected: boolean; connectedAt: string | null };
 type TestUser = { kind: string; userId: string; password: string; name: string | null; arn: string | null; nino: string | null; postcode: string | null; vrn: string | null; vatRegDate: string | null };
 
-const CALLBACK_ERRORS: Record<string, string> = {
-  state_mismatch: 'The HMRC sign-in could not be matched to this browser session. Please try again.',
-  access_denied: 'HMRC sign-in was cancelled or refused.',
-  token_exchange: 'HMRC did not accept the sign-in. Please try again.',
-  arn_missing: 'Save your Agent Reference Number first.',
-  db: 'Your HMRC sign-in could not be saved. Please try again.',
-};
+// Messages: agentHome.cb.<code>.
+const CALLBACK_ERRORS = ['state_mismatch', 'access_denied', 'token_exchange', 'arn_missing', 'db'];
 
 export default function AgentHome({ sandbox = false }: { sandbox?: boolean }) {
+  const t = useTranslations('agentHome');
   const sp = useSearchParams();
+  const cbErr = sp.get('error') ?? '';
   const [setup, setSetup] = useState<Setup | null>(null);
   const [clients, setClients] = useState<AgentClientView[]>([]);
   const [arn, setArn] = useState('');
   const [firm, setFirm] = useState('');
-  const [error, setError] = useState(CALLBACK_ERRORS[sp.get('error') ?? ''] ?? '');
-  const [status, setStatus] = useState(sp.get('connected') ? 'Signed in to HMRC as an agent.' : '');
+  const [error, setError] = useState(CALLBACK_ERRORS.includes(cbErr) ? t(`cb.${cbErr}`) : '');
+  const [status, setStatus] = useState(sp.get('connected') ? t('signedIn') : '');
   const [showAdd, setShowAdd] = useState(false);
   const [busy, setBusy] = useState(false);
   const [testUsers, setTestUsers] = useState<TestUser[]>([]);
@@ -41,14 +39,14 @@ export default function AgentHome({ sandbox = false }: { sandbox?: boolean }) {
   // Agents who signed up with Google were not asked for their firm's name.
   async function saveFirm(e: React.FormEvent) {
     e.preventDefault(); setError(''); setBusy(true);
-    try { await api('/api/agent/setup', { method: 'POST', body: JSON.stringify({ firmName: firm }) }); setStatus('Firm name saved.'); await load(); }
+    try { await api('/api/agent/setup', { method: 'POST', body: JSON.stringify({ firmName: firm }) }); setStatus(t('firmSaved')); await load(); }
     catch (err) { setError((err as Error).message); }
     finally { setBusy(false); }
   }
 
   async function saveArn(e: React.FormEvent) {
     e.preventDefault(); setError(''); setBusy(true);
-    try { await api('/api/agent/setup', { method: 'POST', body: JSON.stringify({ arn }) }); setStatus('Agent Reference Number saved.'); await load(); }
+    try { await api('/api/agent/setup', { method: 'POST', body: JSON.stringify({ arn }) }); setStatus(t('arnSaved')); await load(); }
     catch (err) { setError((err as Error).message); }
     finally { setBusy(false); }
   }
@@ -60,7 +58,7 @@ export default function AgentHome({ sandbox = false }: { sandbox?: boolean }) {
       // is confirmed (accepted requests and live relationships).
       await api('/api/agent/invitations');
       for (const c of clients) await api(`/api/agent/clients/${c.id}`, { method: 'PATCH', body: JSON.stringify({ action: 'refresh' }) });
-      await load(); setStatus('Authorisations checked with HMRC.');
+      await load(); setStatus(t('authChecked'));
     } catch (err) { setError((err as Error).message); }
     finally { setBusy(false); }
   }
@@ -75,54 +73,54 @@ export default function AgentHome({ sandbox = false }: { sandbox?: boolean }) {
     finally { setBusy(false); }
   }
 
-  if (!setup) return <div className="p-4 sm:p-8" style={{ color: '#6B6256' }}>Loading…</div>;
+  if (!setup) return <div className="p-4 sm:p-8" style={{ color: '#6B6256' }}>{t('loading')}</div>;
   const step = !setup.arn ? 1 : !setup.connected ? 2 : 3;
 
   return (
     <div className="p-4 sm:p-8 max-w-4xl">
-      <h1 style={h1Style}>Agent clients</h1>
+      <h1 style={h1Style}>{t('title')}</h1>
       {setup.firmName && <p className="mb-2 text-sm font-semibold" style={{ color: '#6B6256' }}>{setup.firmName}</p>}
       <p className="mb-5" style={{ color: '#4A4035', lineHeight: 1.6, maxWidth: '42rem' }}>
-        File Making Tax Digital updates for your clients as their HMRC-authorised agent. Your client approves you once on HMRC&apos;s website; after that you keep their records and submit their Income Tax quarterly updates and VAT returns here.
+        {t('intro')}
       </p>
 
       <div aria-live="polite">{status && <p role="status" className="mb-4 text-sm" style={{ color: '#2F5232', fontWeight: 600 }}>{status}</p>}</div>
       {error && <div role="alert" className="p-4 rounded-xl mb-4 text-sm" style={{ backgroundColor: '#FEE2E2', color: '#991B1B' }}>{error}</div>}
 
-      {sandbox && <p className="mb-4 text-xs font-semibold" style={{ color: '#7A4A1E' }}>HMRC sandbox — test data only. No real client data is sent to HMRC.</p>}
+      {sandbox && <p className="mb-4 text-xs font-semibold" style={{ color: '#7A4A1E' }}>{t('sandboxNote')}</p>}
 
       {!setup.firmName && (
         <section style={card} className="mb-6" aria-labelledby="firm-h">
-          <h2 id="firm-h" style={h2Style}>Your accounting firm</h2>
+          <h2 id="firm-h" style={h2Style}>{t('firmTitle')}</h2>
           <form onSubmit={saveFirm} className="flex flex-wrap gap-2 items-end">
             <label style={{ flex: '1 1 16rem' }}>
-              <span style={labelStyle}>Accounting firm name</span>
-              <input value={firm} onChange={e => setFirm(e.target.value)} placeholder="e.g. Smith & Co Accountants" required minLength={2} maxLength={120} style={input} autoComplete="organization" />
+              <span style={labelStyle}>{t('firmName')}</span>
+              <input value={firm} onChange={e => setFirm(e.target.value)} placeholder={t('firmPlaceholder')} required minLength={2} maxLength={120} style={input} autoComplete="organization" />
             </label>
-            <button type="submit" disabled={busy} style={primaryBtn}>Save</button>
+            <button type="submit" disabled={busy} style={primaryBtn}>{t('save')}</button>
           </form>
         </section>
       )}
 
       {step < 3 && (
         <section style={card} className="mb-6" aria-labelledby="setup-h">
-          <h2 id="setup-h" style={h2Style}>Set up agent mode</h2>
+          <h2 id="setup-h" style={h2Style}>{t('setupTitle')}</h2>
           <ol className="space-y-4" style={{ listStyle: 'none', padding: 0 }}>
             <li>
-              <p className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>1. Your Agent Reference Number {setup.arn && <span style={{ color: '#2F5232' }}>✓ {setup.arn}</span>}</p>
+              <p className="text-sm font-semibold mb-2" style={{ color: '#1C1208' }}>{t('step1')} {setup.arn && <span style={{ color: '#2F5232' }}>✓ {setup.arn}</span>}</p>
               <form onSubmit={saveArn} className="flex flex-wrap gap-2 items-end">
                 <label style={{ flex: '1 1 14rem' }}>
-                  <span style={labelStyle}>ARN (from your Agent Services Account)</span>
+                  <span style={labelStyle}>{t('arnLabel')}</span>
                   <input value={arn} onChange={e => setArn(e.target.value)} placeholder="XARN1234567" required style={input} autoComplete="off" />
                 </label>
-                <button type="submit" disabled={busy} style={primaryBtn}>{setup.arn ? 'Update' : 'Save'}</button>
+                <button type="submit" disabled={busy} style={primaryBtn}>{setup.arn ? t('update') : t('save')}</button>
               </form>
             </li>
             <li>
-              <p className="text-sm font-semibold mb-2" style={{ color: step >= 2 ? '#1C1208' : '#6B6256' }}>2. Sign in to HMRC with your agent Government Gateway</p>
-              <p className="text-sm mb-2" style={{ color: '#4A4035' }}>Use the Government Gateway user ID for your agent services account, not your personal one.</p>
-              {step >= 2 ? <a href="/api/agent/hmrc/connect" style={primaryBtn}>Sign in to HMRC as an agent →</a>
-                : <span className="text-sm" style={{ color: '#6B6256' }}>Save your ARN first.</span>}
+              <p className="text-sm font-semibold mb-2" style={{ color: step >= 2 ? '#1C1208' : '#6B6256' }}>{t('step2')}</p>
+              <p className="text-sm mb-2" style={{ color: '#4A4035' }}>{t('step2Hint')}</p>
+              {step >= 2 ? <a href="/api/agent/hmrc/connect" style={primaryBtn}>{t('signInBtn')}</a>
+                : <span className="text-sm" style={{ color: '#6B6256' }}>{t('saveArnFirst')}</span>}
             </li>
           </ol>
         </section>
@@ -133,32 +131,32 @@ export default function AgentHome({ sandbox = false }: { sandbox?: boolean }) {
       {setup.arn && (
         <section aria-labelledby="clients-h">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 id="clients-h" style={{ ...h2Style, marginBottom: 0 }}>Your clients ({clients.length})</h2>
+            <h2 id="clients-h" style={{ ...h2Style, marginBottom: 0 }}>{t('yourClients', { count: clients.length })}</h2>
             <div className="flex flex-wrap gap-2">
-              {setup.connected && clients.length > 0 && <button type="button" onClick={refreshAll} disabled={busy} style={secondaryBtn}>{busy ? 'Checking…' : 'Check authorisations'}</button>}
-              {setup.connected && <button type="button" aria-expanded={showAdd} onClick={() => setShowAdd(s => !s)} style={primaryBtn}>+ Add client</button>}
+              {setup.connected && clients.length > 0 && <button type="button" onClick={refreshAll} disabled={busy} style={secondaryBtn}>{busy ? t('checking') : t('checkAuth')}</button>}
+              {setup.connected && <button type="button" aria-expanded={showAdd} onClick={() => setShowAdd(s => !s)} style={primaryBtn}>{t('addClientBtn')}</button>}
             </div>
           </div>
           {setup.connected
-            ? <p className="text-xs mb-3" style={{ color: '#4A4035' }}>Signed in to HMRC as agent {setup.arn}. <a href="/api/agent/hmrc/connect" style={{ color: '#A04E1C' }}>Sign in again</a></p>
-            : <p className="text-xs mb-3" style={{ color: '#7A4A1E' }}>Sign in to HMRC as an agent (step 2 above) to add clients and send authorisation requests.</p>}
+            ? <p className="text-xs mb-3" style={{ color: '#4A4035' }}>{t('signedInAs', { arn: setup.arn })} <a href="/api/agent/hmrc/connect" style={{ color: '#A04E1C' }}>{t('signInAgain')}</a></p>
+            : <p className="text-xs mb-3" style={{ color: '#7A4A1E' }}>{t('signInToAdd')}</p>}
 
           {showAdd && <AddClient key={prefill?.userId ?? 'blank'} prefill={prefill} onDone={async (msg) => { setShowAdd(false); setPrefill(null); setStatus(msg); await load(); }} onCancel={() => { setShowAdd(false); setPrefill(null); }} />}
 
           {clients.length === 0 ? (
             <div style={{ ...card, backgroundColor: '#F0EBE1' }}>
-              <p className="text-sm" style={{ color: '#4A4035' }}>No clients yet.{setup.connected ? ' Add a client to send them an authorisation request from HMRC.' : ''}</p>
+              <p className="text-sm" style={{ color: '#4A4035' }}>{t('noClients')}{setup.connected ? ' ' + t('noClientsHint') : ''}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm" style={{ borderCollapse: 'collapse', color: '#1C1208' }}>
-                <caption className="sr-only">Your clients and their HMRC authorisation status</caption>
+                <caption className="sr-only">{t('tableCaption')}</caption>
                 <thead>
                   <tr style={{ textAlign: 'left', borderBottom: '1px solid #DDD5C8' }}>
-                    <th scope="col" style={{ padding: '0.5rem' }}>Client</th>
-                    <th scope="col" style={{ padding: '0.5rem' }}>Income Tax</th>
+                    <th scope="col" style={{ padding: '0.5rem' }}>{t('colClient')}</th>
+                    <th scope="col" style={{ padding: '0.5rem' }}>{t('colItsa')}</th>
                     <th scope="col" style={{ padding: '0.5rem' }}>VAT</th>
-                    <th scope="col" style={{ padding: '0.5rem' }}>Next step</th>
+                    <th scope="col" style={{ padding: '0.5rem' }}>{t('colNext')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -221,6 +219,7 @@ function AddClient({ prefill, onDone, onCancel }: { prefill: Partial<TestUser> |
   const [vatRegDate, setVatRegDate] = useState(prefill?.vatRegDate ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const t = useTranslations('agentHome');
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setError('');
@@ -231,57 +230,57 @@ function AddClient({ prefill, onDone, onCancel }: { prefill: Partial<TestUser> |
       });
       const failed = Object.entries(r.results).filter(([, v]) => v !== 'sent');
       onDone(failed.length
-        ? `Client added, but HMRC refused a request — ${failed.map(([k, v]) => `${k === 'itsa' ? 'Income Tax' : 'VAT'}: ${v}`).join('; ')}. Open the client to fix and resend.`
-        : 'Client added and authorisation request sent. Open the client to copy the link they need.');
+        ? t('addedRefused', { detail: failed.map(([k, v]) => `${k === 'itsa' ? t('colItsa') : 'VAT'}: ${v}`).join('; ') })
+        : t('addedSent'));
     } catch (err) { setError((err as Error).message); }
     finally { setBusy(false); }
   }
 
   return (
     <form onSubmit={submit} className="mb-6" style={{ ...card, backgroundColor: '#F7F2E9' }} aria-labelledby="add-client-h">
-      <h3 id="add-client-h" className="font-semibold mb-3" style={{ color: '#1C1208' }}>Add a client</h3>
+      <h3 id="add-client-h" className="font-semibold mb-3" style={{ color: '#1C1208' }}>{t('addTitle')}</h3>
       {error && <p role="alert" className="mb-3 text-sm" style={{ color: '#991B1B' }}>{error}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <label><span style={labelStyle}>Client name</span><input required value={name} onChange={e => setName(e.target.value)} style={input} /></label>
+        <label><span style={labelStyle}>{t('clientName')}</span><input required value={name} onChange={e => setName(e.target.value)} style={input} /></label>
         <fieldset>
-          <legend style={labelStyle}>Client is</legend>
+          <legend style={labelStyle}>{t('clientIs')}</legend>
           <div className="flex gap-3 text-sm" style={{ color: '#1C1208' }}>
-            <label className="flex items-center gap-1.5"><input type="radio" name="ctype" checked={clientType === 'personal'} onChange={() => setClientType('personal')} /> An individual or sole trader</label>
-            <label className="flex items-center gap-1.5"><input type="radio" name="ctype" checked={clientType === 'business'} onChange={() => { setClientType('business'); setItsa(false); setVat(true); }} /> A company or partnership</label>
+            <label className="flex items-center gap-1.5"><input type="radio" name="ctype" checked={clientType === 'personal'} onChange={() => setClientType('personal')} /> {t('individual')}</label>
+            <label className="flex items-center gap-1.5"><input type="radio" name="ctype" checked={clientType === 'business'} onChange={() => { setClientType('business'); setItsa(false); setVat(true); }} /> {t('company')}</label>
           </div>
         </fieldset>
       </div>
 
       <fieldset className="mb-3">
-        <legend style={labelStyle}>Ask to act for</legend>
+        <legend style={labelStyle}>{t('actFor')}</legend>
         <div className="flex flex-wrap gap-4 text-sm" style={{ color: '#1C1208' }}>
-          <label className="flex items-center gap-1.5"><input type="checkbox" checked={itsa} disabled={clientType === 'business'} onChange={e => setItsa(e.target.checked)} /> Income Tax (Making Tax Digital)</label>
+          <label className="flex items-center gap-1.5"><input type="checkbox" checked={itsa} disabled={clientType === 'business'} onChange={e => setItsa(e.target.checked)} /> {t('itsaMtd')}</label>
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={vat} onChange={e => setVat(e.target.checked)} /> VAT</label>
         </div>
       </fieldset>
 
       {itsa && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-          <label><span style={labelStyle}>National Insurance number</span><input required value={nino} onChange={e => setNino(e.target.value)} placeholder="QQ123456C" style={input} autoComplete="off" /></label>
-          <label><span style={labelStyle}>Postcode HMRC has for them</span><input required value={postcode} onChange={e => setPostcode(e.target.value)} placeholder="SW1A 1AA" style={input} autoComplete="off" /></label>
-          <label><span style={labelStyle}>Your role</span>
+          <label><span style={labelStyle}>{t('nino')}</span><input required value={nino} onChange={e => setNino(e.target.value)} placeholder="QQ123456C" style={input} autoComplete="off" /></label>
+          <label><span style={labelStyle}>{t('postcode')}</span><input required value={postcode} onChange={e => setPostcode(e.target.value)} placeholder="SW1A 1AA" style={input} autoComplete="off" /></label>
+          <label><span style={labelStyle}>{t('role')}</span>
             <select value={agentType} onChange={e => setAgentType(e.target.value as 'main' | 'supporting')} style={input}>
-              <option value="main">Main agent</option>
-              <option value="supporting">Supporting agent</option>
+              <option value="main">{t('mainAgent')}</option>
+              <option value="supporting">{t('supportingAgent')}</option>
             </select>
           </label>
         </div>
       )}
       {vat && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <label><span style={labelStyle}>VAT registration number</span><input required value={vrn} onChange={e => setVrn(e.target.value)} inputMode="numeric" placeholder="123456789" style={input} autoComplete="off" /></label>
-          <label><span style={labelStyle}>VAT registration date</span><input required type="date" value={vatRegDate} onChange={e => setVatRegDate(e.target.value)} style={input} /></label>
+          <label><span style={labelStyle}>{t('vrn')}</span><input required value={vrn} onChange={e => setVrn(e.target.value)} inputMode="numeric" placeholder="123456789" style={input} autoComplete="off" /></label>
+          <label><span style={labelStyle}>{t('vatRegDate')}</span><input required type="date" value={vatRegDate} onChange={e => setVatRegDate(e.target.value)} style={input} /></label>
         </div>
       )}
-      <p className="text-xs mb-3" style={{ color: '#4A4035' }}>HMRC checks these details against its records before it creates the request.</p>
+      <p className="text-xs mb-3" style={{ color: '#4A4035' }}>{t('hmrcChecks')}</p>
       <div className="flex gap-2">
-        <button type="submit" disabled={busy || (!itsa && !vat)} style={{ ...primaryBtn, opacity: busy ? 0.6 : 1 }}>{busy ? 'Sending…' : 'Add client and send request'}</button>
-        <button type="button" onClick={onCancel} style={secondaryBtn}>Cancel</button>
+        <button type="submit" disabled={busy || (!itsa && !vat)} style={{ ...primaryBtn, opacity: busy ? 0.6 : 1 }}>{busy ? t('sending') : t('addAndSend')}</button>
+        <button type="button" onClick={onCancel} style={secondaryBtn}>{t('cancel')}</button>
       </div>
     </form>
   );
@@ -293,26 +292,27 @@ const NEEDS_REQUEST = ['none', 'rejected', 'expired', 'cancelled', 'deauthorised
 function nextStep(c: AgentClientView): { label: string; hint: string; anchor: string; primary: boolean } {
   const statuses = [c.nino ? c.itsa_status : null, c.vrn ? c.vat_status : null].filter(Boolean) as string[];
   if (statuses.includes('pending'))
-    return { label: 'Send link to client', hint: 'Your client approves you on HMRC', anchor: 'auth-h', primary: true };
+    return { label: 'sendLink', hint: 'sendLinkHint', anchor: 'auth-h', primary: true };
   if (statuses.some(s => NEEDS_REQUEST.includes(s)))
-    return { label: 'Request authorisation', hint: 'Ask HMRC to send a request', anchor: 'auth-h', primary: true };
+    return { label: 'requestAuth', hint: 'requestAuthHint', anchor: 'auth-h', primary: true };
   if (statuses.includes('authorised'))
-    return { label: 'File updates', hint: 'See what is due and what is done', anchor: 'due-h', primary: false };
-  return { label: 'Open', hint: '', anchor: '', primary: false };
+    return { label: 'fileUpdates', hint: 'fileUpdatesHint', anchor: 'due-h', primary: false };
+  return { label: 'open', hint: '', anchor: '', primary: false };
 }
 
 function NextStep({ client }: { client: AgentClientView }) {
+  const t = useTranslations('agentHome.next');
   const n = nextStep(client);
   return (
     <div>
       <Link
         href={`/dashboard/agent/clients/${client.id}${n.anchor ? `#${n.anchor}` : ''}`}
         style={{ ...(n.primary ? primaryBtn : secondaryBtn), padding: '0.4rem 0.9rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
-        aria-label={`${n.label} for ${client.display_name}`}
+        aria-label={t('aria', { action: t(n.label), name: client.display_name })}
       >
-        {n.label}
+        {t(n.label)}
       </Link>
-      {n.hint && <div className="text-xs mt-1" style={{ color: '#4A4035' }}>{n.hint}</div>}
+      {n.hint && <div className="text-xs mt-1" style={{ color: '#4A4035' }}>{t(n.hint)}</div>}
     </div>
   );
 }
