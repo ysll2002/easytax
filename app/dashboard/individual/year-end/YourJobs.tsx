@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { hmrcFetch } from '@/lib/hmrc-client';
+import { useCall, errorText, type CallOut } from './plain/api';
 
 // "Pay from a job" in the declaration's step 3, in plain terms. Most people's
 // pay and tax already reach HMRC from their employer through PAYE, so this
@@ -33,7 +33,6 @@ type Job = {
   offPayroll?: boolean;
   detailsLoaded: boolean;
 };
-type CallOut = { ok: boolean; status: number; body: unknown; error?: string };
 
 const card = { padding: '1rem', borderRadius: '1rem', backgroundColor: '#FDFCF8', border: '1px solid #DDD5C8' } as const;
 const input = { width: '100%', height: '2.5rem', padding: '0.45rem 0.65rem', borderRadius: '0.5rem', border: '1px solid #B8AE9F', backgroundColor: '#FDFCF8', fontSize: '0.875rem', color: '#1C1208' } as const;
@@ -44,13 +43,6 @@ const linkBtn = { background: 'none', border: 'none', padding: 0, fontSize: '0.7
 
 const gbp = (n: number) => n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP' });
 
-/** HMRC's error answer as one readable line. */
-function errorText(r: CallOut): string {
-  if (r.error) return r.error;
-  const b = r.body as { message?: string; errors?: { message?: string }[] } | null;
-  const msgs = b?.errors?.length ? b.errors.map(e => e.message).filter(Boolean) : b?.message ? [b.message] : [];
-  return msgs.length ? `HMRC said: ${msgs.join(' ')}` : `HMRC did not accept this (status ${r.status}).`;
-}
 
 export default function YourJobs({ taxYear, clientId }: { taxYear: string; clientId?: string }) {
   const qs = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
@@ -65,20 +57,7 @@ export default function YourJobs({ taxYear, clientId }: { taxYear: string; clien
   const endYear = Number(taxYear.slice(0, 4)) + 1;
   const yearEnded = new Date() >= new Date(`${endYear}-04-06T00:00:00Z`);
 
-  const call = useCallback(async (endpoint: string, params: Record<string, string> = {}, body?: unknown, query?: Record<string, string>): Promise<CallOut> => {
-    try {
-      const r = await hmrcFetch(`/api/hmrc/eoy${qs}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ endpoint, params: { taxYear, ...params }, body, query }),
-      });
-      const d = await r.json().catch(() => ({ error: `Unexpected response (${r.status})` }));
-      if (d.error && d.status === undefined) return { ok: false, status: r.status, body: null, error: d.error };
-      return { ok: !!d.ok, status: d.status, body: d.body };
-    } catch (err) {
-      return { ok: false, status: 0, body: null, error: err instanceof Error ? err.message : String(err) };
-    }
-  }, [qs, taxYear]);
+  const call = useCall(qs, taxYear);
 
   const load = useCallback(async () => {
     setLoadErr('');

@@ -41,7 +41,7 @@ function flatten(body: unknown): Benefit[] {
       for (const x of (Array.isArray(v) ? v : [v]) as Record<string, unknown>[]) {
         if (!x || typeof x.benefitId !== 'string') continue;
         out.push({
-          benefitId: x.benefitId, type: GROUP_TYPE[k] ?? k, custom, ignored: !!x.dateIgnored,
+          benefitId: x.benefitId, type: (x.benefitType as string | undefined) ?? GROUP_TYPE[k] ?? k, custom, ignored: !!x.dateIgnored,
           startDate: x.startDate as string | undefined, endDate: x.endDate as string | undefined,
           amount: x.amount as number | undefined, taxPaid: x.taxPaid as number | undefined,
         });
