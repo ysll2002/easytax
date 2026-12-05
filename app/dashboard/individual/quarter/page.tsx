@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { TrendingUp, TrendingDown, CheckCircle2, ChevronRight, Info, FileText } from 'lucide-react';
+import { TrendingUp, TrendingDown, CheckCircle2, ChevronRight, Info, PenLine, Upload } from 'lucide-react';
 import { hmrcFetch } from '@/lib/hmrc-client';
 import { CsvImport } from '@/app/dashboard/reconcile/RecordsClient';
 import { recordsUrl, aiSortIds } from '@/lib/records-client';
@@ -281,30 +281,28 @@ function QuarterForm() {
         <div role="alert" className="p-4 rounded-xl mb-6 text-sm" style={{ backgroundColor: '#FEE2E2', color: '#991B1B' }}>{error}</div>
       )}
 
-      {/* Where the figures come from — HMRC MTD-ITSA In-Year #6. */}
+      {/* Two ways in: type the figures, or upload a statement. Either way the
+          figures end up in the customer's records (HMRC MTD-ITSA In-Year #6). */}
       <div className="mb-6 p-4 rounded-2xl" style={{ backgroundColor: '#F5EDDC', border: '1px solid #E5CFA8' }}>
         <div className="flex items-start gap-3">
-          <FileText size={16} style={{ color: '#8B6F1F', marginTop: 3, flexShrink: 0 }} />
           <div className="flex-1 text-sm" style={{ color: '#4A4035', lineHeight: 1.55 }}>
-            <p className="font-semibold mb-1" style={{ color: '#1C1208' }}>
-              {noRecords ? 'Type in your figures, or upload a bank statement' : 'Figures are filled in from your records'}
+            <p className="font-semibold mb-3" style={{ color: '#1C1208' }}>
+              {noRecords ? 'Fill in this quarter in one of two ways' : 'Your figures are filled in. Check them, then submit.'}
             </p>
-            <p className="mb-2 text-xs">
-              {noRecords
-                ? `There are no records between ${fmtDate(start)} and ${fmtDate(end)} yet. Type your figures in below and they will be saved to your records when you continue. Or upload a CSV statement and MTD Buddy will sort it with AI and fill in the figures. Keep the receipts and invoices behind these figures.`
-                : 'You can change any figure below. When you continue, each change is saved to your records as an adjustment, so your records always match what you send to HMRC.'}
-            </p>
-            <div className="flex items-center gap-2 flex-wrap">
-              <button type="button" onClick={() => setShowImport(v => !v)} aria-expanded={showImport}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', border: 'none', cursor: 'pointer' }}>
-                Upload CSV statement
+            <div className="grid sm:grid-cols-2 gap-2">
+              <button type="button"
+                onClick={() => { setShowImport(false); const el = document.getElementById('turnover-input') as HTMLInputElement | null; el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.focus({ preventScroll: true }); }}
+                className="flex items-center gap-2 text-left text-sm font-semibold px-4 py-3 rounded-xl"
+                style={{ backgroundColor: '#FFFFFF', color: '#1C1208', border: '1.5px solid #DDD5C8', cursor: 'pointer' }}>
+                <PenLine size={16} style={{ color: '#A04E1C', flexShrink: 0 }} />
+                {noRecords ? 'Type in the figures' : 'Change a figure'}
               </button>
-              {pulledAt && !noRecords && (
-                <span className="text-[11px]" style={{ color: '#4B6A4E' }}>
-                  ✓ Filled in {new Date(pulledAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
-                </span>
-              )}
+              <button type="button" onClick={() => setShowImport(v => !v)} aria-expanded={showImport}
+                className="flex items-center gap-2 text-left text-sm font-semibold px-4 py-3 rounded-xl"
+                style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', border: '1.5px solid #A04E1C', cursor: 'pointer' }}>
+                <Upload size={16} style={{ flexShrink: 0 }} />
+                Upload a bank statement (CSV)
+              </button>
             </div>
             <div aria-live="polite">
               {sorting && <p role="status" className="mt-2 text-xs font-semibold" style={{ color: '#7A4A1E' }}>✦ AI is sorting this quarter&apos;s records… {sorting.done} of {sorting.total}</p>}
@@ -342,7 +340,7 @@ function QuarterForm() {
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold" style={{ color: '#6B6256' }}>£</span>
                   <input
-                    type="number" min="0" step="0.01" required inputMode="decimal"
+                    id="turnover-input" type="number" min="0" step="0.01" required inputMode="decimal"
                     value={turnover} placeholder="0.00" disabled={!pulledAt}
                     onChange={e => { setTurnover(e.target.value); setConfirming(false); }}
                     className="w-full pl-8 pr-4 py-3.5 rounded-xl text-base font-semibold focus-visible:outline-2 focus-visible:outline-[#A04E1C]"
@@ -483,13 +481,7 @@ function QuarterForm() {
 // Under a figure the customer changed: what the records say, and what happens.
 function ChangedNote({ from, to, fresh }: { from: number | undefined; to: number; fresh?: boolean }) {
   if (from == null || sameMoney(from, to)) return null;
-  if (fresh) {
-    return (
-      <p className="text-xs mt-1" style={{ color: '#7A4A1E' }}>
-        Saved to your records as {gbp(Math.abs(to))} when you continue.
-      </p>
-    );
-  }
+  if (fresh) return null;
   return (
     <p className="text-xs mt-1" style={{ color: '#7A4A1E' }}>
       Changed from {gbp(from)} in your records. It will be saved as an adjustment of {to > from ? '+' : '−'}{gbp(Math.abs(round2(to - from)))} when you continue.
