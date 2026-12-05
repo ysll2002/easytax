@@ -287,7 +287,7 @@ function QuarterForm() {
         <div className="flex items-start gap-3">
           <div className="flex-1 text-sm" style={{ color: '#4A4035', lineHeight: 1.55 }}>
             <p className="font-semibold mb-3" style={{ color: '#1C1208' }}>
-              {noRecords ? 'Fill in this quarter in one of two ways' : 'Your figures are filled in. Check them, then submit.'}
+              {noRecords || !pulledAt ? 'Fill in this quarter in one of two ways' : 'Your figures are filled in. Check them, then submit.'}
             </p>
             <div className="grid sm:grid-cols-2 gap-2">
               <button type="button"
@@ -295,7 +295,7 @@ function QuarterForm() {
                 className="flex items-center gap-2 text-left text-sm font-semibold px-4 py-3 rounded-xl"
                 style={{ backgroundColor: '#FFFFFF', color: '#1C1208', border: '1.5px solid #DDD5C8', cursor: 'pointer' }}>
                 <PenLine size={16} style={{ color: '#A04E1C', flexShrink: 0 }} />
-                {noRecords ? 'Type in the figures' : 'Change a figure'}
+                {noRecords || !pulledAt ? 'Type in the figures' : 'Change a figure'}
               </button>
               <button type="button" onClick={() => setShowImport(v => !v)} aria-expanded={showImport}
                 className="flex items-center gap-2 text-left text-sm font-semibold px-4 py-3 rounded-xl"
