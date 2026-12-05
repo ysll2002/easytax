@@ -40,7 +40,8 @@ PR #129：年终页税年从文本框改成下拉：本税年（标「this tax y
 **发布 #127–#129**（owner「Release to production」）：PR #130 staging→main `0874ddf`，production READY、alias 已指向，冒烟通过（/、/register 200；year-end 未登录 307→/login；/api/hmrc/tasks 401）；PR #131 同步回 staging（`d3f857a`）。production 年终页在 HMRC 批准年终前仍显示「暂不支持」。
 PR #132（owner：上面已选税年，下面卡片不用再选）：EndpointCard 不再显示 taxYear 输入框（始终用页面顶部税年）；简单模式下每张卡片的 sandbox 场景框只在 HMRC 强制要求时显示。staging `2c9b698` 实测：List Employments 卡片只剩说明和按钮。卡片说明和按钮文字仍是 HMRC 原文（「This endpoint allows a developer…」「Retrieve — List Employments」）。
 **发布 #132**（owner「Release to production」）：PR #133 staging→main `04c3499`，production READY、alias 已指向，冒烟通过；PR #134 同步回 staging（`9a88518`），两边代码一致。
-**owner 问「为什么这么复杂，品类繁多」**（Employment 一节有约 14 张卡片）：简单模式仍是一张卡片对应一个 HMRC 端点，用的是 HMRC 原文。提议把「Pay from a job」改成一个「Your jobs」页面作模板，等 owner 决定。
+**owner 问「为什么这么复杂，品类繁多」**（Employment 一节有约 14 张卡片）：简单模式仍是一张卡片对应一个 HMRC 端点，用的是 HMRC 原文。提议把「Pay from a job」改成一个「Your jobs」页面作模板，owner 同意。
+PR #135（staging `40e89dc`）：勾选「Pay from a job」后不再显示约 14 张端点卡片，改成一个「Your jobs in {税年}」页面：列出 HMRC 里的工作和工资/已缴税（List + Retrieve financial details source=latest）；「Add pay and tax / Change pay or tax」（P60/P45 数字，2023-24 起带 IR35 勾选）；「This isn't my job」（ignore）和隐藏列表里的「Bring it back」（unignore）；自己加的工作可「Remove this job」；「+ Add a job HMRC doesn't have」（雇主名、PAYE 参考号可选、起止日期、是否养老金）。税年未结束时只能看（HMRC 规定）。走原来的 /api/hmrc/eoy，服务端没改；完整端点仍只在 sandbox。staging 用 2025-26 实测：列表、保存数字、添加工作、隐藏工作都成功（sandbox 无状态，列表不变）；2026-27 显示只读提示。其他收入类型还是端点卡片，可照这个模板逐个改。
 
 ## 2026-12-04（owner 对话）
 **小红书笔记 2**：「收到HMRC的信说我被加入MTD了？别慌」（4 图，note2）发布，owner 手动点发布。教训：正文带 1️⃣ ⚠️ 这类表情时，编辑器选话题会插到错误位置（偏移算错），还会误删字；剪切粘贴在内置浏览器里也无效。下次做法：先在空正文里加 6 个话题，再在话题前面填正文，或者正文不用表情。笔记 3（4 步交季度更新）建议隔 2–3 天发。
