@@ -49,7 +49,7 @@ function QuarterForm() {
   // is sent with the agent's HMRC sign-in.
   const clientId = params.get('clientId');
   const clientQs = clientId ? `clientId=${encodeURIComponent(clientId)}` : '';
-  const backHref = clientId ? `/dashboard/agent/clients/${clientId}` : '/dashboard/individual/tasks';
+  const backHref = clientId ? `/dashboard/agent/clients/${clientId}` : '/dashboard/individual';
   // An agent's client has no separate records page: their records are
   // managed here, by uploading the statement for the quarter.
   const recordsHref = clientId ? null : '/dashboard/reconcile';
@@ -222,6 +222,8 @@ function QuarterForm() {
       });
       const data = await res.json();
       if (data.error) { setError(data.error); setConfirming(false); return; }
+      // Individuals go straight back to Self Assessment, which confirms it.
+      if (!clientId) { router.push('/dashboard/individual?submitted=quarter'); return; }
       setSubmitted(true);
     } catch {
       setError('Submission failed. Please try again.');
@@ -249,13 +251,8 @@ function QuarterForm() {
           <Link href={backHref}
             className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full font-semibold text-sm"
             style={{ backgroundColor: '#1C1208', color: '#FDFCF8', textDecoration: 'none' }}>
-            Back to Filing Overview <ChevronRight size={14} />
+            Back to client <ChevronRight size={14} />
           </Link>
-          {!clientId && (
-            <Link href="/dashboard/individual/calculate" className="mt-4 text-sm font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline' }}>
-              View my tax calculation
-            </Link>
-          )}
         </div>
       </div>
     );
@@ -264,7 +261,7 @@ function QuarterForm() {
   return (
     <div className="p-4 sm:p-8">
       <Link href={backHref} className="text-sm mb-6 inline-block" style={{ color: '#6B6256', textDecoration: 'none' }}>
-        ← Back to Filing Overview
+        ← {clientId ? 'Back to client' : 'Self Assessment'}
       </Link>
 
       <div className="mb-8">
