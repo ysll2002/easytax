@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import YearEndClient, { lastEndedTaxYear } from './YearEndClient';
+import YearEndClient, { lastEndedTaxYear, TaxYearSelect } from './YearEndClient';
 import OtherIncome from './OtherIncome';
 
 // One flow: the guided final declaration. Other income for the year (property,
@@ -35,11 +35,10 @@ export default function YearEndShell({ clientId, initialTaxYear, sandbox, declar
             HMRC has not yet granted MTD Buddy access to the final declaration. You can add your other income for the year here; to submit the declaration, use{' '}
             <a href="https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax" target="_blank" rel="noopener noreferrer" style={{ color: '#A04E1C', textDecoration: 'underline' }}>other compatible software</a>.
           </p>
-          <label className="text-sm block mb-5" style={{ color: '#4A4035' }}>
-            <span className="block font-medium mb-1">Tax year</span>
-            <input type="text" inputMode="numeric" value={taxYear} onChange={e => setTaxYear(e.target.value.trim())}
-              style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.75rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem', width: '7rem' }} />
-          </label>
+          <div className="text-sm mb-5" style={{ color: '#4A4035' }}>
+            <label htmlFor="ye-data-tax-year" className="block font-medium mb-1">Tax year</label>
+            <TaxYearSelect id="ye-data-tax-year" value={taxYear} onChange={setTaxYear} />
+          </div>
           <div className="max-w-3xl">
             <OtherIncome taxYear={taxYear} clientId={clientId} sandbox={sandbox} />
           </div>
