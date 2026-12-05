@@ -95,9 +95,13 @@ function QuarterForm() {
       const res  = await fetch(`/api/individual/quarter-totals?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${clientQs ? `&${clientQs}` : ''}`);
       const data = await res.json();
       if (res.status === 404 && data.error === 'no_records') {
-        setNoRecords(true); setShowImport(true); setPulledAt(null); setBaseline(null);
-        setTurnover(''); setExpenses({});
-        return null;
+        // No records yet: the customer can still type the figures in. Each
+        // figure is saved to their records as an adjustment before sending,
+        // so what goes to HMRC still comes from their digital records.
+        const zero: Figures = { turnover: 0, expenses: Object.fromEntries(EXPENSE_FIELDS.map(f => [f.key, 0])) };
+        setNoRecords(true); setShowImport(false); setPulledAt(new Date().toISOString()); setBaseline(zero);
+        setTurnover(''); setExpenses({}); setYearToDate(null); setUnreviewed(0);
+        return zero;
       }
       if (!res.ok || data.error) {
         setError(data.detail ?? data.error ?? 'Failed to pull totals from your records.');
@@ -283,11 +287,11 @@ function QuarterForm() {
           <FileText size={16} style={{ color: '#8B6F1F', marginTop: 3, flexShrink: 0 }} />
           <div className="flex-1 text-sm" style={{ color: '#4A4035', lineHeight: 1.55 }}>
             <p className="font-semibold mb-1" style={{ color: '#1C1208' }}>
-              {noRecords ? 'Upload the bank statement for this quarter' : 'Figures are filled in from your records'}
+              {noRecords ? 'Type in your figures, or upload a bank statement' : 'Figures are filled in from your records'}
             </p>
             <p className="mb-2 text-xs">
               {noRecords
-                ? `There are no records between ${fmtDate(start)} and ${fmtDate(end)} yet. Upload a CSV statement and MTD Buddy will sort it with AI and fill in the figures.`
+                ? `There are no records between ${fmtDate(start)} and ${fmtDate(end)} yet. Type your figures in below and they will be saved to your records when you continue. Or upload a CSV statement and MTD Buddy will sort it with AI and fill in the figures. Keep the receipts and invoices behind these figures.`
                 : 'You can change any figure below. When you continue, each change is saved to your records as an adjustment, so your records always match what you send to HMRC.'}
             </p>
             <div className="flex items-center gap-2 flex-wrap">
@@ -304,7 +308,7 @@ function QuarterForm() {
                   : <><RefreshCw size={12} />Refill from records</>}
               </button>
               {recordsHref && <Link href={recordsHref} className="text-xs font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline' }}>See all records</Link>}
-              {pulledAt && (
+              {pulledAt && !noRecords && (
                 <span className="text-[11px]" style={{ color: '#4B6A4E' }}>
                   ✓ Filled in {new Date(pulledAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                 </span>
@@ -350,10 +354,10 @@ function QuarterForm() {
                     value={turnover} placeholder="0.00" disabled={!pulledAt}
                     onChange={e => { setTurnover(e.target.value); setConfirming(false); }}
                     className="w-full pl-8 pr-4 py-3.5 rounded-xl text-base font-semibold focus-visible:outline-2 focus-visible:outline-[#A04E1C]"
-                    style={{ border: `1.5px solid ${baseline && !sameMoney(num(turnover), baseline.turnover) ? '#A04E1C' : '#DDD5C8'}`, backgroundColor: '#FFFFFF', color: '#1C1208' }}
+                    style={{ border: `1.5px solid ${baseline && !noRecords && !sameMoney(num(turnover), baseline.turnover) ? '#A04E1C' : '#DDD5C8'}`, backgroundColor: '#FFFFFF', color: '#1C1208' }}
                   />
                 </div>
-                <ChangedNote from={baseline?.turnover} to={num(turnover)} />
+                <ChangedNote from={baseline?.turnover} to={num(turnover)} fresh={noRecords} />
               </label>
             </div>
 
@@ -386,10 +390,10 @@ function QuarterForm() {
                         placeholder="0.00" disabled={!pulledAt}
                         onChange={e => { const v = e.target.value; setExpenses(x => ({ ...x, [f.key]: v })); setConfirming(false); }}
                         className="w-full pl-7 pr-3 py-2.5 rounded-xl text-sm focus-visible:outline-2 focus-visible:outline-[#A04E1C]"
-                        style={{ border: `1px solid ${baseline && !sameMoney(num(expenses[f.key]), baseline.expenses[f.key] ?? 0) ? '#A04E1C' : '#DDD5C8'}`, backgroundColor: '#FFFFFF', color: '#1C1208' }}
+                        style={{ border: `1px solid ${baseline && !noRecords && !sameMoney(num(expenses[f.key]), baseline.expenses[f.key] ?? 0) ? '#A04E1C' : '#DDD5C8'}`, backgroundColor: '#FFFFFF', color: '#1C1208' }}
                       />
                     </div>
-                    <ChangedNote from={baseline?.expenses[f.key]} to={num(expenses[f.key])} />
+                    <ChangedNote from={baseline?.expenses[f.key]} to={num(expenses[f.key])} fresh={noRecords} />
                   </div>
                 ))}
               </div>
@@ -485,8 +489,15 @@ function QuarterForm() {
 }
 
 // Under a figure the customer changed: what the records say, and what happens.
-function ChangedNote({ from, to }: { from: number | undefined; to: number }) {
+function ChangedNote({ from, to, fresh }: { from: number | undefined; to: number; fresh?: boolean }) {
   if (from == null || sameMoney(from, to)) return null;
+  if (fresh) {
+    return (
+      <p className="text-xs mt-1" style={{ color: '#7A4A1E' }}>
+        Saved to your records as {gbp(Math.abs(to))} when you continue.
+      </p>
+    );
+  }
   return (
     <p className="text-xs mt-1" style={{ color: '#7A4A1E' }}>
       Changed from {gbp(from)} in your records. It will be saved as an adjustment of {to > from ? '+' : '−'}{gbp(Math.abs(round2(to - from)))} when you continue.
