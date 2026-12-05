@@ -251,6 +251,11 @@ function QuarterForm() {
             style={{ backgroundColor: '#1C1208', color: '#FDFCF8', textDecoration: 'none' }}>
             Back to Filing Overview <ChevronRight size={14} />
           </Link>
+          {!clientId && (
+            <Link href="/dashboard/individual/calculate" className="mt-4 text-sm font-semibold" style={{ color: '#A04E1C', textDecoration: 'underline' }}>
+              View my tax calculation
+            </Link>
+          )}
         </div>
       </div>
     );

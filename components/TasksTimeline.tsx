@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations, useLocale } from 'next-intl';
 import {
-  CheckCircle2, AlertCircle, Clock, ChevronRight,
+  CheckCircle2, AlertCircle, ChevronRight,
   FileText, Receipt, CreditCard, TrendingUp, CalendarClock, History, FlaskConical,
 } from 'lucide-react';
 import type { Task, TaskType, TaskStatus } from '@/app/api/hmrc/tasks/route';
@@ -352,19 +352,13 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
       )}
       {showStats && (
         <div className="flex gap-4 mb-6">
-          {overdue.length > 0 && (
-            <div className="text-center">
-              <p style={{ fontSize: '1.5rem', fontWeight: 700, color: '#B3261E', lineHeight: 1 }}>{overdue.length}</p>
-              <p style={{ fontSize: '0.65rem', color: '#6B6256' }}>{t('statOverdue')}</p>
-            </div>
-          )}
+          <div className="text-center">
+            <p style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1C1208', lineHeight: 1 }}>{overdue.length + dueSoon.length + upcoming.length}</p>
+            <p style={{ fontSize: '0.65rem', color: '#6B6256' }}>{t('statUpcoming')}</p>
+          </div>
           <div className="text-center">
             <p style={{ fontSize: '1.5rem', fontWeight: 700, color: '#4B6A4E', lineHeight: 1 }}>{completed.length}</p>
             <p style={{ fontSize: '0.65rem', color: '#6B6256' }}>{t('statDone')}</p>
-          </div>
-          <div className="text-center">
-            <p style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1C1208', lineHeight: 1 }}>{upcoming.length + dueSoon.length}</p>
-            <p style={{ fontSize: '0.65rem', color: '#6B6256' }}>{t('statUpcoming')}</p>
           </div>
         </div>
       )}
@@ -373,9 +367,7 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
           <CheckCircle2 size={14} color="#4B6A4E" /> {t('nothingToPay')}
         </p>
       )}
-      <Group title={t('groupOverdue')}  icon={<AlertCircle   size={14} color="#EF4444" />} tasks={overdue}   sandbox={sandbox} />
-      <Group title={t('groupDueSoon')}  icon={<Clock         size={14} color="#F59E0B" />} tasks={dueSoon}   sandbox={sandbox} />
-      <Group title={t('groupUpcoming')} icon={<CalendarClock size={14} color="#6B6256" />} tasks={upcoming}  sandbox={sandbox} />
+      <Group title={t('groupUpcoming')} icon={<CalendarClock size={14} color="#6B6256" />} tasks={[...overdue, ...dueSoon, ...upcoming]} sandbox={sandbox} />
       <Group title={t('groupCompleted')} icon={<CheckCircle2 size={14} color="#4B6A4E" />} tasks={completed} sandbox={sandbox} defaultOpen={false} />
       <Group title={t('groupEarlier')}  icon={<History       size={14} color="#6B6256" />} tasks={earlier}   sandbox={sandbox} note={t('earlierNote')} defaultOpen={false} />
     </div>
