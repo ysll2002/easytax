@@ -256,18 +256,18 @@ export default function YearEndClient({ taxYear, setTaxYear, clientId, sandbox, 
             <label className="flex items-center gap-2"><input type="radio" name="ye-mode" checked={mode === 'amend'} onChange={() => { setMode('amend'); resetFrom('calc'); }} /> Amend a return already filed</label>
           </div>
         </fieldset>
-        <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-wrap items-start gap-4">
           <div>
             <label htmlFor="ye-tax-year" className="block text-sm font-medium mb-1" style={{ color: '#4A4035' }}>Tax year</label>
             <input id="ye-tax-year" type="text" inputMode="numeric" value={taxYear} aria-describedby="ye-tax-year-hint"
               onChange={e => { setTaxYear(e.target.value.trim()); resetFrom('year'); }}
-              style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0.4rem 0.75rem', borderRadius: '0.5rem', fontSize: '0.875rem', width: '7rem' }} />
+              style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.75rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem', width: '7rem' }} />
             <p id="ye-tax-year-hint" className="text-xs mt-1" style={{ color: '#6B6256' }}>For example 2025-26</p>
           </div>
           {sandbox && <div>
             <label htmlFor="ye-scenario" className="block text-sm font-medium mb-1" style={{ color: '#4A4035' }}>Sandbox test scenario</label>
             <select id="ye-scenario" value={scenario} onChange={e => setScenario(e.target.value)}
-              style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0.4rem 0.5rem', borderRadius: '0.5rem', fontSize: '0.875rem' }}>
+              style={{ border: '1px solid #8A7F72', backgroundColor: '#FFFFFF', padding: '0 0.5rem', height: '2.5rem', borderRadius: '0.5rem', fontSize: '0.875rem' }}>
               {SCENARIOS.map(s => <option key={s} value={s}>{s || 'Default (success)'}</option>)}
             </select>
           </div>}
