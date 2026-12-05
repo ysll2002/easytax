@@ -6,10 +6,10 @@ import EoyWorkspace from './EoyWorkspace';
 
 // Two views of the same tax year: the guided final declaration, and all the
 // year-end data HMRC holds (every endpoint, grouped by subject).
-export default function YearEndShell({ clientId, sandbox, declarationAvailable, backHref }: {
-  clientId?: string; sandbox: boolean; declarationAvailable: boolean; backHref: string;
+export default function YearEndShell({ clientId, initialTaxYear, sandbox, declarationAvailable, backHref }: {
+  clientId?: string; initialTaxYear?: string; sandbox: boolean; declarationAvailable: boolean; backHref: string;
 }) {
-  const [taxYear, setTaxYear] = useState(lastEndedTaxYear());
+  const [taxYear, setTaxYear] = useState(initialTaxYear ?? lastEndedTaxYear());
   const [tab, setTab] = useState<'declare' | 'data'>(declarationAvailable ? 'declare' : 'data');
   const tabs: { key: 'declare' | 'data'; label: string }[] = [
     { key: 'declare', label: 'Final declaration' },
