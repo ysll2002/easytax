@@ -1,6 +1,8 @@
 'use client';
 import { useId, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { JsonSchema } from '@/lib/hmrc-eoy/catalog';
+import { fieldLabel } from '@/lib/hmrc-eoy/labels';
 
 // A form for one HMRC request body, rendered from the JSON schema HMRC
 // publishes for it (lib/hmrc-eoy/catalog.json). Each field is labelled from
@@ -97,11 +99,32 @@ export function fitToSchema(v: Json, s: JsonSchema): Json {
   return typeof v === 'string' ? v : undefined;
 }
 
+/** A field's label: translated by its JSON key where we have one, else HMRC's title or the key in words. */
+function useLabel(name: string, title?: string, root?: boolean): string {
+  const locale = useLocale();
+  const tr = fieldLabel(name.replace(/Item$/, ''), locale);
+  if (tr) return tr;
+  return title && !root && title.length < 60 && !/request/i.test(title) ? title : humanize(name);
+}
+
+// HMRC's help text is in English. In another language it sits behind a small
+// "HMRC's note (in English)" toggle so the form reads in the customer's language.
 function Help({ text }: { text?: string }) {
+  const locale = useLocale();
+  const t = useTranslations('eoyWs');
   if (!text) return null;
   const clean = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   if (!clean) return null;
-  return <span style={{ display: 'block', fontSize: '0.7rem', color: '#6B6256', marginTop: '0.15rem', lineHeight: 1.4 }}>{clean.length > 220 ? clean.slice(0, 217) + '…' : clean}</span>;
+  const short = clean.length > 220 ? clean.slice(0, 217) + '…' : clean;
+  if (locale !== 'en') {
+    return (
+      <details style={{ marginTop: '0.15rem' }}>
+        <summary style={{ fontSize: '0.7rem', color: '#6B6256', cursor: 'pointer' }}>{t('hmrcNote')}</summary>
+        <span lang="en" style={{ display: 'block', fontSize: '0.7rem', color: '#6B6256', lineHeight: 1.4 }}>{short}</span>
+      </details>
+    );
+  }
+  return <span style={{ display: 'block', fontSize: '0.7rem', color: '#6B6256', marginTop: '0.15rem', lineHeight: 1.4 }}>{short}</span>;
 }
 
 export default function SchemaForm({ schema, value, onChange, disabled }: {
@@ -114,13 +137,14 @@ function Field({ name, schema, value, onChange, required, root, disabled }: {
   name: string; schema: JsonSchema; value: Json; onChange: (v: Json) => void; required?: boolean; root?: boolean; disabled?: boolean;
 }) {
   const id = useId();
+  const tf = useTranslations('eoyWs.form');
   const s = merged(schema);
+  const label = useLabel(name, s.title, root);
   const vars = variantsOf(s);
   if (vars) return <Variants name={name} variants={vars} value={value} onChange={onChange} required={required} disabled={disabled} />;
   const t = typeOf(s);
-  const label = s.title && !root && s.title.length < 60 && !/request/i.test(s.title) ? s.title : humanize(name);
   const star = required ? <span aria-hidden="true" style={{ color: '#A04E1C' }}> *</span> : null;
-  const reqText = required ? <span className="sr-only"> (required)</span> : null;
+  const reqText = required ? <span className="sr-only"> {tf('required')}</span> : null;
 
   if (t === 'object') {
     return <ObjectField name={name} schema={s} value={value} onChange={onChange} required={required} root={root} disabled={disabled} />;
@@ -141,8 +165,8 @@ function Field({ name, schema, value, onChange, required, root, disabled }: {
         {labelEl}
         <select id={id} disabled={disabled} value={value === true ? 'true' : value === false ? 'false' : ''} onChange={e => onChange(e.target.value === '' ? undefined : e.target.value === 'true')} style={input}>
           <option value="">—</option>
-          <option value="true">Yes</option>
-          <option value="false">No</option>
+          <option value="true">{tf('yes')}</option>
+          <option value="false">{tf('no')}</option>
         </select>
         <Help text={s.description} />
       </div>
@@ -195,7 +219,10 @@ function ObjectField({ name, schema, value, onChange, required, root, disabled }
   const props = Object.entries(schema.properties ?? {});
   const req = new Set(schema.required ?? []);
   const set = (k: string, v: Json) => onChange({ ...obj, [k]: v });
-  const label = humanize(name);
+  const locale = useLocale();
+  const tf = useTranslations('eoyWs.form');
+  const label = useLabel(name);
+  const inline = locale === 'en' ? label.toLowerCase() : label;
 
   const body = (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -222,11 +249,11 @@ function ObjectField({ name, schema, value, onChange, required, root, disabled }
         <div className="mt-2">
           {body}
           {!required && (
-            <button type="button" disabled={disabled} style={{ ...smallBtn, marginTop: '0.6rem' }} onClick={() => { onChange(undefined); setOpen(false); }}>Remove {label.toLowerCase()}</button>
+            <button type="button" disabled={disabled} style={{ ...smallBtn, marginTop: '0.6rem' }} onClick={() => { onChange(undefined); setOpen(false); }}>{tf('removeSection', { label: inline })}</button>
           )}
         </div>
       ) : (
-        <button type="button" disabled={disabled} style={{ ...smallBtn, marginTop: '0.4rem' }} onClick={() => setOpen(true)}>+ Add {label.toLowerCase()}</button>
+        <button type="button" disabled={disabled} style={{ ...smallBtn, marginTop: '0.4rem' }} onClick={() => setOpen(true)}>{tf('addSection', { label: inline })}</button>
       )}
     </fieldset>
   );
@@ -237,7 +264,8 @@ function ArrayField({ name, schema, value, onChange, required, disabled }: {
 }) {
   const arr = Array.isArray(value) ? value : [];
   const item = schema.items ?? { type: 'string' };
-  const label = humanize(name);
+  const tf = useTranslations('eoyWs.form');
+  const label = useLabel(name);
   const max = schema.maxItems ?? 100;
   return (
     <fieldset style={{ border: '1px solid #DDD5C8', borderRadius: '0.75rem', padding: '0.75rem', backgroundColor: '#FBF8F2' }}>
@@ -251,12 +279,12 @@ function ArrayField({ name, schema, value, onChange, required, disabled }: {
             <p style={{ fontSize: '0.72rem', fontWeight: 600, color: '#6B6256', marginBottom: '0.3rem' }}>{label} {i + 1}</p>
             <Field name={`${name}Item`} schema={item} value={v} disabled={disabled}
               onChange={nv => onChange(arr.map((x, j) => j === i ? nv : x))} required root={typeOf(merged(item)) === 'object'} />
-            <button type="button" disabled={disabled} style={{ ...smallBtn, marginTop: '0.4rem' }} onClick={() => onChange(arr.filter((_, j) => j !== i))}>Remove</button>
+            <button type="button" disabled={disabled} style={{ ...smallBtn, marginTop: '0.4rem' }} onClick={() => onChange(arr.filter((_, j) => j !== i))}>{tf('remove')}</button>
           </div>
         ))}
       </div>
       {arr.length < max && (
-        <button type="button" disabled={disabled} style={{ ...smallBtn, marginTop: '0.5rem' }} onClick={() => onChange([...arr, typeOf(merged(item)) === 'object' ? {} : undefined])}>+ Add {arr.length ? 'another' : 'one'}</button>
+        <button type="button" disabled={disabled} style={{ ...smallBtn, marginTop: '0.5rem' }} onClick={() => onChange([...arr, typeOf(merged(item)) === 'object' ? {} : undefined])}>{arr.length ? tf('addAnother') : tf('addOne')}</button>
       )}
     </fieldset>
   );
@@ -267,13 +295,15 @@ function Variants({ name, variants, value, onChange, required, disabled }: {
 }) {
   const [i, setI] = useState(0);
   const id = useId();
+  const tf = useTranslations('eoyWs.form');
+  const label = useLabel(name || 'type');
   return (
     <div>
       <label htmlFor={id} style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#1C1208', marginBottom: '0.2rem' }}>
-        {humanize(name || 'type')}: which applies?
+        {tf('whichApplies', { label })}
       </label>
       <select id={id} disabled={disabled} value={i} onChange={e => { setI(Number(e.target.value)); onChange(undefined); }} style={{ ...input, marginBottom: '0.5rem' }}>
-        {variants.map((v, j) => <option key={j} value={j}>{v.title ?? v.description?.slice(0, 80) ?? `Option ${j + 1}`}</option>)}
+        {variants.map((v, j) => <option key={j} value={j}>{v.title ?? v.description?.slice(0, 80) ?? tf('option', { n: j + 1 })}</option>)}
       </select>
       <Field name={name} schema={variants[i]} value={value} onChange={onChange} required={required} disabled={disabled} />
     </div>
