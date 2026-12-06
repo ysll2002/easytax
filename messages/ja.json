@@ -722,8 +722,6 @@
     "needRecords": "先にこの四半期の記録を追加してください",
     "summary": "概要",
     "netProfit": "純利益",
-    "estTax": "この四半期の税額見込み",
-    "estNote": "目安です。最終的な税額は年度末に計算されます。",
     "breakdown": "経費の内訳",
     "changed": "記録上は {from} でした。続行すると {diff} の調整として保存されます。",
     "hint": {

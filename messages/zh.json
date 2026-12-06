@@ -722,8 +722,6 @@
     "needRecords": "请先添加本季度的记录",
     "summary": "汇总",
     "netProfit": "净利润",
-    "estTax": "本季度预估税款",
-    "estNote": "仅供参考，最终税款在年终计算。",
     "breakdown": "支出明细",
     "changed": "记录中原为 {from}。继续后将保存为 {diff} 的调整。",
     "hint": {
