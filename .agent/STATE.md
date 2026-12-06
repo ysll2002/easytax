@@ -109,6 +109,7 @@
 ## 在飞的分支
 
 - **Production = main `b009255` = staging（`fa7511e`，内容一致）**（2026-12-06 PR #160 发布 #156–#159：详细年终表单翻译、未授权提示链接放句尾去错误码、HICBC 只从 2025-26 显示、白话表单输入框对齐；无迁移；冒烟通过；PR #161 同步回 staging）。GitHub 仓库已改名 ysll2002/mtdbuddy，Vercel 部署正常触发。 **2026-12-06 owner 批准打开 SA Accounts**：Vercel production 加了 `HMRC_PRODUCTION_EOY_APIS=self-assessment-accounts-api`，已 redeploy（`mtdbuddy-2aexvj1hu`），冒烟通过；付款卡片改为显示 HMRC 真实欠款。production 日志里还没有 SA Accounts 调用，要等有用户打开 dashboard 后看第一条结果。年终接口仍未加（等 WFG726 批准）。
+- PR #162（2026-12-06，**已合进 staging** `5e3af88`）：记录 HMRC obligation 日期到 hmrc_obligation_log。迁移只在 staging 执行过；发 production 前要先在 production 执行 `20261206_hmrc_obligation_log.sql`。
 - **Production = main `5dd10f5` = staging（`109ef86`，内容一致）**（2026-12-06 PR #145 发布 #144：未结束季度不能提交、HMRC 报错改人话、日志 error_code；迁移已在 production 和 staging 执行；PR #146 同步回 staging）。
 - **Production = main `7e5cc83` = staging（`a736837`，内容一致）**（2026-12-06 PR #148 去掉季度页预估税款、PR #151 去掉个人资料页身份卡片、PR #154 简化「HMRC 未授权」提示；都已同步回 staging）。
 - **Production = main `93d13cb` = staging（`1f412b5`，内容一致）**（2026-12-05 PR #142 发布 #141：所有登录后页面 7 语言翻译；冒烟通过；PR #143 同步回 staging）。
