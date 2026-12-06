@@ -173,7 +173,7 @@ export default function TasksWizard() {
               const overdue = !done && days < 0;
               const urgent  = !done && days >= 0 && days <= 14;
               return (
-                <div key={ob.periodKey} className="flex items-center justify-between p-4 rounded-xl"
+                <div key={ob.periodStartDate + ob.periodEndDate} className="flex items-center justify-between p-4 rounded-xl"
                   style={{ backgroundColor: done ? '#F0EBE1' : '#FAFAF8', border: `1.5px solid ${done ? '#A04E1C30' : overdue ? '#FCA5A5' : '#E8E2DA'}` }}>
                   <div className="flex items-center gap-3">
                     <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: done ? '#A04E1C15' : '#F0EBE1', flexShrink: 0 }}>
@@ -199,7 +199,7 @@ export default function TasksWizard() {
                       Opens {new Date(submissionOpensOn(ob.periodEndDate)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                     </span>
                   ) : (
-                    <Link href={`/dashboard/individual/quarter?start=${ob.periodStartDate}&end=${ob.periodEndDate}&key=${ob.periodKey}`}
+                    <Link href={`/dashboard/individual/quarter?start=${ob.periodStartDate}&end=${ob.periodEndDate}`}
                       className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full"
                       style={{ backgroundColor: overdue ? '#EF4444' : '#1C1208', color: '#FDFCF8', textDecoration: 'none' }}>
                       Submit <ChevronRight size={12} />
