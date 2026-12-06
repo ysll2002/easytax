@@ -410,7 +410,32 @@ export async function getObligations(nino: string, token: string): Promise<Oblig
     ...ob,
     status: String(ob.status).toLowerCase() === 'fulfilled' ? 'Fulfilled' : 'Open',
   })) ?? [];
+  await logObligations(allObs);
   return allObs;
+}
+
+/**
+ * Keep the obligation dates HMRC returned, so a user's task list can be
+ * checked later (2026-12-06: a user saw one "quarterly" task for
+ * 6 Apr 2026 – 5 Apr 2027 and we had no way to see what HMRC had sent).
+ * Only dates, period keys and status: no figures, no NINO. A row is written
+ * only when the list differs from the user's last one, so dashboard loads do
+ * not pile up copies. Needs migration 20261206_hmrc_obligation_log; until it
+ * is applied the insert fails quietly.
+ */
+async function logObligations(obs: Obligation[]) {
+  try {
+    let userId: string | null = null;
+    try { userId = (await currentSession())?.user?.profileId ?? null; } catch { /* outside a request */ }
+    if (!userId) return;
+    const obligations = obs
+      .map(o => ({ periodKey: o.periodKey, start: o.periodStartDate, end: o.periodEndDate, due: o.dueDate, status: o.status, received: o.receivedDate ?? null }))
+      .sort((a, b) => (a.end + a.periodKey).localeCompare(b.end + b.periodKey));
+    const { data: last } = await supabase.from('hmrc_obligation_log')
+      .select('obligations').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (last && JSON.stringify(last.obligations) === JSON.stringify(obligations)) return;
+    await supabase.from('hmrc_obligation_log').insert({ user_id: userId, obligations });
+  } catch { /* logging must never break the task list */ }
 }
 
 // ─── Quarterly Update ─────────────────────────────────────────────────────────
