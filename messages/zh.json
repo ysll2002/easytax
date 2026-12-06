@@ -411,7 +411,8 @@
       "testCharge": "测试款项",
       "sandboxNote": "测试数据：此账户连接的是 HMRC 测试环境（sandbox），这里的任务、日期和金额都是 HMRC 为测试编造的，不是真实账单。",
       "groupEarlier": "更早的欠款",
-      "earlierNote": "HMRC 仍显示这些款项未付，但它们的到期日在一年多以前，早于本列表覆盖的时间范围。请在你的 HMRC 账户中核对。"
+      "earlierNote": "HMRC 仍显示这些款项未付，但它们的到期日在一年多以前，早于本列表覆盖的时间范围。请在你的 HMRC 账户中核对。",
+      "opensOn": "{date} 开放"
     }
   },
   "footer": {
@@ -734,7 +735,13 @@
       "advertisingCosts": "网站、广告、社交媒体",
       "professionalFees": "会计、法律、顾问费用",
       "otherExpenses": "其他可抵扣的费用"
-    }
+    },
+    "notEndedTitle": "这个季度还没有结束",
+    "periodNotEnded": "这个季度截止到 {end}，HMRC 从 {opens} 起才接受这个季度的申报。在那之前你可以继续添加记录，这里的数字会随之更新。",
+    "opensOn": "{date} 起可以提交",
+    "hmrcRejected": "HMRC 没有接受这次申报，因此没有提交任何内容。",
+    "hmrcSaid": "HMRC 的回复：“{message}”{code}。",
+    "hmrcRef": "联系我们或 HMRC 时，请提供参考号 {ref}。"
   },
   "records": {
     "loadFailed": "无法加载你的记录，请刷新页面。",
@@ -829,7 +836,9 @@
     "previewCaption": "账单前几行（导入后的样子）",
     "unreviewedNote": "导入的记录初始为「未审核」，在你标记为营业收入或支出之前不会计入。",
     "importing": "正在导入……",
-    "importN": "导入 {count} 条记录"
+    "importN": "导入 {count} 条记录",
+    "futureDate": "记录日期不能是未来的日期。请使用实际收款或付款的日期。",
+    "futureNote": "{future, plural, other {有 # 行的日期在未来，未导入}}——请检查日期列。"
   },
   "recordLabels": {
     "cat": {
@@ -927,7 +936,8 @@
       "sandbox-accept": "沙盒：客户已接受，你现在已获授权。",
       "sandbox-reject": "沙盒：客户拒绝了请求。",
       "other": "完成。"
-    }
+    },
+    "opensOn": "{date} 起可提交"
   },
   "yearEnd": {
     "thisTaxYear": "本税年",

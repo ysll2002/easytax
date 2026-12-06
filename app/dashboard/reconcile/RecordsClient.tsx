@@ -457,6 +457,8 @@ function AddRecordForm({ url, onDone, onCancel }: { url: string; onDone: (msg: s
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error === 'period_filed'
           ? t('periodFiled')
+          : data.error === 'future_date'
+          ? t('futureDate')
           : t('saveRecordFailed'));
       }
       onDone(t('added'));
@@ -564,7 +566,7 @@ export function CsvImport({ url, onDone, onCancel }: { url: string; onDone: (msg
   async function doImport() {
     if (!parsed.ok.length) return;
     setImporting(true); setError('');
-    let added = 0, dupes = 0, filed = 0;
+    let added = 0, dupes = 0, filed = 0, future = 0;
     try {
       for (let i = 0; i < parsed.ok.length; i += 2000) {
         const res = await fetch(url, {
@@ -573,9 +575,9 @@ export function CsvImport({ url, onDone, onCancel }: { url: string; onDone: (msg
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
-        added += data.added; dupes += data.duplicates; filed += data.filed ?? 0;
+        added += data.added; dupes += data.duplicates; filed += data.filed ?? 0; future += data.future ?? 0;
       }
-      const filedNote = filed ? ' ' + t('filedNote', { filed }) : '';
+      const filedNote = (filed ? ' ' + t('filedNote', { filed }) : '') + (future ? ' ' + t('futureNote', { future }) : '');
       onDone((added === 0
         ? (dupes ? t('nothingNewDupes', { dupes }) : t('nothingNew'))
         : (dupes ? t('importedDupes', { added, dupes }) : t('imported', { added }))) + filedNote);

@@ -411,7 +411,8 @@
       "testCharge": "テスト用の請求",
       "sandboxNote": "テストデータ：このアカウントは HMRC のサンドボックスに接続されているため、ここに表示されるタスク・日付・金額はテスト用に HMRC が作成した架空のものです。実際の請求ではありません。",
       "groupEarlier": "以前の残高",
-      "earlierNote": "HMRC ではまだ未払いと表示されていますが、期限は1年以上前で、この一覧の対象期間より前のものです。HMRC アカウントでご確認ください。"
+      "earlierNote": "HMRC ではまだ未払いと表示されていますが、期限は1年以上前で、この一覧の対象期間より前のものです。HMRC アカウントでご確認ください。",
+      "opensOn": "{date} から受付"
     }
   },
   "footer": {
@@ -734,7 +735,13 @@
       "advertisingCosts": "ウェブサイト、広告、SNS",
       "professionalFees": "会計士、弁護士、コンサルタント費用",
       "otherExpenses": "その他の経費"
-    }
+    },
+    "notEndedTitle": "この四半期はまだ終わっていません",
+    "periodNotEnded": "この四半期は {end} までです。HMRC はこの四半期の申告を {opens} から受け付けます。それまでは記録を追加でき、ここの金額も更新されます。",
+    "opensOn": "{date} から提出できます",
+    "hmrcRejected": "HMRC がこの申告を受け付けなかったため、何も提出されていません。",
+    "hmrcSaid": "HMRC の回答：「{message}」{code}。",
+    "hmrcRef": "当社または HMRC に問い合わせる際は、参照番号 {ref} をお伝えください。"
   },
   "records": {
     "loadFailed": "記録を読み込めませんでした。ページを再読み込みしてください。",
@@ -829,7 +836,9 @@
     "previewCaption": "取り込まれる明細の最初の数行",
     "unreviewedNote": "取り込んだ記録は「未確認」から始まり、事業収入または経費に設定するまで計上されません。",
     "importing": "取り込み中…",
-    "importN": "{count} 件を取り込む"
+    "importN": "{count} 件を取り込む",
+    "futureDate": "記録の日付を未来にすることはできません。実際に入金・出金した日付を使ってください。",
+    "futureNote": "{future, plural, other {# 行は日付が未来のため取り込まれませんでした}}。日付の列を確認してください。"
   },
   "recordLabels": {
     "cat": {
@@ -927,7 +936,8 @@
       "sandbox-accept": "サンドボックス：クライアントが承認しました。権限が付与されました。",
       "sandbox-reject": "サンドボックス：クライアントがリクエストを拒否しました。",
       "other": "完了しました。"
-    }
+    },
+    "opensOn": "{date} から提出可能"
   },
   "yearEnd": {
     "thisTaxYear": "今年度",

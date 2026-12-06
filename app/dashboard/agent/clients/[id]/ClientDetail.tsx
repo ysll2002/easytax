@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { AgentClientView, AuthStatus } from '@/lib/agent-types';
 import { card, primaryBtn, secondaryBtn, h1Style, h2Style, StatusBadge, api } from '../../ui';
 import { EXPENSE_BUCKETS } from '@/lib/records';
+import { periodHasEnded, submissionOpensOn } from '@/lib/period';
 
 type ItsaOb = { periodKey: string; periodStartDate: string; periodEndDate: string; dueDate: string; receivedDate?: string; status: 'Open' | 'Fulfilled' };
 type VatOb = { periodKey: string; start: string; end: string; due: string; received?: string; status: 'O' | 'F' };
@@ -211,7 +212,10 @@ export default function ClientDetail({ initial, sandbox = false }: { initial: Ag
                     {itsaTodo.map(o => (
                       <li key={o.periodKey + o.periodStartDate} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                         <span style={{ color: '#1C1208' }}>{fmt(o.periodStartDate)} – {fmt(o.periodEndDate)} · {t('due', { date: fmt(o.dueDate) })}</span>
-                        <Link style={primaryBtn} href={`/dashboard/individual/quarter?clientId=${client.id}&taxYear=${taxYearOf(o.periodStartDate)}&start=${o.periodStartDate}&end=${o.periodEndDate}&key=${o.periodKey}`}>{t('prepareUpdate')}</Link>
+                        {periodHasEnded(o.periodEndDate)
+                          ? <Link style={primaryBtn} href={`/dashboard/individual/quarter?clientId=${client.id}&taxYear=${taxYearOf(o.periodStartDate)}&start=${o.periodStartDate}&end=${o.periodEndDate}&key=${o.periodKey}`}>{t('prepareUpdate')}</Link>
+                          // Still running: it can be sent from the day after it ends (lib/period.ts).
+                          : <span className="text-xs" style={{ color: '#6B6256' }}>{t('opensOn', { date: fmt(submissionOpensOn(o.periodEndDate)) })}</span>}
                       </li>
                     ))}
                   </ul>
