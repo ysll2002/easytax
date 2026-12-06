@@ -722,8 +722,6 @@
     "needRecords": "먼저 이 분기 기록을 추가하세요",
     "summary": "요약",
     "netProfit": "순이익",
-    "estTax": "이 분기 예상 세금",
-    "estNote": "참고용이며, 최종 세금은 연말에 계산됩니다.",
     "breakdown": "비용 내역",
     "changed": "기록상 {from}에서 변경되었습니다. 계속하면 {diff} 조정으로 저장됩니다.",
     "hint": {

@@ -722,8 +722,6 @@
     "needRecords": "Add records for this quarter first",
     "summary": "SUMMARY",
     "netProfit": "Net profit",
-    "estTax": "Estimated tax on this quarter",
-    "estNote": "A rough guide only — your bill is worked out at year end.",
     "breakdown": "Expense breakdown",
     "changed": "Changed from {from} in your records. It will be saved as an adjustment of {diff} when you continue.",
     "hint": {

@@ -230,7 +230,6 @@ function QuarterForm() {
   const totalExpenses = EXPENSE_FIELDS.reduce((sum, f) => sum + parseFloat(expenses[f.key] || '0'), 0);
   const income        = parseFloat(turnover || '0');
   const profit        = income - totalExpenses;
-  const estTax        = Math.max(0, Math.max(0, profit - 12570) * 0.2 + Math.max(0, profit - 12570) * 0.09);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -513,11 +512,6 @@ function QuarterForm() {
                     <span style={{ fontSize: '1.2rem', fontWeight: 700, color: profit >= 0 ? '#4B6A4E' : '#EF4444' }}>£{profit.toFixed(2)}</span>
                   </div>
                 </div>
-              </div>
-              <div className="px-5 py-4" style={{ backgroundColor: '#F0EBE1', borderTop: '1px solid #E8E2DA' }}>
-                <p className="text-xs mb-1" style={{ color: '#6B6256' }}>{t('estTax')}</p>
-                <p style={{ fontSize: '1.4rem', fontWeight: 700, color: '#A04E1C' }}>£{estTax.toFixed(2)}</p>
-                <p className="text-xs mt-1" style={{ color: '#6B6256' }}>{t('estNote')}</p>
               </div>
               {EXPENSE_FIELDS.some(f => parseFloat(expenses[f.key] || '0') > 0) && (
                 <div className="px-5 py-4" style={{ backgroundColor: '#F8F7F5', borderTop: '1px solid #E8E2DA' }}>
