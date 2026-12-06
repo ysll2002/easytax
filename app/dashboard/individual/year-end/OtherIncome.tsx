@@ -40,7 +40,7 @@ const ITEMS: Item[] = [
     render: ({ taxYear, qs }) => <StateBenefits taxYear={taxYear} qs={qs} /> },
   { key: 'pensions', render: p => <PlainForm topic={FOREIGN_PENSIONS} {...p} /> },
   { key: 'expenses', render: p => <PlainForm topic={EXPENSES} {...p} /> },
-  { key: 'hicbc', render: p => <PlainForm topic={CHILD_BENEFIT} {...p} /> },
+  { key: 'hicbc', fromYear: '2025-26', render: p => <PlainForm topic={CHILD_BENEFIT} {...p} /> },
   { key: 'winter-fuel', fromYear: '2026-27', render: p => <PlainForm topic={WINTER_FUEL} {...p} /> },
   { key: 'pension-charges', render: p => <PlainForm topic={PENSION_CHARGES} {...p} /> },
   { key: 'losses', fromYear: '2026-27', render: p => <PlainForm topic={LOSSES} {...p} /> },

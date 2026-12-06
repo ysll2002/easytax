@@ -311,7 +311,7 @@ function FieldInput({ f, tx, value, onChange, disabled, idBase, propertyOptions 
       </label>
     );
   }
-  const common = { id, value, disabled, style: ui.input, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange(e.target.value) };
+  const common = { id, value, disabled, style: ui.input, 'aria-describedby': hint ? `${id}-hint` : undefined, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange(e.target.value) };
   let control: React.ReactNode;
   if (f.kind === 'select') {
     control = <select {...common}><option value="">{t('choose')}</option>{f.options?.map(([v, l]) => <option key={v} value={v}>{tx.option(f, v, l)}</option>)}</select>;
@@ -333,8 +333,8 @@ function FieldInput({ f, tx, value, onChange, disabled, idBase, propertyOptions 
   return (
     <div>
       <label htmlFor={id} style={ui.lbl}>{label}{f.kind === 'money' ? ' (£)' : ''}{!f.required && f.kind !== 'money' ? ` (${t('optional')})` : ''}</label>
-      {hint && <span style={ui.hint}>{hint}</span>}
       {control}
+      {hint && <span id={`${id}-hint`} style={{ ...ui.hint, marginTop: '0.3rem', marginBottom: 0 }}>{hint}</span>}
     </div>
   );
 }
