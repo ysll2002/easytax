@@ -108,6 +108,7 @@
 
 ## 在飞的分支
 
+- [PR #144](https://github.com/ysll2002/easytax/pull/144)（2026-12-06，**已合进 staging** `1c35d2c`，已实测）：未结束季度不能提交、记录不能带未来日期、HMRC 报错改人话、日志记 error_code、季度导入只取本季度。**staging 比 production（main `93d13cb`）多 #144，待 owner 说发 production；迁移 20261206_hmrc_api_log_error_code.sql 未执行。**
 - **Production = main `93d13cb` = staging（`1f412b5`，内容一致）**（2026-12-05 PR #142 发布 #141：所有登录后页面 7 语言翻译；冒烟通过；PR #143 同步回 staging）。
 - **Production = main `23e7ee1` = staging（`73555e9`，内容一致）**（2026-12-05 PR #139 发布 #135–#138：年终第 3 步其他收入全部改成白话页面；冒烟通过）。
 - **Production = main `04c3499` = staging（`9a88518`，内容一致）**（2026-12-05 PR #133 发布 #132：年终表单卡片不再重复问税年，简单模式隐藏 sandbox 场景；冒烟通过）。
