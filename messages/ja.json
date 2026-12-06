@@ -398,7 +398,6 @@
       "errNotAuthorisedSignUp": "GOV.UK で登録する →",
       "errNotAuthorisedElse": "登録から 3 日以上経っていますか？",
       "errNotAuthorisedCheckNino": "国民保険番号を確認する →",
-      "errNotAuthorisedCode": "HMRC エラーコード：{code}",
       "payAmount": "{amount} を支払う →",
       "checkOwed": "確認 →",
       "subPaymentOwed": "Self Assessment {taxYear} · HMRC によると {amount} の支払いがあります",

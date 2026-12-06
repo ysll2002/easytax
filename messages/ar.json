@@ -398,7 +398,6 @@
       "errNotAuthorisedSignUp": "سجّل على GOV.UK →",
       "errNotAuthorisedElse": "سجّلت منذ أكثر من 3 أيام؟",
       "errNotAuthorisedCheckNino": "تحقق من رقم التأمين الوطني →",
-      "errNotAuthorisedCode": "رمز خطأ HMRC: {code}",
       "payAmount": "ادفع {amount} ←",
       "checkOwed": "تحقّق ←",
       "subPaymentOwed": "التقييم الذاتي {taxYear} · المبلغ المستحق {amount} وفقًا لـ HMRC",

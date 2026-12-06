@@ -398,7 +398,6 @@
       "errNotAuthorisedSignUp": "GOV.UK에서 가입하기 →",
       "errNotAuthorisedElse": "가입한 지 3일이 넘었나요?",
       "errNotAuthorisedCheckNino": "국민보험번호 확인하기 →",
-      "errNotAuthorisedCode": "HMRC 오류 코드: {code}",
       "payAmount": "{amount} 납부 →",
       "checkOwed": "확인 →",
       "subPaymentOwed": "Self Assessment {taxYear} · HMRC 기준 납부할 금액 {amount}",
