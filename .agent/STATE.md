@@ -109,6 +109,7 @@
 ## 在飞的分支
 
 - **Production = main `b009255` = staging（`fa7511e`，内容一致）**（2026-12-06 PR #160 发布 #156–#159：详细年终表单翻译、未授权提示链接放句尾去错误码、HICBC 只从 2025-26 显示、白话表单输入框对齐；无迁移；冒烟通过；PR #161 同步回 staging）。GitHub 仓库已改名 ysll2002/mtdbuddy，Vercel 部署正常触发。 **2026-12-06 owner 批准打开 SA Accounts**：Vercel production 加了 `HMRC_PRODUCTION_EOY_APIS=self-assessment-accounts-api`，已 redeploy（`mtdbuddy-2aexvj1hu`），冒烟通过；付款卡片改为显示 HMRC 真实欠款。production 日志里还没有 SA Accounts 调用，要等有用户打开 dashboard 后看第一条结果。年终接口仍未加（等 WFG726 批准）。
+- PR #165（2026-12-06，**已合进 staging**）：季度任务 id 改用日期，修复同一税年只显示一个季度的 bug（HMRC 不返回 periodKey）。**未发 production。**
 - **Production = main `52e5754`**（2026-12-06 PR #163 发布 #162：记录 HMRC obligation 日期到 hmrc_obligation_log；迁移已先在 production 执行；冒烟通过；已同步回 staging）。查 Paul 等用户实际拿到的申报期：`select created_at, obligations from hmrc_obligation_log where user_id = …`。
 - **Production = main `5dd10f5` = staging（`109ef86`，内容一致）**（2026-12-06 PR #145 发布 #144：未结束季度不能提交、HMRC 报错改人话、日志 error_code；迁移已在 production 和 staging 执行；PR #146 同步回 staging）。
 - **Production = main `7e5cc83` = staging（`a736837`，内容一致）**（2026-12-06 PR #148 去掉季度页预估税款、PR #151 去掉个人资料页身份卡片、PR #154 简化「HMRC 未授权」提示；都已同步回 staging）。
