@@ -722,8 +722,6 @@
     "needRecords": "Primero añade registros del trimestre",
     "summary": "RESUMEN",
     "netProfit": "Beneficio neto",
-    "estTax": "Impuesto estimado del trimestre",
-    "estNote": "Solo orientativo: el importe final se calcula al cierre del año.",
     "breakdown": "Desglose de gastos",
     "changed": "En tus registros era {from}. Al continuar se guardará como un ajuste de {diff}.",
     "hint": {

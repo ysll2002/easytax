@@ -722,8 +722,6 @@
     "needRecords": "Ajoutez d’abord des données pour ce trimestre",
     "summary": "RÉSUMÉ",
     "netProfit": "Bénéfice net",
-    "estTax": "Impôt estimé pour ce trimestre",
-    "estNote": "Indicatif seulement : le montant final est calculé en fin d’année.",
     "breakdown": "Détail des dépenses",
     "changed": "C’était {from} dans vos données. Un ajustement de {diff} sera enregistré quand vous continuerez.",
     "hint": {
