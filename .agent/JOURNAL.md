@@ -17,6 +17,8 @@
 
 ## 2026-12-06（owner 对话）
 **季度提前提交修复**（owner 给了补丁 `mtd-buddy-fixes-2026-12-06.patch`，来自另一个会话：12-05 第一笔真实季度更新是 2027-04-05 结束的季度，提前四个月发给 HMRC 被 400 拒，用户看到原始 JSON，日志只有状态码）：`git am` 无冲突应用，tsc、next build、7 语言 key 校验都通过。PR #144 合进 staging（`1c35d2c`，部署成功）。内容：没结束的季度不能提交（lib/period.ts，按英国日期；submit-quarter 返回 PERIOD_NOT_ENDED；任务卡/代理客户页/季度页显示「X 起可以提交」）；记录不能带未来日期；HMRC 拒绝时说明没有提交，引用 HMRC 原话、代码和 correlation id（7 语言）；hmrc_api_log 记 error_code（只记代码不记 body）；季度页导入账单只取本季度的行。staging 实测：2026-10-06～2027-01-05 季度页显示黄色「这个季度还没有结束」，提交按钮「2027年1月6日 起可以提交」且禁用。**未发 production；迁移 `20261206_hmrc_api_log_error_code.sql`（加 error_code 列 + 索引）还没在任何库执行**——不执行也不会丢日志（代码会退回不带该列再写一次）。等 owner 确认发布和执行 SQL。
+**发布 + SQL**（owner：「发布并执行 SQL」）：PR #145 staging→main（merge `5dd10f5`），Vercel production 部署完成；冒烟 /、/login 200，dashboard 307，/api/hmrc/tasks 和 submit-quarter 未登录 401。迁移 hmrc_api_log_error_code 已在 production（Supabase `MTD Buddy`）和 staging（`MTD Buddy Staging`）执行，production 已确认有 error_code 列和 hmrc_api_log_error_idx 索引。PR #146 同步回 staging（`109ef86`），两边内容一致。
+**季度页预估税款为 0**（owner 截图：净利润 £3,582，预估 £0）：原因是公式拿单季度利润减全年个人免税额 £12,570（`quarter/page.tsx:233`），且 Class 4 用的是旧的 9%（现在是 6%）。已告诉 owner，等决定怎么改（按全年折算 / 改成年初至今累计 / 去掉）。
 
 ---
 
