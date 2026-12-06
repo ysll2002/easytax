@@ -329,7 +329,6 @@
     "profile": {
       "title": "Perfil",
       "subtitle": "Gestiona tu información personal y fiscal.",
-      "accountId": "ID de cuenta",
       "taxIdsTitle": "Identificadores fiscales",
       "taxIdsSubtitle": "Necesarios para presentar Self Assessment ante HMRC.",
       "ninoLabel": "Número de National Insurance (NINO)",

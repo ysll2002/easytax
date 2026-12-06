@@ -329,7 +329,6 @@
     "profile": {
       "title": "Profil",
       "subtitle": "Gérez vos informations personnelles et fiscales.",
-      "accountId": "ID du compte",
       "taxIdsTitle": "Identifiants fiscaux",
       "taxIdsSubtitle": "Requis pour les dépôts Self Assessment auprès du HMRC.",
       "ninoLabel": "Numéro de National Insurance (NINO)",
