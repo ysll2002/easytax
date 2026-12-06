@@ -37,6 +37,7 @@
 **记录 HMRC obligation 日期**（owner：「Yes, add logging」）：PR #162 合进 staging（`5e3af88`，部署成功）：getObligations 把申报期（periodKey、开始、结束、截止、状态、收到日期；不含金额和 NINO）写进新表 hmrc_obligation_log，和该用户上一条不同才写。迁移 `20261206_hmrc_obligation_log.sql` 已在 staging 执行，staging 实测写入了 sandbox 的 4 条 2018-19 申报期。**production 未发、迁移未在 production 执行。**
 **发布 #162**（owner：「Release it」）：先在 production 执行 hmrc_obligation_log 迁移，再 PR #163 staging→main（`52e5754`），Vercel 部署成功，冒烟通过；已同步回 staging。等 Paul 下次打开 dashboard 就能看到 HMRC 给他的申报期，用来判断累计制推测和缺失的第 3 季。
 **找到 Paul 只看到一张季度卡片的真正原因（我们的 bug）**（owner 指出：按累计制今天也应显示到 1 月 5 日）：HMRC Obligations API 3.0 对 ITSA 不返回 periodKey，任务 id `quarterly-${periodKey}-${taxYear}` 对同一税年所有季度都是 `quarterly-undefined-年`，去重只留第一个。staging 实测：HMRC 返回 4 个季度，任务列表只有 1 个。PR #165 合进 staging（`/api/hmrc/tasks` 实测 4 个季度都在）：id 改用起止日期，去掉没用的 `&key=undefined`。**未发 production。** 之前「HMRC 给整年一次」「累计制把开始日写成 4 月 6 日」都是猜错的方向；给 Paul 的更正草稿内容错误，**不要发**，修复上线后应重写。注意：上线后 Paul 可能看到第 1、2 季（8/7、11/7 截止）显示为逾期，这是 HMRC 的记录。
+**发布 #165**（owner：「Release it」）：PR #166 staging→main（`26d5a0d`），Vercel 部署成功，冒烟通过，已同步回 staging。下一步：Paul 打开 dashboard 后查 hmrc_obligation_log 看他的 4 个季度，再重写给他的邮件（旧更正草稿作废）。
 ---
 
 ## 2026-12-05（owner 对话）
