@@ -22,7 +22,7 @@
 **个人资料页去掉身份卡片**（owner 截图：头像「?」、名字「—」、邮箱、账户 ID 那张卡，说「这部分去掉」）：PR #150 合进 staging（`0e3852e`）：整张卡去掉，7 语言的 accountId key 一并删除；staging 实测页面从「你的数据」开始。owner 说发布：PR #151 staging→main（`a590e04`），production 部署完成，冒烟通过；PR #152 同步回 staging（`b379e51`），两边一致。
 **给 12-05 提交被拒的用户起草邮件**（owner 要求）：该用户 12-05 21:48 注册，22:14 PUT 2026-27 cumulative 被 HMRC 400（当时无 error_code）；库里有 4 条手动记录都在 2027-04-05。Gmail 草稿已建（只 create_draft，没发）：说明没提交成功、没有罚款、原因是季度没结束、已修、可帮他删记录、下一季 1 月 6 日起可提交 2 月 7 日截止。**等 owner 自己发**。邮箱不写进日志。
 **「HMRC 未授权」提示简化**（owner：「解释太复杂了，直接说重点」）：PR #153 合进 staging（`628f488`）：CLIENT_OR_AGENT_NOT_AUTHORISED 框从四条原因改成：标题「你还没有开通 Making Tax Digital」+ 一句「通常是还没注册 MTD 或注册不到 72 小时」+ GOV.UK 注册链接 +「注册已经超过 3 天？检查你的国民保险号 →」+ 错误码；7 语言。这个框要 HMRC 403 才出现，staging 没法直接看到。**未发 production。**
-**用户回信**（owner 转来截图）：邮件已由 owner 发出，用户回复说 HMRC 来信自动注册（24/25 收入略超 £50k），困惑的是季度更新的日期范围显示为「April 26 to April 27」，打算 1 月 6 日提交 10 月–1 月那一季。**疑点**：任务卡的日期直接来自 HMRC obligation（tasks/route.ts），用户说看到的是整年范围，可能 HMRC 给他的是 2026-04-06～2027-04-05 的 obligation，而不是四个季度；如果是这样，1 月 6 日他不会看到 10 月–1 月的任务，我们邮件里的说法就不对。我们不存 obligation 内容，日志只有 GET 200。待 owner 决定：问用户要截图 / 记录 obligation 的起止日期。
+**用户回信**（owner 转来截图）：邮件已由 owner 发出，用户回复说 HMRC 来信自动注册（24/25 收入略超 £50k），困惑的是季度更新的日期范围显示为「April 26 to April 27」，打算 1 月 6 日提交 10 月–1 月那一季。**疑点**：任务卡的日期直接来自 HMRC obligation（tasks/route.ts），用户说看到的是整年范围，可能 HMRC 给他的是 2026-04-06～2027-04-05 的 obligation，而不是四个季度；如果是这样，1 月 6 日他不会看到 10 月–1 月的任务，我们邮件里的说法就不对。我们不存 obligation 内容，日志只有 GET 200。owner 选问用户：回信草稿已建在同一线程（请他截 Self Assessment 任务列表），**等 owner 发**。
 
 ---
 
