@@ -27,6 +27,8 @@
 **owner 问的两个 sandbox 现象**（都不是 bug）：(1) 年终第 1 步选 2024-25 却显示 2018-19 申报期：我们传了 taxYear=2024-25，HMRC sandbox 忽略参数返回固定示例；(2) 工作收入点保存后数字不变：staging 日志 PUT 200，随后 GET 返回 sandbox 固定示例（£34,234.15 / £6,782.92）。production 会按真实数据返回。
 **HMRC 未授权提示再改**（owner：去掉错误码、GOV.UK 链接不要另起一行）：PR #157 合进 staging，两个链接都跟在句尾。**未发 production。**
 **HICBC「tax year not supported」**（owner 截图：2024-25 年终页儿童福利税表单报错）：staging 日志 2024-25 GET 400，2025-26 GET/PUT 都正常——HMRC 的 HICBC 接口只支持 2025-26 起。我们的 OtherIncome 对所有年份都显示这一项。PR #158 合进 staging（`495a1ee`，部署成功）：加 `fromYear: '2025-26'`，跟冬季燃料/亏损/税款调整一样按年份隐藏。**未发 production。**
+**年终白话表单输入框对齐**（owner 截图：养老金表单右栏有说明文字，输入框比左栏低）：PR #159 合进 staging（`811b3d4`，部署成功）：字段说明移到输入框下面（aria-describedby 关联）。没在页面上目测。**未发 production。**
+**Paul 回了截图**：Self Assessment 只有一个季度任务「Quarterly Update · 6 Apr – 5 Apr 2027，Due 7 May 2027，Opens 6 Apr」，季度页显示 2026-04-06～2027-04-05。tasks/route.ts 和 getObligations 原样显示 HMRC obligation，所以是 HMRC 给他的就是一整年的单个 obligation（原因未知）。**我们之前邮件说 1 月 6 日可提交、2 月 7 日截止，对他不成立**；按 HMRC 记录他 2027-04-06 前没有可提交的。待 owner 决定是否发更正邮件。
 
 ---
 
