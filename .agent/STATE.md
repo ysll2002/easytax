@@ -108,7 +108,7 @@
 
 ## 在飞的分支
 
-- [PR #156](https://github.com/ysll2002/easytax/pull/156)（2026-12-06，**已合进 staging** `cce4dab`，已中文实测）：HMRC 详细年终表单翻译。staging 比 production（main `7e5cc83`）多 #156，待 owner 说发 production。
+- PR #156–#158（2026-12-06，**已合进 staging** `495a1ee`）：#156 HMRC 详细年终表单翻译（已中文实测）；#157 未授权提示去错误码、链接放句尾；#158 HICBC 只在 2025-26 起显示（HMRC 拒绝更早年份）。staging 比 production（main `7e5cc83`）多这三个，待 owner 说发 production。
 - **Production = main `5dd10f5` = staging（`109ef86`，内容一致）**（2026-12-06 PR #145 发布 #144：未结束季度不能提交、HMRC 报错改人话、日志 error_code；迁移已在 production 和 staging 执行；PR #146 同步回 staging）。
 - **Production = main `7e5cc83` = staging（`a736837`，内容一致）**（2026-12-06 PR #148 去掉季度页预估税款、PR #151 去掉个人资料页身份卡片、PR #154 简化「HMRC 未授权」提示；都已同步回 staging）。
 - **Production = main `93d13cb` = staging（`1f412b5`，内容一致）**（2026-12-05 PR #142 发布 #141：所有登录后页面 7 语言翻译；冒烟通过；PR #143 同步回 staging）。
