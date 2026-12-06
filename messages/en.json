@@ -398,7 +398,6 @@
       "errNotAuthorisedSignUp": "Sign up on GOV.UK →",
       "errNotAuthorisedElse": "Signed up more than 3 days ago?",
       "errNotAuthorisedCheckNino": "Check your National Insurance number →",
-      "errNotAuthorisedCode": "HMRC error code: {code}",
       "payAmount": "Pay {amount} →",
       "checkOwed": "Check →",
       "subPaymentOwed": "Self Assessment {taxYear} · {amount} to pay, according to HMRC",

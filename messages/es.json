@@ -398,7 +398,6 @@
       "errNotAuthorisedSignUp": "Regístrate en GOV.UK →",
       "errNotAuthorisedElse": "¿Te registraste hace más de 3 días?",
       "errNotAuthorisedCheckNino": "Comprueba tu número de National Insurance →",
-      "errNotAuthorisedCode": "Código de error de HMRC: {code}",
       "payAmount": "Pagar {amount} →",
       "checkOwed": "Consultar →",
       "subPaymentOwed": "Self Assessment {taxYear} · {amount} pendiente según HMRC",

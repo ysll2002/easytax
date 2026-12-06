@@ -398,7 +398,6 @@
       "errNotAuthorisedSignUp": "在 GOV.UK 注册 →",
       "errNotAuthorisedElse": "注册已经超过 3 天？",
       "errNotAuthorisedCheckNino": "检查你的国民保险号 →",
-      "errNotAuthorisedCode": "HMRC 错误码：{code}",
       "payAmount": "支付 {amount} →",
       "checkOwed": "查看 →",
       "subPaymentOwed": "自我评估 {taxYear} · HMRC 显示应付 {amount}",

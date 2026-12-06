@@ -301,8 +301,8 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
               // offered only as the next thing to check, never stated as fact.
               <>
                 <p className="font-semibold mb-1" style={{ color: '#991B1B' }}>{t('errNotAuthorisedTitle')}</p>
-                <p className="mb-2" style={{ color: '#7F1D1D', lineHeight: 1.6 }}>{t('errNotAuthorisedBody')}</p>
-                <p className="mb-3">
+                <p className="mb-2" style={{ color: '#7F1D1D', lineHeight: 1.6 }}>
+                  {t('errNotAuthorisedBody')}{' '}
                   <a
                     href="https://www.gov.uk/guidance/sign-up-for-making-tax-digital-for-income-tax"
                     target="_blank"
@@ -312,14 +312,11 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
                     {t('errNotAuthorisedSignUp')}
                   </a>
                 </p>
-                <p className="mb-3" style={{ color: '#7F1D1D', lineHeight: 1.6 }}>
+                <p style={{ color: '#7F1D1D', lineHeight: 1.6 }}>
                   {t('errNotAuthorisedElse')}{' '}
                   <Link href="/dashboard/individual" style={{ color: '#A04E1C', fontWeight: 600 }}>
                     {t('errNotAuthorisedCheckNino')}
                   </Link>
-                </p>
-                <p className="text-xs" style={{ color: '#6B6256' }}>
-                  {t('errNotAuthorisedCode', { code: 'CLIENT_OR_AGENT_NOT_AUTHORISED' })}
                 </p>
               </>
             ) : (
