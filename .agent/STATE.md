@@ -108,7 +108,8 @@
 
 ## 在飞的分支
 
-- **Production = main `5dd10f5` = staging（`109ef86`，内容一致）**（2026-12-06 PR #145 发布 #144：未结束季度不能提交、HMRC 报错改人话、日志 error_code；迁移已在 production 和 staging 执行；PR #146 同步回 staging）。待修：季度页「本季度预估税款」拿单季利润减全年免税额，常显示 £0。
+- **Production = main `5dd10f5` = staging（`109ef86`，内容一致）**（2026-12-06 PR #145 发布 #144：未结束季度不能提交、HMRC 报错改人话、日志 error_code；迁移已在 production 和 staging 执行；PR #146 同步回 staging）。
+- [PR #147](https://github.com/ysll2002/easytax/pull/147)（2026-12-06，**已合进 staging** `08289e1`，已实测）：季度页去掉「本季度预估税款」（owner 决定）。staging 比 production 多 #147，待 owner 说发 production。
 - **Production = main `93d13cb` = staging（`1f412b5`，内容一致）**（2026-12-05 PR #142 发布 #141：所有登录后页面 7 语言翻译；冒烟通过；PR #143 同步回 staging）。
 - **Production = main `23e7ee1` = staging（`73555e9`，内容一致）**（2026-12-05 PR #139 发布 #135–#138：年终第 3 步其他收入全部改成白话页面；冒烟通过）。
 - **Production = main `04c3499` = staging（`9a88518`，内容一致）**（2026-12-05 PR #133 发布 #132：年终表单卡片不再重复问税年，简单模式隐藏 sandbox 场景；冒烟通过）。
