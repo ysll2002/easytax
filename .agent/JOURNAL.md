@@ -30,6 +30,7 @@
 **年终白话表单输入框对齐**（owner 截图：养老金表单右栏有说明文字，输入框比左栏低）：PR #159 合进 staging（`811b3d4`，部署成功）：字段说明移到输入框下面（aria-describedby 关联）。没在页面上目测。**未发 production。**
 **Paul 回了截图**：Self Assessment 只有一个季度任务「Quarterly Update · 6 Apr – 5 Apr 2027，Due 7 May 2027，Opens 6 Apr」，季度页显示 2026-04-06～2027-04-05。tasks/route.ts 和 getObligations 原样显示 HMRC obligation，所以是 HMRC 给他的就是一整年的单个 obligation（原因未知）。**我们之前邮件说 1 月 6 日可提交、2 月 7 日截止，对他不成立**；按 HMRC 记录他 2027-04-06 前没有可提交的。owner 说起草更正：Gmail 草稿已建在同一线程（说明 HMRC 给的是整年一次更新、2027-04-06 起可交、5 月 7 日截止，1 月 6 日没有要交的；如预期是季度可向 HMRC 确认），**等 owner 发**。
 
+**GitHub 仓库改名**（owner 要求）：`ysll2002/easytax` → `ysll2002/mtdbuddy`。GitHub 自动跳转旧链接和旧 remote；本地 clone（含所有 worktree）origin 已改新地址，fetch 正常。代码里没写死仓库名，本地目录名不变。Vercel 按仓库 ID 关联，下次部署时确认。
 ---
 
 ## 2026-12-05（owner 对话）
