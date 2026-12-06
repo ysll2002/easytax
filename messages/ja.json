@@ -329,7 +329,6 @@
     "profile": {
       "title": "プロフィール",
       "subtitle": "個人情報と税務情報を管理。",
-      "accountId": "アカウント ID",
       "taxIdsTitle": "税務識別子",
       "taxIdsSubtitle": "HMRC Self Assessment 申告に必須。",
       "ninoLabel": "National Insurance 番号（NINO）",

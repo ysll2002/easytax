@@ -77,32 +77,12 @@ export default function ProfilePage() {
     }
   }
 
-  const user = data?.user;
-
   return (
     <div className="p-4 sm:p-8 max-w-2xl">
       <h1 style={{ fontFamily: 'var(--font-display), Playfair Display, Georgia, serif', fontSize: '2rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.5rem' }}>
         {t('title')}
       </h1>
       <p style={{ color: '#6B6256', marginBottom: '2.5rem' }}>{t('subtitle')}</p>
-
-      <div className="p-6 rounded-2xl mb-6" style={{ backgroundColor: '#F0EBE1', border: '1px solid #DDD5C8' }}>
-        <div className="flex items-center gap-4 pb-5 mb-5" style={{ borderBottom: '1px solid #DDD5C8' }}>
-          {user?.image ? (
-            <img src={user.image} alt="" style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover' }} />
-          ) : (
-            <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#A04E1C', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FDFCF8', fontSize: '1.25rem', fontWeight: 600 }}>
-              {user?.name?.charAt(0) ?? '?'}
-            </div>
-          )}
-          <div>
-            <p style={{ fontWeight: 700, color: '#1C1208' }}>{user?.name ?? '—'}</p>
-            <p style={{ color: '#6B6256', fontSize: '0.875rem' }}>{user?.email ?? '—'}</p>
-          </div>
-        </div>
-        <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: '#6B6256' }}>{t('accountId')}</p>
-        <p style={{ color: '#4A4035', fontSize: '0.875rem', fontFamily: 'monospace' }}>{user?.profileId ?? '—'}</p>
-      </div>
 
       <div className="p-6 rounded-2xl mb-6" style={{ backgroundColor: '#FDFCF8', border: '1px solid #DDD5C8' }}>
         <h2 style={{ fontFamily: 'var(--font-display), Playfair Display, Georgia, serif', fontWeight: 700, color: '#1C1208', marginBottom: '0.25rem' }}>

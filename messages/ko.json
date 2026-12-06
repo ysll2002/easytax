@@ -329,7 +329,6 @@
     "profile": {
       "title": "프로필",
       "subtitle": "개인 정보 및 세무 정보를 관리하세요.",
-      "accountId": "계정 ID",
       "taxIdsTitle": "세무 식별자",
       "taxIdsSubtitle": "HMRC Self Assessment 제출에 필요.",
       "ninoLabel": "National Insurance 번호 (NINO)",

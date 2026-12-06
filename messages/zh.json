@@ -329,7 +329,6 @@
     "profile": {
       "title": "个人资料",
       "subtitle": "管理你的个人信息和税务信息。",
-      "accountId": "账户 ID",
       "taxIdsTitle": "税务标识",
       "taxIdsSubtitle": "用于 HMRC Self Assessment 申报所必需。",
       "ninoLabel": "National Insurance 号码（NINO）",

@@ -329,7 +329,6 @@
     "profile": {
       "title": "Profile",
       "subtitle": "Manage your personal and tax information.",
-      "accountId": "Account ID",
       "taxIdsTitle": "Tax Identifiers",
       "taxIdsSubtitle": "Required for HMRC Self Assessment submissions.",
       "ninoLabel": "National Insurance Number (NINO)",
