@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { hmrcFetch } from '@/lib/hmrc-client';
+import { fieldLabel, subjectLabel, splitSummary, verbKey } from '@/lib/hmrc-eoy/labels';
 import SchemaForm, { pruneValue, fitToSchema, humanize } from '@/components/hmrc/SchemaForm';
 import type { Endpoint } from '@/lib/hmrc-eoy/catalog';
 
@@ -127,6 +129,7 @@ export default function EoyWorkspace({ taxYear, clientId, only }: { taxYear: str
   const [ids, setIds] = useState<Record<string, string[]>>({});
   const [lastGet, setLastGet] = useState<Record<string, unknown>>({});
   const [businesses, setBusinesses] = useState<{ businessId: string; typeOfBusiness?: string; tradingName?: string }[]>([]);
+  const t = useTranslations('eoyWs');
 
   useEffect(() => {
     hmrcFetch(`/api/hmrc/eoy${qs}`)
@@ -158,7 +161,7 @@ export default function EoyWorkspace({ taxYear, clientId, only }: { taxYear: str
   const byId = useMemo(() => new Map((cat?.endpoints ?? []).map(e => [e.id, e])), [cat]);
 
   if (loadErr) return <div role="alert" className="p-4 rounded-xl text-sm" style={{ backgroundColor: '#FEE2E2', color: '#991B1B' }}>{loadErr}</div>;
-  if (!cat) return <p style={{ color: '#6B6256' }}>Loading…</p>;
+  if (!cat) return <p style={{ color: '#6B6256' }}>{t('loading')}</p>;
 
   const current = cat.sections.find(s => s.key === section) ?? cat.sections[0];
 
@@ -168,11 +171,11 @@ export default function EoyWorkspace({ taxYear, clientId, only }: { taxYear: str
       <div className="flex flex-col gap-6">
         {shown.map(s => (
           <div key={s.key}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.25rem' }}>{s.title}</h3>
-            <p className="text-sm mb-3" style={{ color: '#4A4035', lineHeight: 1.6 }}>{s.intro}</p>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#1C1208', marginBottom: '0.25rem' }}>{t.has(`sec.${s.key}`) ? t(`sec.${s.key}`) : s.title}</h3>
+            <p className="text-sm mb-3" style={{ color: '#4A4035', lineHeight: 1.6 }}>{t.has(`sec.${s.key}_intro`) ? t(`sec.${s.key}_intro`) : s.intro}</p>
             {(s.key === 'uk-property' || s.key === 'foreign-property') && (
               <p className="text-sm mb-3 p-3 rounded-xl" style={{ backgroundColor: '#F5EDDC', color: '#1C1208', lineHeight: 1.6 }}>
-                Rent and property costs are added up from your records: mark them as business income or expense with <strong>{s.key === 'foreign-property' ? 'Foreign property' : 'UK property'}</strong> as the income source.
+                {t.rich('propertyNote', { source: t(s.key === 'foreign-property' ? 'foreignProperty' : 'ukProperty'), b: c => <strong>{c}</strong> })}
               </p>
             )}
             <div className="flex flex-col gap-3">
@@ -237,6 +240,8 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
   lastGet: unknown; onResult: (e: WsEndpoint, r: CallResult) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations('eoyWs');
+  const locale = useLocale();
   const params = useMemo(() => [...e.path.matchAll(/\{([A-Za-z]+)\}/g)].map(m => m[1]).filter(p => p !== 'nino'), [e.path]);
   // The tax year comes from the year chosen at the top of the page, so it is not asked again.
   const shownParams = params.filter(p => p !== 'taxYear');
@@ -300,6 +305,12 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
   }
 
   const m = METHOD_LABEL[e.method];
+  // Customer-facing cards name the action and the subject in the customer's
+  // language; the sandbox workspace keeps HMRC's own endpoint names.
+  const { verb } = splitSummary(e.summary);
+  const badge = plain ? (verb ? t(`badge.${verbKey(verb)}`) : PLAIN_LABEL[e.method]) : m.text;
+  const title = subjectLabel(e.summary, locale) ?? e.summary;
+  const description = e.description.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
   const schema = e.bodies[variant]?.schema;
   const scenarios = e.scenarios;
   const errors = result && !result.ok ? hmrcErrors(result.body) : [];
@@ -308,17 +319,24 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
     <section style={{ ...card, opacity: e.allowed ? 1 : 0.6 }} aria-labelledby={`${e.id}-h`}>
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="w-full flex items-start gap-3 text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
-        <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.5rem', borderRadius: '0.4rem', color: m.color, backgroundColor: m.bg, whiteSpace: 'nowrap', marginTop: '0.1rem' }}>{plain ? PLAIN_LABEL[e.method] : m.text}</span>
+        <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.5rem', borderRadius: '0.4rem', color: m.color, backgroundColor: m.bg, whiteSpace: 'nowrap', marginTop: '0.1rem' }}>{badge}</span>
         <span style={{ flex: 1 }}>
-          <span id={`${e.id}-h`} style={{ display: 'block', fontWeight: 600, color: '#1C1208', fontSize: '0.9rem' }}>{e.summary}</span>
-          {(!plain || !e.allowed) && <span style={{ display: 'block', fontSize: '0.7rem', color: '#6B6256' }}>{plain ? 'Not available for this account' : `${e.api} ${e.version}`}{!plain && !e.allowed && ' · not available for this account'}</span>}
+          <span id={`${e.id}-h`} style={{ display: 'block', fontWeight: 600, color: '#1C1208', fontSize: '0.9rem' }}>{title}</span>
+          {(!plain || !e.allowed) && <span style={{ display: 'block', fontSize: '0.7rem', color: '#6B6256' }}>{plain ? t('notAvailable') : `${e.api} ${e.version}`}{!plain && !e.allowed && ' · not available for this account'}</span>}
         </span>
         <span aria-hidden="true" style={{ color: '#6B6256' }}>{open ? '−' : '+'}</span>
       </button>
 
       {open && (
         <div className="mt-3">
-          {e.description && <p className="text-xs mb-3" style={{ color: '#4A4035', lineHeight: 1.55 }}>{e.description.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')}</p>}
+          {description && (locale === 'en'
+            ? <p className="text-xs mb-3" style={{ color: '#4A4035', lineHeight: 1.55 }}>{description}</p>
+            : (
+              <details className="mb-3">
+                <summary className="text-xs cursor-pointer" style={{ color: '#6B6256' }}>{t('hmrcDescription')}</summary>
+                <p lang="en" className="text-xs mt-1" style={{ color: '#4A4035', lineHeight: 1.55 }}>{description}</p>
+              </details>
+            ))}
 
           {(shownParams.length > 0 || e.query.length > 0 || showScenario) && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
@@ -327,7 +345,7 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
               ))}
               {e.query.map(q => (
                 <label key={q.name}>
-                  <span style={lbl}>{humanize(q.name)}{q.required ? ' *' : ' (optional)'}</span>
+                  <span style={lbl}>{fieldLabel(q.name, locale) ?? humanize(q.name)}{q.required ? ' *' : ` ${t('optional')}`}</span>
                   {q.enum ? (
                     <select value={query[q.name] ?? ''} onChange={ev => setQuery(s => ({ ...s, [q.name]: ev.target.value }))} style={input}>
                       <option value="">—</option>
@@ -352,25 +370,25 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
 
           {e.recordsBuilt ? (
             <div className="mb-3 p-3 rounded-xl" style={{ backgroundColor: '#F7F2E9' }}>
-              <p className="text-xs mb-2" style={{ color: '#4A4035' }}>The figures come from your records for the period below{cumulative ? ', added up from the start of the tax year' : ''}.</p>
+              <p className="text-xs mb-2" style={{ color: '#4A4035' }}>{t(cumulative ? 'recordsFromCumulative' : 'recordsFrom')}</p>
               <div className="flex flex-wrap items-end gap-3">
                 <label>
-                  <span style={lbl}>Period</span>
+                  <span style={lbl}>{t('period')}</span>
                   <select value={qIdx} onChange={ev => { setQIdx(Number(ev.target.value)); setPreview(null); }} style={{ ...input, width: 'auto' }}>
-                    {qtrs.map((q, i) => <option key={i} value={i}>{q.label}</option>)}
+                    {qtrs.map((q, i) => <option key={i} value={i}>{t(`q${i + 1}`)}</option>)}
                   </select>
                 </label>
                 {/period/.test(e.path) && !/historic/.test(e.id) && !/furnished/.test(e.path) && (
                   <label className="flex items-center gap-2 text-sm" style={{ color: '#1C1208' }}>
                     <input type="checkbox" checked={fhl} onChange={ev => { setFhl(ev.target.checked); setPreview(null); }} />
-                    These are furnished holiday lettings (before 2025-26)
+                    {t('fhlCheckbox')}
                   </label>
                 )}
-                <button type="button" style={secondaryBtn} disabled={busy} onClick={() => send(true)}>Show the figures</button>
+                <button type="button" style={secondaryBtn} disabled={busy} onClick={() => send(true)}>{t('showFigures')}</button>
               </div>
               {preview && (
                 <div className="mt-2">
-                  <p className="text-xs" style={{ color: '#1C1208' }}>{preview.records} record{preview.records === 1 ? '' : 's'} counted.</p>
+                  <p className="text-xs" style={{ color: '#1C1208' }}>{t('recordsCounted', { n: preview.records })}</p>
                   {preview.problems.map((p, i) => <p key={i} className="text-xs" style={{ color: '#991B1B' }}>{p}</p>)}
                   <pre className="text-xs mt-1 p-2 rounded-lg overflow-x-auto" style={{ backgroundColor: '#FDFCF8', color: '#1C1208', maxHeight: '16rem' }}>{JSON.stringify(preview.body, null, 2)}</pre>
                 </div>
@@ -380,7 +398,7 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
             <div className="mb-3">
               {e.bodies.length > 1 && (
                 <label className="block mb-2" style={{ maxWidth: '24rem' }}>
-                  <span style={lbl}>Which tax years</span>
+                  <span style={lbl}>{t('whichYears')}</span>
                   <select value={variant} onChange={ev => { setVariant(Number(ev.target.value)); setBody(undefined); }} style={input}>
                     {e.bodies.map((b, i) => <option key={i} value={i}>{b.title}</option>)}
                   </select>
@@ -388,42 +406,44 @@ function EndpointCard({ e, taxYear, qs, sandbox, ids, businesses, lastGet, onRes
               )}
               <div className="flex flex-wrap gap-2 mb-2">
                 {lastGet !== undefined && lastGet !== null && (
-                  <button type="button" style={secondaryBtn} onClick={() => setBody(fitToSchema(lastGet, schema))}>Fill in what HMRC holds</button>
+                  <button type="button" style={secondaryBtn} onClick={() => setBody(fitToSchema(lastGet, schema))}>{t('fillHmrc')}</button>
                 )}
                 {sandbox && e.bodies[variant]?.example != null && (
-                  <button type="button" style={secondaryBtn} onClick={() => setBody(fitToSchema(e.bodies[variant].example, schema))}>Fill in HMRC&apos;s test example</button>
+                  <button type="button" style={secondaryBtn} onClick={() => setBody(fitToSchema(e.bodies[variant].example, schema))}>{t('fillExample')}</button>
                 )}
-                {body !== undefined && <button type="button" style={secondaryBtn} onClick={() => setBody(undefined)}>Clear</button>}
+                {body !== undefined && <button type="button" style={secondaryBtn} onClick={() => setBody(undefined)}>{t('clear')}</button>}
               </div>
               <SchemaForm key={`${variant}`} schema={schema} value={body} onChange={setBody} />
             </div>
           ) : null}
 
           <button type="button" disabled={busy || !e.allowed} onClick={() => send()} style={{ ...primaryBtn, opacity: busy || !e.allowed ? 0.6 : 1, backgroundColor: e.method === 'DELETE' ? '#991B1B' : '#A04E1C' }}>
-            {busy ? 'Sending to HMRC…' : `${m.text} — ${e.summary}`}
+            {busy ? t('sending') : `${badge} — ${title}`}
           </button>
 
           {result && (
             <div className="mt-3" aria-live="polite">
               {result.ok ? (
                 <p role="status" className="text-sm font-semibold" style={{ color: '#2F5232' }}>
-                  HMRC accepted this ({result.status}){result.sent?.records !== undefined ? ` — built from ${result.sent.records} record${result.sent.records === 1 ? '' : 's'}` : ''}.
+                  {result.sent?.records !== undefined
+                    ? t('acceptedRecords', { status: result.status, n: result.sent.records })
+                    : t('accepted', { status: result.status })}
                 </p>
               ) : (
                 <div role="alert" className="p-3 rounded-xl text-sm" style={{ backgroundColor: '#FEE2E2', color: '#991B1B' }}>
-                  <p className="font-semibold">{result.error ?? `HMRC did not accept this (${result.status}).`}</p>
+                  <p className="font-semibold">{result.error ?? t('notAccepted', { status: result.status })}</p>
                   {errors.map((er, i) => (
                     <p key={i} className="mt-1">
                       <code style={{ fontSize: '0.75rem' }}>{er.code}</code> — {er.message}
-                      {er.paths?.length ? <span style={{ display: 'block', fontSize: '0.72rem' }}>Fields: {er.paths.join(', ')}</span> : null}
+                      {er.paths?.length ? <span style={{ display: 'block', fontSize: '0.72rem' }}>{t('fields')} {er.paths.join(', ')}</span> : null}
                     </p>
                   ))}
                 </div>
               )}
-              {result.correlationId && <p className="text-xs mt-1" style={{ color: '#6B6256' }}>HMRC reference (correlation ID): {result.correlationId}</p>}
+              {result.correlationId && <p className="text-xs mt-1" style={{ color: '#6B6256' }}>{t('correlation', { id: result.correlationId })}</p>}
               {result.body != null && (
                 <details className="mt-2">
-                  <summary className="text-xs cursor-pointer" style={{ color: '#4A4035' }}>What HMRC sent back</summary>
+                  <summary className="text-xs cursor-pointer" style={{ color: '#4A4035' }}>{t('sentBack')}</summary>
                   <pre className="text-xs mt-1 p-2 rounded-lg overflow-x-auto" style={{ backgroundColor: '#F7F2E9', color: '#1C1208', maxHeight: '24rem' }}>{JSON.stringify(result.body, null, 2)}</pre>
                 </details>
               )}
@@ -440,6 +460,7 @@ function ParamInput({ name, value, onChange, ids, businesses }: {
   businesses: { businessId: string; typeOfBusiness?: string; tradingName?: string }[];
 }) {
   const listId = useId();
+  const locale = useLocale();
   if (name === 'calculationType') {
     return (
       <label>
@@ -471,7 +492,7 @@ function ParamInput({ name, value, onChange, ids, businesses }: {
     : ids;
   return (
     <label>
-      <span style={lbl}>{name === 'propId' ? 'Property ID' : humanize(name)}</span>
+      <span style={lbl}>{fieldLabel(name, locale) ?? (name === 'propId' ? 'Property ID' : humanize(name))}</span>
       <input type="text" list={listId} value={value} onChange={e => onChange(e.target.value)} style={input}
         placeholder={name === 'taxYear' ? '2026-27' : name === 'businessId' ? 'From “List All Businesses”' : ''} />
       <datalist id={listId}>

@@ -1,0 +1,2166 @@
+{
+"labels": {
+"accommodation": {
+"ar": "السكن",
+"es": "Alojamiento",
+"fr": "Logement",
+"ja": "宿泊施設",
+"ko": "숙박",
+"zh": "住宿"
+},
+"actualMarketValueOfSharesOnAward": {
+"ar": "القيمة السوقية الفعلية للأسهم عند المنح",
+"es": "Valor de mercado real de las acciones al concederse",
+"fr": "Valeur de marché réelle des actions à l'attribution",
+"ja": "付与時の株式の実際の市場価値",
+"ko": "부여 시 주식의 실제 시장가치",
+"zh": "授予时股份的实际市值"
+},
+"adjustments": {
+"ar": "التعديلات",
+"es": "Ajustes",
+"fr": "Ajustements",
+"ja": "調整",
+"ko": "조정",
+"zh": "调整"
+},
+"allowances": {
+"ar": "الإعفاءات",
+"es": "Deducciones",
+"fr": "Déductions",
+"ja": "控除",
+"ko": "공제",
+"zh": "免税额"
+},
+"amount": {
+"ar": "المبلغ",
+"es": "Importe",
+"fr": "Montant",
+"ja": "金額",
+"ko": "금액",
+"zh": "金额"
+},
+"amountBeforeTax": {
+"ar": "المبلغ قبل الضريبة",
+"es": "Importe antes de impuestos",
+"fr": "Montant avant impôt",
+"ja": "税引前金額",
+"ko": "세전 금액",
+"zh": "税前金额"
+},
+"amountClaimed": {
+"ar": "المبلغ المطالب به",
+"es": "Importe reclamado",
+"fr": "Montant réclamé",
+"ja": "請求額",
+"ko": "청구 금액",
+"zh": "申索金额"
+},
+"amountDeducted": {
+"ar": "المبلغ المخصوم",
+"es": "Importe deducido",
+"fr": "Montant déduit",
+"ja": "控除額",
+"ko": "공제된 금액",
+"zh": "已扣除金额"
+},
+"amountOfChildBenefitReceived": {
+"ar": "مبلغ إعانة الطفل المستلم",
+"es": "Importe de Child Benefit recibido",
+"fr": "Montant de Child Benefit reçu",
+"ja": "受給した児童手当の額",
+"ko": "받은 아동수당 금액",
+"zh": "已领取的儿童福利金额"
+},
+"amountOfConsiderationReceived": {
+"ar": "مبلغ المقابل المستلم",
+"es": "Importe de la contraprestación recibida",
+"fr": "Montant de la contrepartie reçue",
+"ja": "受け取った対価の額",
+"ko": "받은 대가 금액",
+"zh": "收到的对价金额"
+},
+"amountPaidForOption": {
+"ar": "المبلغ المدفوع مقابل الخيار",
+"es": "Importe pagado por la opción",
+"fr": "Montant payé pour l'option",
+"ja": "オプションの支払額",
+"ko": "옵션 지급액",
+"zh": "为期权支付的金额"
+},
+"amountPaidForSharesOnAward": {
+"ar": "المبلغ المدفوع للأسهم عند المنح",
+"es": "Importe pagado por las acciones al concederse",
+"fr": "Montant payé pour les actions à l'attribution",
+"ja": "付与時の株式の支払額",
+"ko": "부여 시 주식 지급액",
+"zh": "授予时为股份支付的金额"
+},
+"annualAdjustments": {
+"ar": "التعديلات السنوية",
+"es": "Ajustes anuales",
+"fr": "Ajustements annuels",
+"ja": "年次調整",
+"ko": "연간 조정",
+"zh": "年度调整"
+},
+"annualAllowanceTaxPaid": {
+"ar": "الضريبة المدفوعة على الحد السنوي",
+"es": "Impuesto pagado por el límite anual",
+"fr": "Impôt payé au titre du plafond annuel",
+"ja": "年間拠出枠超過分の納付税額",
+"ko": "연간 한도 관련 납부 세액",
+"zh": "已缴年度限额税款"
+},
+"annualAllowances": {
+"ar": "الإعفاءات السنوية",
+"es": "Deducciones anuales",
+"fr": "Déductions annuelles",
+"ja": "年次控除",
+"ko": "연간 공제",
+"zh": "年度免税额"
+},
+"annualInvestmentAllowance": {
+"ar": "إعفاء الاستثمار السنوي",
+"es": "Deducción anual por inversión",
+"fr": "Déduction annuelle pour investissement",
+"ja": "年間投資控除",
+"ko": "연간 투자 공제",
+"zh": "年度投资免税额"
+},
+"applyFirst": {
+"ar": "التطبيق أولاً",
+"es": "Aplicar primero",
+"fr": "Appliquer en premier",
+"ja": "先に適用",
+"ko": "먼저 적용",
+"zh": "优先使用"
+},
+"assetTransfer": {
+"ar": "نقل الأصول",
+"es": "Transferencia de activos",
+"fr": "Transfert d'actifs",
+"ja": "資産の移転",
+"ko": "자산 이전",
+"zh": "资产转让"
+},
+"assets": {
+"ar": "الأصول",
+"es": "Activos",
+"fr": "Actifs",
+"ja": "資産",
+"ko": "자산",
+"zh": "资产"
+},
+"balancingCharge": {
+"ar": "رسوم الموازنة",
+"es": "Cargo de compensación",
+"fr": "Charge d'équilibrage",
+"ja": "バランシングチャージ",
+"ko": "균형 부과금",
+"zh": "平衡费用"
+},
+"beneficialLoan": {
+"ar": "قرض تفضيلي",
+"es": "Préstamo ventajoso",
+"fr": "Prêt avantageux",
+"ja": "低利貸付",
+"ko": "저리 대출",
+"zh": "优惠贷款"
+},
+"benefitFromEmployerFinancedRetirementScheme": {
+"ar": "مزايا خطة التقاعد الممولة من صاحب العمل",
+"es": "Prestación de plan de jubilación financiado por el empleador",
+"fr": "Prestation d'un régime de retraite financé par l'employeur",
+"ja": "雇用主負担退職制度からの給付",
+"ko": "고용주 부담 퇴직제도 급여",
+"zh": "雇主资助退休计划的福利"
+},
+"benefitId": {
+"ar": "معرّف الإعانة",
+"es": "ID de la prestación",
+"fr": "ID de la prestation",
+"ja": "給付 ID",
+"ko": "급여 ID",
+"zh": "福利 ID"
+},
+"benefitInExcessOfLifetimeAllowance": {
+"ar": "مزايا تتجاوز الحد مدى الحياة",
+"es": "Prestación por encima del límite vitalicio",
+"fr": "Prestation au-delà du plafond à vie",
+"ja": "生涯拠出枠を超える給付",
+"ko": "평생 한도 초과 급여",
+"zh": "超过终身限额的福利"
+},
+"benefitType": {
+"ar": "نوع الإعانة",
+"es": "Tipo de prestación",
+"fr": "Type de prestation",
+"ja": "給付の種類",
+"ko": "급여 유형",
+"zh": "福利类型"
+},
+"benefitsInKind": {
+"ar": "المزايا العينية",
+"es": "Prestaciones en especie",
+"fr": "Avantages en nature",
+"ja": "現物給付",
+"ko": "현물 급여",
+"zh": "实物福利"
+},
+"broughtForwardLosses": {
+"ar": "الخسائر المرحّلة",
+"es": "Pérdidas arrastradas",
+"fr": "Pertes reportées",
+"ja": "繰越損失",
+"ko": "이월 손실",
+"zh": "结转亏损"
+},
+"broughtFwdResidentialFinancialCost": {
+"ar": "تكاليف التمويل السكني المرحّلة",
+"es": "Costes financieros residenciales arrastrados",
+"fr": "Coûts financiers résidentiels reportés",
+"ja": "繰越住宅金融費用",
+"ko": "이월 주거용 금융비용",
+"zh": "结转的住宅融资成本"
+},
+"building": {
+"ar": "المبنى",
+"es": "Edificio",
+"fr": "Bâtiment",
+"ja": "建物",
+"ko": "건물",
+"zh": "建筑物"
+},
+"businessId": {
+"ar": "معرّف النشاط التجاري",
+"es": "ID del negocio",
+"fr": "ID de l'activité",
+"ja": "事業 ID",
+"ko": "사업 ID",
+"zh": "业务 ID"
+},
+"businessPremisesRenovationAllowance": {
+"ar": "إعفاء تجديد المباني التجارية",
+"es": "Deducción por renovación de locales comerciales",
+"fr": "Déduction pour rénovation de locaux commerciaux",
+"ja": "事業用建物改修控除",
+"ko": "사업장 개보수 공제",
+"zh": "商业场所翻新免税额"
+},
+"businessPremisesRenovationAllowanceBalancingCharges": {
+"ar": "رسوم موازنة إعفاء تجديد المباني التجارية",
+"es": "Cargos de compensación por renovación de locales",
+"fr": "Charges d'équilibrage pour rénovation de locaux",
+"ja": "事業用建物改修控除のバランシングチャージ",
+"ko": "사업장 개보수 공제 균형 부과금",
+"zh": "商业场所翻新免税额平衡费用"
+},
+"businessTravelCosts": {
+"ar": "تكاليف السفر للعمل",
+"es": "Gastos de viajes de negocios",
+"fr": "Frais de déplacement professionnels",
+"ja": "出張費",
+"ko": "업무 출장비",
+"zh": "商务差旅费用"
+},
+"calculationId": {
+"ar": "معرّف الحساب",
+"es": "ID del cálculo",
+"fr": "ID du calcul",
+"ja": "計算 ID",
+"ko": "계산 ID",
+"zh": "计算 ID"
+},
+"capitalGainsTax": {
+"ar": "ضريبة الأرباح الرأسمالية",
+"es": "Impuesto sobre ganancias de capital",
+"fr": "Impôt sur les plus-values",
+"ja": "キャピタルゲイン税",
+"ko": "양도소득세",
+"zh": "资本利得税"
+},
+"car": {
+"ar": "السيارة",
+"es": "Coche",
+"fr": "Voiture",
+"ja": "自動車",
+"ko": "자동차",
+"zh": "汽车"
+},
+"carFuel": {
+"ar": "وقود السيارة",
+"es": "Combustible del coche",
+"fr": "Carburant de la voiture",
+"ja": "自動車燃料",
+"ko": "자동차 연료",
+"zh": "汽车燃油"
+},
+"carryBack": {
+"ar": "الترحيل للخلف",
+"es": "Compensación hacia atrás",
+"fr": "Report en arrière",
+"ja": "繰戻し",
+"ko": "소급 공제",
+"zh": "向前结转"
+},
+"carryBackLossesDecrease": {
+"ar": "التخفيض بترحيل الخسائر للخلف",
+"es": "Reducción por pérdidas compensadas hacia atrás",
+"fr": "Réduction au titre des pertes reportées en arrière",
+"ja": "損失繰戻しによる減額",
+"ko": "손실 소급 공제 감액",
+"zh": "向前结转亏损的减税"
+},
+"carryForward": {
+"ar": "الترحيل للأمام",
+"es": "Arrastre a ejercicios futuros",
+"fr": "Report en avant",
+"ja": "繰越し",
+"ko": "이월",
+"zh": "向后结转"
+},
+"carrySideways": {
+"ar": "المقاصة مع دخل آخر",
+"es": "Compensación con otras rentas",
+"fr": "Imputation sur d'autres revenus",
+"ja": "他所得との相殺",
+"ko": "다른 소득과 상계",
+"zh": "横向抵扣"
+},
+"cessationDate": {
+"ar": "تاريخ التوقف",
+"es": "Fecha de cese",
+"fr": "Date de cessation",
+"ja": "終了日",
+"ko": "종료일",
+"zh": "终止日期"
+},
+"claims": {
+"ar": "المطالبات",
+"es": "Reclamaciones",
+"fr": "Demandes",
+"ja": "請求",
+"ko": "청구",
+"zh": "申索"
+},
+"class4": {
+"ar": "الفئة 4",
+"es": "Clase 4",
+"fr": "Classe 4",
+"ja": "クラス 4",
+"ko": "Class 4",
+"zh": "第 4 类国民保险"
+},
+"classOfShareAwarded": {
+"ar": "فئة السهم الممنوح",
+"es": "Clase de acción concedida",
+"fr": "Catégorie d'action attribuée",
+"ja": "付与された株式の種類",
+"ko": "부여된 주식 종류",
+"zh": "授予的股份类别"
+},
+"classOfSharesAcquired": {
+"ar": "فئة الأسهم المكتسبة",
+"es": "Clase de acciones adquiridas",
+"fr": "Catégorie d'actions acquises",
+"ja": "取得した株式の種類",
+"ko": "취득한 주식 종류",
+"zh": "取得的股份类别"
+},
+"consolidatedExpenses": {
+"ar": "المصروفات الموحدة",
+"es": "Gastos consolidados",
+"fr": "Dépenses regroupées",
+"ja": "一括経費",
+"ko": "통합 경비",
+"zh": "合并支出"
+},
+"costOfReplacingDomesticGoods": {
+"ar": "تكلفة استبدال الأدوات المنزلية",
+"es": "Coste de reponer bienes domésticos",
+"fr": "Coût de remplacement des biens domestiques",
+"ja": "家庭用品の買替費用",
+"ko": "가정용품 교체 비용",
+"zh": "更换家用物品费用"
+},
+"costOfReplacingDomesticItems": {
+"ar": "تكلفة استبدال المستلزمات المنزلية",
+"es": "Coste de reponer artículos domésticos",
+"fr": "Coût de remplacement des articles domestiques",
+"ja": "家庭用品の買替費用",
+"ko": "가정용품 교체 비용",
+"zh": "更换家用物品费用"
+},
+"costOfServices": {
+"ar": "تكلفة الخدمات",
+"es": "Coste de servicios",
+"fr": "Coût des services",
+"ja": "サービス費用",
+"ko": "서비스 비용",
+"zh": "服务费用"
+},
+"countryCode": {
+"ar": "رمز الدولة",
+"es": "Código de país",
+"fr": "Code pays",
+"ja": "国コード",
+"ko": "국가 코드",
+"zh": "国家代码"
+},
+"currentYearGeneralIncome": {
+"ar": "الدخل العام للسنة الحالية",
+"es": "Renta general del año en curso",
+"fr": "Revenu général de l'année en cours",
+"ja": "当年度の一般所得",
+"ko": "당해 연도 일반 소득",
+"zh": "本年度一般收入"
+},
+"currentYearLosses": {
+"ar": "خسائر السنة الحالية",
+"es": "Pérdidas del año en curso",
+"fr": "Pertes de l'année en cours",
+"ja": "当年度の損失",
+"ko": "당해 연도 손실",
+"zh": "本年度亏损"
+},
+"customerReference": {
+"ar": "مرجع العميل",
+"es": "Referencia del cliente",
+"fr": "Référence client",
+"ja": "顧客参照番号",
+"ko": "고객 참조번호",
+"zh": "客户参考号"
+},
+"dateCeased": {
+"ar": "تاريخ الانتهاء",
+"es": "Fecha de cese",
+"fr": "Date de fin",
+"ja": "終了日",
+"ko": "종료일",
+"zh": "终止日期"
+},
+"dateOfEvent": {
+"ar": "تاريخ الحدث",
+"es": "Fecha del hecho",
+"fr": "Date de l'événement",
+"ja": "発生日",
+"ko": "발생일",
+"zh": "事件日期"
+},
+"dateOfOptionGrant": {
+"ar": "تاريخ منح الخيار",
+"es": "Fecha de concesión de la opción",
+"fr": "Date d'attribution de l'option",
+"ja": "オプション付与日",
+"ko": "옵션 부여일",
+"zh": "期权授予日期"
+},
+"dateSharesAwarded": {
+"ar": "تاريخ منح الأسهم",
+"es": "Fecha de concesión de las acciones",
+"fr": "Date d'attribution des actions",
+"ja": "株式付与日",
+"ko": "주식 부여일",
+"zh": "股份授予日期"
+},
+"dateSharesCeasedToBeSubjectToPlan": {
+"ar": "تاريخ خروج الأسهم من الخطة",
+"es": "Fecha en que las acciones dejaron de estar sujetas al plan",
+"fr": "Date à laquelle les actions ont cessé de relever du plan",
+"ja": "株式が制度の対象外となった日",
+"ko": "주식이 제도에서 벗어난 날",
+"zh": "股份退出计划的日期"
+},
+"dblTaxationArticle": {
+"ar": "مادة الازدواج الضريبي",
+"es": "Artículo del convenio de doble imposición",
+"fr": "Article de la convention de double imposition",
+"ja": "二重課税条項",
+"ko": "이중과세 조항",
+"zh": "双重征税条款"
+},
+"dblTaxationCountryCode": {
+"ar": "رمز دولة الازدواج الضريبي",
+"es": "Código de país de doble imposición",
+"fr": "Code pays de double imposition",
+"ja": "二重課税の国コード",
+"ko": "이중과세 국가 코드",
+"zh": "双重征税国家代码"
+},
+"dblTaxationRelief": {
+"ar": "الإعفاء من الازدواج الضريبي",
+"es": "Desgravación por doble imposición",
+"fr": "Allègement de double imposition",
+"ja": "二重課税救済",
+"ko": "이중과세 경감",
+"zh": "双重征税减免"
+},
+"dblTaxationTreaty": {
+"ar": "اتفاقية الازدواج الضريبي",
+"es": "Convenio de doble imposición",
+"fr": "Convention de double imposition",
+"ja": "二重課税条約",
+"ko": "이중과세 조약",
+"zh": "双重征税协定"
+},
+"deductions": {
+"ar": "الاستقطاعات",
+"es": "Deducciones",
+"fr": "Retenues",
+"ja": "控除項目",
+"ko": "공제 항목",
+"zh": "扣除项"
+},
+"disability": {
+"ar": "الإعاقة",
+"es": "Discapacidad",
+"fr": "Handicap",
+"ja": "障害",
+"ko": "장애",
+"zh": "残疾"
+},
+"earlyYearLosses": {
+"ar": "خسائر السنوات الأولى",
+"es": "Pérdidas de los primeros años",
+"fr": "Pertes des premières années",
+"ja": "初期年度の損失",
+"ko": "초기 연도 손실",
+"zh": "早年亏损"
+},
+"educationalServices": {
+"ar": "الخدمات التعليمية",
+"es": "Servicios educativos",
+"fr": "Services éducatifs",
+"ja": "教育サービス",
+"ko": "교육 서비스",
+"zh": "教育服务"
+},
+"electionEnteredIgnoreRestrictions": {
+"ar": "اختيار تجاهل القيود",
+"es": "Opción de ignorar restricciones",
+"fr": "Option d'ignorer les restrictions",
+"ja": "制限を無視する選択",
+"ko": "제한 무시 선택",
+"zh": "已选择忽略限制"
+},
+"electricChargePointAllowance": {
+"ar": "إعفاء نقاط شحن المركبات الكهربائية",
+"es": "Deducción por puntos de recarga eléctrica",
+"fr": "Déduction pour bornes de recharge",
+"ja": "EV 充電設備控除",
+"ko": "전기차 충전기 공제",
+"zh": "电动车充电桩免税额"
+},
+"employerName": {
+"ar": "اسم صاحب العمل",
+"es": "Nombre del empleador",
+"fr": "Nom de l'employeur",
+"ja": "雇用主名",
+"ko": "고용주 이름",
+"zh": "雇主名称"
+},
+"employerProvidedProfessionalSubscriptions": {
+"ar": "اشتراكات مهنية مقدمة من صاحب العمل",
+"es": "Cuotas profesionales pagadas por el empleador",
+"fr": "Cotisations professionnelles payées par l'employeur",
+"ja": "雇用主負担の専門団体会費",
+"ko": "고용주 제공 전문 회비",
+"zh": "雇主支付的专业会费"
+},
+"employerProvidedServices": {
+"ar": "خدمات مقدمة من صاحب العمل",
+"es": "Servicios proporcionados por el empleador",
+"fr": "Services fournis par l'employeur",
+"ja": "雇用主提供のサービス",
+"ko": "고용주 제공 서비스",
+"zh": "雇主提供的服务"
+},
+"employerRef": {
+"ar": "مرجع صاحب العمل",
+"es": "Referencia del empleador",
+"fr": "Référence employeur",
+"ja": "雇用主参照番号",
+"ko": "고용주 참조번호",
+"zh": "雇主参考号"
+},
+"employersNicPaid": {
+"ar": "مساهمات التأمين الوطني المدفوعة من صاحب العمل",
+"es": "NIC pagadas por el empleador",
+"fr": "NIC payées par l'employeur",
+"ja": "雇用主負担の国民保険料",
+"ko": "고용주 납부 국민보험료",
+"zh": "雇主已缴国民保险"
+},
+"employment": {
+"ar": "الوظيفة",
+"es": "Empleo",
+"fr": "Emploi",
+"ja": "雇用",
+"ko": "고용",
+"zh": "工作"
+},
+"employmentId": {
+"ar": "معرّف الوظيفة",
+"es": "ID del empleo",
+"fr": "ID de l'emploi",
+"ja": "雇用 ID",
+"ko": "고용 ID",
+"zh": "工作 ID"
+},
+"endDate": {
+"ar": "تاريخ الانتهاء",
+"es": "Fecha de fin",
+"fr": "Date de fin",
+"ja": "終了日",
+"ko": "종료일",
+"zh": "结束日期"
+},
+"endReason": {
+"ar": "سبب الانتهاء",
+"es": "Motivo de finalización",
+"fr": "Motif de fin",
+"ja": "終了理由",
+"ko": "종료 사유",
+"zh": "结束原因"
+},
+"enhancedStructuredBuildingAllowance": {
+"ar": "إعفاء المباني والهياكل المعزز",
+"es": "Deducción mejorada por estructuras y edificios",
+"fr": "Déduction renforcée pour structures et bâtiments",
+"ja": "強化版建造物控除",
+"ko": "강화 건축물 공제",
+"zh": "加强版建筑免税额"
+},
+"entertaining": {
+"ar": "مصروفات الضيافة",
+"es": "Gastos de representación",
+"fr": "Frais de réception",
+"ja": "接待費",
+"ko": "접대비",
+"zh": "招待费"
+},
+"exemptAmount": {
+"ar": "المبلغ المعفى",
+"es": "Importe exento",
+"fr": "Montant exonéré",
+"ja": "非課税額",
+"ko": "비과세 금액",
+"zh": "免税金额"
+},
+"exemptEmployersPensionContribs": {
+"ar": "مساهمات التقاعد المعفاة من صاحب العمل",
+"es": "Aportaciones exentas del empleador a pensiones",
+"fr": "Cotisations de retraite exonérées de l'employeur",
+"ja": "雇用主の非課税年金拠出",
+"ko": "고용주 비과세 연금 기여금",
+"zh": "雇主免税养老金供款"
+},
+"exercisePrice": {
+"ar": "سعر الممارسة",
+"es": "Precio de ejercicio",
+"fr": "Prix d'exercice",
+"ja": "行使価格",
+"ko": "행사가격",
+"zh": "行权价"
+},
+"expenseAmount": {
+"ar": "مبلغ المصروف",
+"es": "Importe del gasto",
+"fr": "Montant de la dépense",
+"ja": "経費額",
+"ko": "경비 금액",
+"zh": "支出金额"
+},
+"expenses": {
+"ar": "المصروفات",
+"es": "Gastos",
+"fr": "Dépenses",
+"ja": "経費",
+"ko": "경비",
+"zh": "支出"
+},
+"financialCosts": {
+"ar": "التكاليف التمويلية",
+"es": "Costes financieros",
+"fr": "Coûts financiers",
+"ja": "金融費用",
+"ko": "금융비용",
+"zh": "融资成本"
+},
+"firstYear": {
+"ar": "السنة الأولى",
+"es": "Primer año",
+"fr": "Première année",
+"ja": "初年度",
+"ko": "첫해",
+"zh": "首年"
+},
+"firstYearAllowanceOnPlantAndMachinery": {
+"ar": "إعفاء السنة الأولى على المعدات والآلات",
+"es": "Deducción del primer año por maquinaria",
+"fr": "Déduction de première année sur les équipements",
+"ja": "機械設備の初年度控除",
+"ko": "기계설비 첫해 공제",
+"zh": "厂房和机器首年免税额"
+},
+"flatRateJobExpenses": {
+"ar": "مصروفات العمل بمعدل ثابت",
+"es": "Gastos laborales a tanto alzado",
+"fr": "Frais professionnels forfaitaires",
+"ja": "定額の職務経費",
+"ko": "정액 업무 경비",
+"zh": "固定额工作支出"
+},
+"foreignFhlEea": {
+"ar": "إيجار العطلات المفروش في المنطقة الاقتصادية الأوروبية (FHL)",
+"es": "Alquiler vacacional amueblado en el EEE (FHL)",
+"fr": "Location de vacances meublée dans l'EEE (FHL)",
+"ja": "EEA の家具付き休暇用賃貸（FHL）",
+"ko": "EEA 가구 딸린 휴가용 임대(FHL)",
+"zh": "欧洲经济区度假出租屋（FHL）"
+},
+"foreignNonFhlProperty": {
+"ar": "عقار أجنبي غير FHL",
+"es": "Inmueble extranjero no FHL",
+"fr": "Bien étranger hors FHL",
+"ja": "海外の FHL 以外の不動産",
+"ko": "해외 비 FHL 부동산",
+"zh": "海外非 FHL 房产"
+},
+"foreignPensions": {
+"ar": "المعاشات الأجنبية",
+"es": "Pensiones extranjeras",
+"fr": "Pensions étrangères",
+"ja": "海外年金",
+"ko": "해외 연금",
+"zh": "海外养老金"
+},
+"foreignProperty": {
+"ar": "العقار الأجنبي",
+"es": "Inmueble extranjero",
+"fr": "Bien immobilier étranger",
+"ja": "海外不動産",
+"ko": "해외 부동산",
+"zh": "海外房产"
+},
+"foreignService": {
+"ar": "الخدمة في الخارج",
+"es": "Servicio en el extranjero",
+"fr": "Service à l'étranger",
+"ja": "海外勤務",
+"ko": "해외 근무",
+"zh": "海外服务"
+},
+"foreignTaxCreditRelief": {
+"ar": "إعفاء ائتمان الضريبة الأجنبية",
+"es": "Deducción por impuestos pagados en el extranjero",
+"fr": "Crédit d'impôt étranger",
+"ja": "外国税額控除",
+"ko": "외국납부세액공제",
+"zh": "境外税收抵免"
+},
+"foreignTaxPaid": {
+"ar": "الضريبة الأجنبية المدفوعة",
+"es": "Impuesto pagado en el extranjero",
+"fr": "Impôt étranger payé",
+"ja": "外国で納付した税額",
+"ko": "해외 납부 세액",
+"zh": "已缴境外税款"
+},
+"foreignTaxPaidOrDeducted": {
+"ar": "الضريبة الأجنبية المدفوعة أو المستقطعة",
+"es": "Impuesto extranjero pagado o retenido",
+"fr": "Impôt étranger payé ou retenu",
+"ja": "外国で納付または源泉徴収された税額",
+"ko": "해외 납부 또는 원천징수 세액",
+"zh": "已缴或已扣境外税款"
+},
+"fromDate": {
+"ar": "تاريخ البدء",
+"es": "Fecha de inicio",
+"fr": "Date de début",
+"ja": "開始日",
+"ko": "시작일",
+"zh": "开始日期"
+},
+"hotelAndMealExpenses": {
+"ar": "مصروفات الفندق والوجبات",
+"es": "Gastos de hotel y comidas",
+"fr": "Frais d'hôtel et de repas",
+"ja": "宿泊費・食費",
+"ko": "숙박비 및 식비",
+"zh": "住宿和餐饮支出"
+},
+"inExcessOfTheAnnualAllowance": {
+"ar": "ما يتجاوز الحد السنوي",
+"es": "Exceso sobre el límite anual",
+"fr": "Dépassement du plafond annuel",
+"ja": "年間拠出枠超過分",
+"ko": "연간 한도 초과분",
+"zh": "超出年度限额部分"
+},
+"income": {
+"ar": "الدخل",
+"es": "Ingresos",
+"fr": "Revenus",
+"ja": "収入",
+"ko": "소득",
+"zh": "收入"
+},
+"incomeTax": {
+"ar": "ضريبة الدخل",
+"es": "Impuesto sobre la renta",
+"fr": "Impôt sur le revenu",
+"ja": "所得税",
+"ko": "소득세",
+"zh": "所得税"
+},
+"incomeTaxPaidByDirector": {
+"ar": "ضريبة الدخل المدفوعة من المدير",
+"es": "Impuesto sobre la renta pagado por el administrador",
+"fr": "Impôt sur le revenu payé par le dirigeant",
+"ja": "取締役が納付した所得税",
+"ko": "이사가 납부한 소득세",
+"zh": "董事缴纳的所得税"
+},
+"isAnnualAllowanceReduced": {
+"ar": "هل تم تخفيض الحد السنوي؟",
+"es": "¿Se ha reducido el límite anual?",
+"fr": "Le plafond annuel est-il réduit ?",
+"ja": "年間拠出枠が減額されているか",
+"ko": "연간 한도 감액 여부",
+"zh": "年度限额是否被削减"
+},
+"jobExpenses": {
+"ar": "مصروفات العمل",
+"es": "Gastos laborales",
+"fr": "Frais professionnels",
+"ja": "職務経費",
+"ko": "업무 경비",
+"zh": "工作支出"
+},
+"jointlyLet": {
+"ar": "مؤجر بالاشتراك",
+"es": "Alquilado en copropiedad",
+"fr": "Loué conjointement",
+"ja": "共同賃貸",
+"ko": "공동 임대",
+"zh": "共同出租"
+},
+"lossBroughtForward": {
+"ar": "الخسارة المرحّلة",
+"es": "Pérdida arrastrada",
+"fr": "Perte reportée",
+"ja": "繰越損失",
+"ko": "이월 손실",
+"zh": "结转亏损"
+},
+"losses": {
+"ar": "الخسائر",
+"es": "Pérdidas",
+"fr": "Pertes",
+"ja": "損失",
+"ko": "손실",
+"zh": "亏损"
+},
+"lumpSumBenefitTakenInExcessOfLifetimeAllowance": {
+"ar": "مبلغ مقطوع تجاوز الحد مدى الحياة",
+"es": "Prestación en un pago único por encima del límite vitalicio",
+"fr": "Capital perçu au-delà du plafond à vie",
+"ja": "生涯拠出枠を超えて受け取った一時金",
+"ko": "평생 한도 초과 일시금",
+"zh": "超过终身限额领取的一次性福利"
+},
+"lumpSums": {
+"ar": "المبالغ المقطوعة",
+"es": "Pagos únicos",
+"fr": "Sommes forfaitaires",
+"ja": "一時金",
+"ko": "일시금",
+"zh": "一次性款项"
+},
+"marketValueAfterRestrictionsLifted": {
+"ar": "القيمة السوقية بعد رفع القيود",
+"es": "Valor de mercado tras levantarse las restricciones",
+"fr": "Valeur de marché après levée des restrictions",
+"ja": "制限解除後の市場価値",
+"ko": "제한 해제 후 시장가치",
+"zh": "限制解除后的市值"
+},
+"marketValueOfSharesOnExcise": {
+"ar": "القيمة السوقية للأسهم عند الممارسة",
+"es": "Valor de mercado de las acciones al ejercer",
+"fr": "Valeur de marché des actions à l'exercice",
+"ja": "行使時の株式の市場価値",
+"ko": "행사 시 주식 시장가치",
+"zh": "行权时股份的市值"
+},
+"medicalInsurance": {
+"ar": "التأمين الطبي",
+"es": "Seguro médico",
+"fr": "Assurance maladie",
+"ja": "医療保険",
+"ko": "의료보험",
+"zh": "医疗保险"
+},
+"migrantMemReliefQopsRefNo": {
+"ar": "رقم مرجع QROPS لإعفاء الأعضاء المهاجرين",
+"es": "Referencia QROPS de desgravación para miembros migrantes",
+"fr": "Référence QROPS d'allègement pour membres migrants",
+"ja": "移民会員救済 QROPS 参照番号",
+"ko": "이주 회원 경감 QROPS 참조번호",
+"zh": "移民成员减免 QROPS 参考号"
+},
+"mileage": {
+"ar": "المسافة المقطوعة",
+"es": "Kilometraje",
+"fr": "Kilométrage",
+"ja": "走行距離",
+"ko": "주행거리",
+"zh": "里程"
+},
+"mileageAllowanceRelief": {
+"ar": "إعفاء بدل المسافة",
+"es": "Desgravación por kilometraje",
+"fr": "Allègement pour indemnités kilométriques",
+"ja": "走行距離手当控除",
+"ko": "주행 수당 공제",
+"zh": "里程补贴减免"
+},
+"moneyPurchasedAllowance": {
+"ar": "حد الشراء النقدي",
+"es": "Límite de compra de dinero",
+"fr": "Plafond de cotisation à cotisations définies",
+"ja": "確定拠出型年金の拠出枠",
+"ko": "확정기여형 연간 한도",
+"zh": "货币购买年度限额"
+},
+"name": {
+"ar": "الاسم",
+"es": "Nombre",
+"fr": "Nom",
+"ja": "名前",
+"ko": "이름",
+"zh": "名称"
+},
+"noOfShareSecuritiesAwarded": {
+"ar": "عدد الأسهم الممنوحة",
+"es": "Número de acciones concedidas",
+"fr": "Nombre d'actions attribuées",
+"ja": "付与された株式数",
+"ko": "부여된 주식 수",
+"zh": "授予的股份数量"
+},
+"noOfSharesAcquired": {
+"ar": "عدد الأسهم المكتسبة",
+"es": "Número de acciones adquiridas",
+"fr": "Nombre d'actions acquises",
+"ja": "取得した株式数",
+"ko": "취득한 주식 수",
+"zh": "取得的股份数量"
+},
+"noSurcharge": {
+"ar": "بدون رسوم إضافية",
+"es": "Sin recargo",
+"fr": "Sans majoration",
+"ja": "追加課税なし",
+"ko": "가산세 없음",
+"zh": "无附加费"
+},
+"nonCash": {
+"ar": "غير نقدي",
+"es": "No monetario",
+"fr": "Non monétaire",
+"ja": "非現金",
+"ko": "비현금",
+"zh": "非现金"
+},
+"nonQualifyingRelocationExpenses": {
+"ar": "مصروفات النقل غير المؤهلة",
+"es": "Gastos de traslado no admisibles",
+"fr": "Frais de déménagement non admissibles",
+"ja": "対象外の転居費用",
+"ko": "비적격 이사 비용",
+"zh": "不合格的搬迁费用"
+},
+"nonResidentLandlord": {
+"ar": "مالك عقار غير مقيم",
+"es": "Arrendador no residente",
+"fr": "Bailleur non résident",
+"ja": "非居住者の家主",
+"ko": "비거주 임대인",
+"zh": "非居民房东"
+},
+"number": {
+"ar": "الرقم",
+"es": "Número",
+"fr": "Numéro",
+"ja": "番号",
+"ko": "번호",
+"zh": "编号"
+},
+"numberOfChildren": {
+"ar": "عدد الأطفال",
+"es": "Número de hijos",
+"fr": "Nombre d'enfants",
+"ja": "子どもの人数",
+"ko": "자녀 수",
+"zh": "子女人数"
+},
+"nurseryPlaces": {
+"ar": "أماكن الحضانة",
+"es": "Plazas de guardería",
+"fr": "Places en crèche",
+"ja": "保育枠",
+"ko": "보육 자리",
+"zh": "托儿名额"
+},
+"occupationalPension": {
+"ar": "المعاش المهني",
+"es": "Pensión de empleo",
+"fr": "Pension professionnelle",
+"ja": "職域年金",
+"ko": "직장 연금",
+"zh": "职业养老金"
+},
+"offPayrollWorker": {
+"ar": "عامل خارج كشوف الرواتب",
+"es": "Trabajador fuera de nómina",
+"fr": "Travailleur hors paie",
+"ja": "給与外労働者",
+"ko": "급여 외 근로자",
+"zh": "非工资单雇员"
+},
+"optionNotExercisedButConsiderationReceived": {
+"ar": "خيار لم يُمارس لكن تم استلام مقابل",
+"es": "Opción no ejercida pero con contraprestación recibida",
+"fr": "Option non exercée mais contrepartie reçue",
+"ja": "未行使だが対価を受領",
+"ko": "미행사이나 대가 수령",
+"zh": "未行权但收到对价"
+},
+"other": {
+"ar": "أخرى",
+"es": "Otros",
+"fr": "Autre",
+"ja": "その他",
+"ko": "기타",
+"zh": "其他"
+},
+"otherAndCapitalAllowances": {
+"ar": "إعفاءات أخرى ورأسمالية",
+"es": "Otras deducciones y deducciones de capital",
+"fr": "Autres déductions et déductions pour investissement",
+"ja": "その他および資本控除",
+"ko": "기타 및 자본 공제",
+"zh": "其他和资本免税额"
+},
+"otherCapitalAllowance": {
+"ar": "إعفاءات رأسمالية أخرى",
+"es": "Otras deducciones de capital",
+"fr": "Autres déductions pour investissement",
+"ja": "その他の資本控除",
+"ko": "기타 자본 공제",
+"zh": "其他资本免税额"
+},
+"otherIncome": {
+"ar": "دخل آخر",
+"es": "Otros ingresos",
+"fr": "Autres revenus",
+"ja": "その他の収入",
+"ko": "기타 소득",
+"zh": "其他收入"
+},
+"otherItems": {
+"ar": "بنود أخرى",
+"es": "Otros conceptos",
+"fr": "Autres éléments",
+"ja": "その他の項目",
+"ko": "기타 항목",
+"zh": "其他项目"
+},
+"otherPropertyIncome": {
+"ar": "دخل عقاري آخر",
+"es": "Otros ingresos inmobiliarios",
+"fr": "Autres revenus immobiliers",
+"ja": "その他の不動産収入",
+"ko": "기타 부동산 소득",
+"zh": "其他房产收入"
+},
+"overseasPensionContributions": {
+"ar": "مساهمات التقاعد في الخارج",
+"es": "Aportaciones a pensiones en el extranjero",
+"fr": "Cotisations de retraite à l'étranger",
+"ja": "海外年金拠出",
+"ko": "해외 연금 기여금",
+"zh": "海外养老金供款"
+},
+"overseasSchemeProvider": {
+"ar": "مزود الخطة في الخارج",
+"es": "Proveedor del plan en el extranjero",
+"fr": "Prestataire du régime étranger",
+"ja": "海外制度提供者",
+"ko": "해외 제도 제공자",
+"zh": "海外计划提供方"
+},
+"patentRoyaltiesPayments": {
+"ar": "مدفوعات إتاوات براءات الاختراع",
+"es": "Pagos de cánones de patentes",
+"fr": "Paiements de redevances de brevets",
+"ja": "特許使用料の支払",
+"ko": "특허 사용료 지급",
+"zh": "专利使用费付款"
+},
+"pay": {
+"ar": "الراتب",
+"es": "Salario",
+"fr": "Salaire",
+"ja": "給与",
+"ko": "급여",
+"zh": "工资"
+},
+"paymentsOnEmployeesBehalf": {
+"ar": "مدفوعات نيابة عن الموظف",
+"es": "Pagos en nombre del empleado",
+"fr": "Paiements pour le compte de l'employé",
+"ja": "従業員に代わる支払",
+"ko": "직원 대신 지급한 금액",
+"zh": "代雇员支付的款项"
+},
+"paymentsToTradeUnionsForDeathBenefits": {
+"ar": "مدفوعات للنقابات مقابل مزايا الوفاة",
+"es": "Pagos a sindicatos por prestaciones por fallecimiento",
+"fr": "Paiements aux syndicats pour prestations décès",
+"ja": "死亡給付のための労働組合への支払",
+"ko": "사망급여를 위한 노조 납부금",
+"zh": "为身故福利向工会支付的费用"
+},
+"payrollId": {
+"ar": "معرّف كشف الرواتب",
+"es": "ID de nómina",
+"fr": "Identifiant de paie",
+"ja": "給与 ID",
+"ko": "급여 ID",
+"zh": "工资单 ID"
+},
+"payrolledBenefits": {
+"ar": "المزايا المدرجة في الرواتب",
+"es": "Prestaciones incluidas en nómina",
+"fr": "Avantages intégrés à la paie",
+"ja": "給与で課税される給付",
+"ko": "급여 처리된 혜택",
+"zh": "通过工资发放的福利"
+},
+"pensionContributions": {
+"ar": "مساهمات التقاعد",
+"es": "Aportaciones a pensiones",
+"fr": "Cotisations de retraite",
+"ja": "年金拠出",
+"ko": "연금 기여금",
+"zh": "养老金供款"
+},
+"pensionSavingsTaxCharges": {
+"ar": "رسوم ضريبة مدخرات التقاعد",
+"es": "Cargos fiscales por ahorro de pensiones",
+"fr": "Charges fiscales sur l'épargne retraite",
+"ja": "年金貯蓄の課税",
+"ko": "연금 저축 세금",
+"zh": "养老金储蓄税费"
+},
+"pensionSchemeOverseasTransfers": {
+"ar": "تحويلات خطط التقاعد إلى الخارج",
+"es": "Transferencias de planes de pensiones al extranjero",
+"fr": "Transferts de régimes de retraite à l'étranger",
+"ja": "年金制度の海外移転",
+"ko": "연금제도 해외 이전",
+"zh": "养老金计划海外转移"
+},
+"pensionSchemeTaxReference": {
+"ar": "المرجع الضريبي لخطة التقاعد",
+"es": "Referencia fiscal del plan de pensiones",
+"fr": "Référence fiscale du régime de retraite",
+"ja": "年金制度の税務参照番号",
+"ko": "연금제도 세무 참조번호",
+"zh": "养老金计划税务参考号"
+},
+"pensionSchemeUnauthorisedPayments": {
+"ar": "مدفوعات غير مصرح بها من خطة التقاعد",
+"es": "Pagos no autorizados de planes de pensiones",
+"fr": "Paiements non autorisés de régimes de retraite",
+"ja": "年金制度の未承認支払",
+"ko": "연금제도 비승인 지급",
+"zh": "养老金计划未经授权的付款"
+},
+"periodAmount": {
+"ar": "مبلغ الفترة",
+"es": "Importe del periodo",
+"fr": "Montant de la période",
+"ja": "期間の金額",
+"ko": "기간 금액",
+"zh": "期间金额"
+},
+"periodId": {
+"ar": "معرّف الفترة",
+"es": "ID del periodo",
+"fr": "ID de la période",
+"ja": "期間 ID",
+"ko": "기간 ID",
+"zh": "期间 ID"
+},
+"periodOfGraceAdjustment": {
+"ar": "تعديل فترة السماح",
+"es": "Ajuste por periodo de gracia",
+"fr": "Ajustement de période de grâce",
+"ja": "猶予期間の調整",
+"ko": "유예기간 조정",
+"zh": "宽限期调整"
+},
+"personalIncidentalExpenses": {
+"ar": "مصروفات شخصية عرضية",
+"es": "Gastos personales menores",
+"fr": "Frais personnels accessoires",
+"ja": "個人的な付随費用",
+"ko": "개인 부대비용",
+"zh": "个人杂费"
+},
+"pglDeductionAmount": {
+"ar": "مبلغ استقطاع قرض الدراسات العليا",
+"es": "Importe deducido por préstamo de posgrado",
+"fr": "Montant retenu pour prêt de troisième cycle",
+"ja": "大学院ローン控除額",
+"ko": "대학원 학자금 공제액",
+"zh": "研究生贷款扣款金额"
+},
+"postcode": {
+"ar": "الرمز البريدي",
+"es": "Código postal",
+"fr": "Code postal",
+"ja": "郵便番号",
+"ko": "우편번호",
+"zh": "邮编"
+},
+"preferenceOrder": {
+"ar": "ترتيب الأفضلية",
+"es": "Orden de preferencia",
+"fr": "Ordre de préférence",
+"ja": "優先順位",
+"ko": "우선순위",
+"zh": "优先顺序"
+},
+"premiseRunningCosts": {
+"ar": "تكاليف تشغيل المباني",
+"es": "Gastos de funcionamiento del local",
+"fr": "Frais de fonctionnement des locaux",
+"ja": "事業所の運営費",
+"ko": "사업장 운영비",
+"zh": "场地运营成本"
+},
+"premisesRunningCosts": {
+"ar": "تكاليف تشغيل المباني",
+"es": "Gastos de funcionamiento del local",
+"fr": "Frais de fonctionnement des locaux",
+"ja": "事業所の運営費",
+"ko": "사업장 운영비",
+"zh": "场地运营成本"
+},
+"premiumsOfLeaseGrant": {
+"ar": "أقساط منح الإيجار",
+"es": "Primas por concesión de arrendamiento",
+"fr": "Primes de concession de bail",
+"ja": "賃貸借設定の権利金",
+"ko": "임대 설정 프리미엄",
+"zh": "授予租约的权利金"
+},
+"previousYearGeneralIncome": {
+"ar": "الدخل العام للسنة السابقة",
+"es": "Renta general del año anterior",
+"fr": "Revenu général de l'année précédente",
+"ja": "前年度の一般所得",
+"ko": "전년도 일반 소득",
+"zh": "上一年度一般收入"
+},
+"previousYearsLosses": {
+"ar": "خسائر السنوات السابقة",
+"es": "Pérdidas de años anteriores",
+"fr": "Pertes des années précédentes",
+"ja": "過年度の損失",
+"ko": "이전 연도 손실",
+"zh": "以前年度亏损"
+},
+"privateUseAdjustment": {
+"ar": "تعديل الاستخدام الشخصي",
+"es": "Ajuste por uso privado",
+"fr": "Ajustement pour usage privé",
+"ja": "私的使用分の調整",
+"ko": "개인 사용분 조정",
+"zh": "私人用途调整"
+},
+"professionalFees": {
+"ar": "الرسوم المهنية",
+"es": "Honorarios profesionales",
+"fr": "Honoraires professionnels",
+"ja": "専門家報酬",
+"ko": "전문가 수수료",
+"zh": "专业服务费"
+},
+"professionalSubscriptions": {
+"ar": "الاشتراكات المهنية",
+"es": "Cuotas profesionales",
+"fr": "Cotisations professionnelles",
+"ja": "専門団体会費",
+"ko": "전문 회비",
+"zh": "专业会费"
+},
+"profitOnOptionExercised": {
+"ar": "الربح من ممارسة الخيار",
+"es": "Beneficio por opción ejercida",
+"fr": "Gain sur option exercée",
+"ja": "オプション行使益",
+"ko": "옵션 행사 이익",
+"zh": "行权利润"
+},
+"propId": {
+"ar": "معرّف العقار",
+"es": "ID del inmueble",
+"fr": "ID du bien",
+"ja": "不動産 ID",
+"ko": "부동산 ID",
+"zh": "房产 ID"
+},
+"propertyId": {
+"ar": "معرّف العقار",
+"es": "ID del inmueble",
+"fr": "ID du bien",
+"ja": "不動産 ID",
+"ko": "부동산 ID",
+"zh": "房产 ID"
+},
+"propertyIncomeAllowance": {
+"ar": "إعفاء دخل العقار",
+"es": "Deducción por ingresos inmobiliarios",
+"fr": "Abattement sur revenus immobiliers",
+"ja": "不動産所得控除",
+"ko": "부동산 소득 공제",
+"zh": "房产收入免税额"
+},
+"propertyName": {
+"ar": "اسم العقار",
+"es": "Nombre del inmueble",
+"fr": "Nom du bien",
+"ja": "不動産名",
+"ko": "부동산 이름",
+"zh": "房产名称"
+},
+"providerAddress": {
+"ar": "عنوان المزود",
+"es": "Dirección del proveedor",
+"fr": "Adresse du prestataire",
+"ja": "提供者の住所",
+"ko": "제공자 주소",
+"zh": "提供方地址"
+},
+"providerCountryCode": {
+"ar": "رمز دولة المزود",
+"es": "Código de país del proveedor",
+"fr": "Code pays du prestataire",
+"ja": "提供者の国コード",
+"ko": "제공자 국가 코드",
+"zh": "提供方国家代码"
+},
+"providerName": {
+"ar": "اسم المزود",
+"es": "Nombre del proveedor",
+"fr": "Nom du prestataire",
+"ja": "提供者名",
+"ko": "제공자 이름",
+"zh": "提供方名称"
+},
+"qualifyingAmountExpenditure": {
+"ar": "مبلغ الإنفاق المؤهل",
+"es": "Importe de gasto admisible",
+"fr": "Montant des dépenses admissibles",
+"ja": "適格支出額",
+"ko": "적격 지출액",
+"zh": "合格支出金额"
+},
+"qualifyingDate": {
+"ar": "تاريخ الأهلية",
+"es": "Fecha de cualificación",
+"fr": "Date d'admissibilité",
+"ja": "適格日",
+"ko": "적격일",
+"zh": "合格日期"
+},
+"qualifyingRecognisedOverseasPensionScheme": {
+"ar": "خطة تقاعد خارجية معترف بها ومؤهلة",
+"es": "Plan de pensiones extranjero reconocido admisible",
+"fr": "Régime de retraite étranger reconnu admissible",
+"ja": "適格認定海外年金制度",
+"ko": "적격 인정 해외 연금제도",
+"zh": "合格认可海外养老金计划"
+},
+"qualifyingRelocationExpenses": {
+"ar": "مصروفات النقل المؤهلة",
+"es": "Gastos de traslado admisibles",
+"fr": "Frais de déménagement admissibles",
+"ja": "適格転居費用",
+"ko": "적격 이사 비용",
+"zh": "合格搬迁费用"
+},
+"redundancyCompensationPaymentsOverExemption": {
+"ar": "تعويضات الفصل التي تتجاوز الإعفاء",
+"es": "Indemnización por despido por encima de la exención",
+"fr": "Indemnités de licenciement au-delà de l'exonération",
+"ja": "非課税枠を超える解雇補償金",
+"ko": "비과세 한도 초과 해고 보상금",
+"zh": "超出免税额的裁员补偿"
+},
+"redundancyCompensationPaymentsUnderExemption": {
+"ar": "تعويضات الفصل ضمن الإعفاء",
+"es": "Indemnización por despido dentro de la exención",
+"fr": "Indemnités de licenciement dans la limite de l'exonération",
+"ja": "非課税枠内の解雇補償金",
+"ko": "비과세 한도 내 해고 보상금",
+"zh": "免税额内的裁员补偿"
+},
+"rentARoom": {
+"ar": "Rent a Room",
+"es": "Rent a Room",
+"fr": "Rent a Room",
+"ja": "Rent a Room 制度",
+"ko": "Rent a Room 제도",
+"zh": "出租房间（Rent a Room）"
+},
+"rentAmount": {
+"ar": "مبلغ الإيجار",
+"es": "Importe del alquiler",
+"fr": "Montant du loyer",
+"ja": "賃料額",
+"ko": "임대료 금액",
+"zh": "租金金额"
+},
+"rentIncome": {
+"ar": "دخل الإيجار",
+"es": "Ingresos por alquiler",
+"fr": "Revenus locatifs",
+"ja": "賃料収入",
+"ko": "임대 소득",
+"zh": "租金收入"
+},
+"rentsReceived": {
+"ar": "الإيجارات المستلمة",
+"es": "Alquileres recibidos",
+"fr": "Loyers perçus",
+"ja": "受取賃料",
+"ko": "받은 임대료",
+"zh": "已收租金"
+},
+"repairsAndMaintenance": {
+"ar": "الإصلاحات والصيانة",
+"es": "Reparaciones y mantenimiento",
+"fr": "Réparations et entretien",
+"ja": "修繕・維持費",
+"ko": "수리 및 유지보수",
+"zh": "维修和保养"
+},
+"residentialFinancialCost": {
+"ar": "تكاليف التمويل السكني",
+"es": "Costes financieros residenciales",
+"fr": "Coûts financiers résidentiels",
+"ja": "住宅金融費用",
+"ko": "주거용 금융비용",
+"zh": "住宅融资成本"
+},
+"residentialFinancialCostsCarriedForward": {
+"ar": "تكاليف التمويل السكني المرحّلة للأمام",
+"es": "Costes financieros residenciales a arrastrar",
+"fr": "Coûts financiers résidentiels reportés",
+"ja": "繰り越す住宅金融費用",
+"ko": "이월되는 주거용 금융비용",
+"zh": "结转的住宅融资成本"
+},
+"reversePremiums": {
+"ar": "الأقساط العكسية",
+"es": "Primas inversas",
+"fr": "Primes inversées",
+"ja": "リバースプレミアム",
+"ko": "역프리미엄",
+"zh": "反向权利金"
+},
+"schemePlanType": {
+"ar": "نوع الخطة",
+"es": "Tipo de plan",
+"fr": "Type de plan",
+"ja": "制度の種類",
+"ko": "제도 유형",
+"zh": "计划类型"
+},
+"service": {
+"ar": "الخدمة",
+"es": "Servicio",
+"fr": "Service",
+"ja": "サービス",
+"ko": "서비스",
+"zh": "服务"
+},
+"sf74reference": {
+"ar": "مرجع SF74",
+"es": "Referencia SF74",
+"fr": "Référence SF74",
+"ja": "SF74 参照番号",
+"ko": "SF74 참조번호",
+"zh": "SF74 参考号"
+},
+"shareOption": {
+"ar": "خيار الأسهم",
+"es": "Opción sobre acciones",
+"fr": "Option sur actions",
+"ja": "ストックオプション",
+"ko": "스톡옵션",
+"zh": "股票期权"
+},
+"sharesAwardedOrReceived": {
+"ar": "الأسهم الممنوحة أو المستلمة",
+"es": "Acciones concedidas o recibidas",
+"fr": "Actions attribuées ou reçues",
+"ja": "付与または受領した株式",
+"ko": "부여 또는 수령한 주식",
+"zh": "授予或收到的股份"
+},
+"sharesSubjectToRestrictions": {
+"ar": "أسهم خاضعة لقيود",
+"es": "Acciones sujetas a restricciones",
+"fr": "Actions soumises à restrictions",
+"ja": "制限付き株式",
+"ko": "제한부 주식",
+"zh": "受限制的股份"
+},
+"shortServiceRefund": {
+"ar": "استرداد الخدمة القصيرة",
+"es": "Reembolso por servicio breve",
+"fr": "Remboursement pour service court",
+"ja": "短期勤務返金",
+"ko": "단기 근무 환급",
+"zh": "短期服务退款"
+},
+"shortServiceRefundTaxPaid": {
+"ar": "الضريبة المدفوعة على استرداد الخدمة القصيرة",
+"es": "Impuesto pagado sobre el reembolso por servicio breve",
+"fr": "Impôt payé sur le remboursement pour service court",
+"ja": "短期勤務返金の納付税額",
+"ko": "단기 근무 환급 납부 세액",
+"zh": "短期服务退款已缴税款"
+},
+"source": {
+"ar": "المصدر",
+"es": "Origen",
+"fr": "Source",
+"ja": "源泉",
+"ko": "출처",
+"zh": "来源"
+},
+"specialWithholdingTax": {
+"ar": "ضريبة الاستقطاع الخاصة",
+"es": "Retención especial",
+"fr": "Retenue à la source spéciale",
+"ja": "特別源泉税",
+"ko": "특별 원천징수세",
+"zh": "特别预扣税"
+},
+"specialWithholdingTaxOrUkTaxPaid": {
+"ar": "ضريبة الاستقطاع الخاصة أو الضريبة البريطانية المدفوعة",
+"es": "Retención especial o impuesto británico pagado",
+"fr": "Retenue spéciale ou impôt britannique payé",
+"ja": "特別源泉税または英国で納付した税額",
+"ko": "특별 원천징수세 또는 영국 납부 세액",
+"zh": "特别预扣税或已缴英国税款"
+},
+"startDate": {
+"ar": "تاريخ البدء",
+"es": "Fecha de inicio",
+"fr": "Date de début",
+"ja": "開始日",
+"ko": "시작일",
+"zh": "开始日期"
+},
+"structuredBuildingAllowance": {
+"ar": "إعفاء المباني والهياكل",
+"es": "Deducción por estructuras y edificios",
+"fr": "Déduction pour structures et bâtiments",
+"ja": "建造物控除",
+"ko": "건축물 공제",
+"zh": "建筑和结构免税额"
+},
+"studentLoans": {
+"ar": "القروض الطلابية",
+"es": "Préstamos estudiantiles",
+"fr": "Prêts étudiants",
+"ja": "学生ローン",
+"ko": "학자금 대출",
+"zh": "学生贷款"
+},
+"submissionId": {
+"ar": "معرّف الإقرار",
+"es": "ID de la declaración",
+"fr": "ID de la déclaration",
+"ja": "申告 ID",
+"ko": "신고 ID",
+"zh": "申报 ID"
+},
+"surcharge": {
+"ar": "الرسوم الإضافية",
+"es": "Recargo",
+"fr": "Majoration",
+"ja": "追加課税",
+"ko": "가산세",
+"zh": "附加费"
+},
+"taperedAnnualAllowance": {
+"ar": "الحد السنوي المتناقص",
+"es": "Límite anual reducido",
+"fr": "Plafond annuel dégressif",
+"ja": "逓減された年間拠出枠",
+"ko": "체감 연간 한도",
+"zh": "递减年度限额"
+},
+"taxDeducted": {
+"ar": "الضريبة المستقطعة",
+"es": "Impuesto retenido",
+"fr": "Impôt retenu",
+"ja": "源泉徴収税額",
+"ko": "원천징수 세액",
+"zh": "已扣税款"
+},
+"taxPaid": {
+"ar": "الضريبة المدفوعة",
+"es": "Impuesto pagado",
+"fr": "Impôt payé",
+"ja": "納付税額",
+"ko": "납부 세액",
+"zh": "已缴税款"
+},
+"taxRefundedOrSetOff": {
+"ar": "الضريبة المستردة أو المقاصة",
+"es": "Impuesto devuelto o compensado",
+"fr": "Impôt remboursé ou compensé",
+"ja": "還付または相殺された税額",
+"ko": "환급 또는 상계된 세액",
+"zh": "已退还或抵销的税款"
+},
+"taxTakenOff": {
+"ar": "الضريبة المخصومة",
+"es": "Impuesto descontado",
+"fr": "Impôt prélevé",
+"ja": "差し引かれた税額",
+"ko": "공제된 세액",
+"zh": "已扣税款"
+},
+"taxTakenOffInEmployment": {
+"ar": "الضريبة المخصومة في الوظيفة",
+"es": "Impuesto descontado en el empleo",
+"fr": "Impôt prélevé sur l'emploi",
+"ja": "雇用で差し引かれた税額",
+"ko": "근로에서 공제된 세액",
+"zh": "工作中已扣税款"
+},
+"taxYear": {
+"ar": "السنة الضريبية",
+"es": "Ejercicio fiscal",
+"fr": "Année fiscale",
+"ja": "税年度",
+"ko": "과세연도",
+"zh": "税年"
+},
+"taxableAmount": {
+"ar": "المبلغ الخاضع للضريبة",
+"es": "Importe sujeto a impuestos",
+"fr": "Montant imposable",
+"ja": "課税額",
+"ko": "과세 금액",
+"zh": "应税金额"
+},
+"taxableExpenses": {
+"ar": "المصروفات الخاضعة للضريبة",
+"es": "Gastos sujetos a impuestos",
+"fr": "Dépenses imposables",
+"ja": "課税対象の経費",
+"ko": "과세 경비",
+"zh": "应税支出"
+},
+"taxableLumpSumsAndCertainIncome": {
+"ar": "المبالغ المقطوعة الخاضعة للضريبة وبعض الدخل",
+"es": "Pagos únicos sujetos a impuestos y ciertos ingresos",
+"fr": "Sommes forfaitaires imposables et certains revenus",
+"ja": "課税対象の一時金および特定所得",
+"ko": "과세 일시금 및 특정 소득",
+"zh": "应税一次性款项和某些收入"
+},
+"taxablePayToDate": {
+"ar": "الراتب الخاضع للضريبة حتى تاريخه",
+"es": "Salario sujeto a impuestos hasta la fecha",
+"fr": "Salaire imposable à ce jour",
+"ja": "これまでの課税給与",
+"ko": "현재까지 과세 급여",
+"zh": "截至目前的应税工资"
+},
+"telephone": {
+"ar": "الهاتف",
+"es": "Teléfono",
+"fr": "Téléphone",
+"ja": "電話",
+"ko": "전화",
+"zh": "电话"
+},
+"terminalLosses": {
+"ar": "الخسائر النهائية",
+"es": "Pérdidas terminales",
+"fr": "Pertes de cessation",
+"ja": "最終損失",
+"ko": "종결 손실",
+"zh": "终止亏损"
+},
+"tips": {
+"ar": "الإكراميات",
+"es": "Propinas",
+"fr": "Pourboires",
+"ja": "チップ",
+"ko": "팁",
+"zh": "小费"
+},
+"toDate": {
+"ar": "تاريخ الانتهاء",
+"es": "Fecha de fin",
+"fr": "Date de fin",
+"ja": "終了日",
+"ko": "종료일",
+"zh": "结束日期"
+},
+"totalTaxToDate": {
+"ar": "إجمالي الضريبة حتى تاريخه",
+"es": "Impuesto total hasta la fecha",
+"fr": "Impôt total à ce jour",
+"ja": "これまでの税額合計",
+"ko": "현재까지 총 세액",
+"zh": "截至目前的总税款"
+},
+"transferCharge": {
+"ar": "رسوم التحويل",
+"es": "Cargo por transferencia",
+"fr": "Charge de transfert",
+"ja": "移転課税",
+"ko": "이전 부과금",
+"zh": "转移费用"
+},
+"transferChargeTaxPaid": {
+"ar": "الضريبة المدفوعة على رسوم التحويل",
+"es": "Impuesto pagado por cargo de transferencia",
+"fr": "Impôt payé sur la charge de transfert",
+"ja": "移転課税の納付税額",
+"ko": "이전 부과금 납부 세액",
+"zh": "转移费用已缴税款"
+},
+"travelAndSubsistence": {
+"ar": "السفر والإعاشة",
+"es": "Viajes y manutención",
+"fr": "Déplacements et subsistance",
+"ja": "旅費・滞在費",
+"ko": "출장 및 체재비",
+"zh": "差旅和餐饮"
+},
+"travelCosts": {
+"ar": "تكاليف السفر",
+"es": "Gastos de viaje",
+"fr": "Frais de déplacement",
+"ja": "旅費",
+"ko": "출장비",
+"zh": "差旅费用"
+},
+"uglDeductionAmount": {
+"ar": "مبلغ استقطاع قرض المرحلة الجامعية",
+"es": "Importe deducido por préstamo de grado",
+"fr": "Montant retenu pour prêt de premier cycle",
+"ja": "学部ローン控除額",
+"ko": "학부 학자금 공제액",
+"zh": "本科贷款扣款金额"
+},
+"ukFhlProperty": {
+"ar": "إيجار العطلات المفروش في المملكة المتحدة (FHL)",
+"es": "Alquiler vacacional amueblado en el Reino Unido (FHL)",
+"fr": "Location de vacances meublée au Royaume-Uni (FHL)",
+"ja": "英国の家具付き休暇用賃貸（FHL）",
+"ko": "영국 가구 딸린 휴가용 임대(FHL)",
+"zh": "英国度假出租屋（FHL）"
+},
+"ukNonFhlProperty": {
+"ar": "عقار بريطاني غير FHL",
+"es": "Inmueble británico no FHL",
+"fr": "Bien britannique hors FHL",
+"ja": "英国の FHL 以外の不動産",
+"ko": "영국 비 FHL 부동산",
+"zh": "英国非 FHL 房产"
+},
+"ukProperty": {
+"ar": "عقار في المملكة المتحدة",
+"es": "Inmueble en el Reino Unido",
+"fr": "Bien immobilier au Royaume-Uni",
+"ja": "英国の不動産",
+"ko": "영국 부동산",
+"zh": "英国房产"
+},
+"unrestrictedMarketValueOfSharesOnAward": {
+"ar": "القيمة السوقية غير المقيدة للأسهم عند المنح",
+"es": "Valor de mercado sin restricciones de las acciones al concederse",
+"fr": "Valeur de marché sans restriction des actions à l'attribution",
+"ja": "付与時の株式の制限なし市場価値",
+"ko": "부여 시 주식의 무제한 시장가치",
+"zh": "授予时股份的无限制市值"
+},
+"van": {
+"ar": "الشاحنة الصغيرة",
+"es": "Furgoneta",
+"fr": "Camionnette",
+"ja": "バン",
+"ko": "승합차",
+"zh": "货车"
+},
+"vanFuel": {
+"ar": "وقود الشاحنة الصغيرة",
+"es": "Combustible de la furgoneta",
+"fr": "Carburant de la camionnette",
+"ja": "バンの燃料",
+"ko": "승합차 연료",
+"zh": "货车燃油"
+},
+"vehicleExpenses": {
+"ar": "مصروفات المركبة",
+"es": "Gastos de vehículo",
+"fr": "Frais de véhicule",
+"ja": "車両経費",
+"ko": "차량 경비",
+"zh": "车辆支出"
+},
+"vouchersAndCreditCards": {
+"ar": "القسائم وبطاقات الائتمان",
+"es": "Vales y tarjetas de crédito",
+"fr": "Bons et cartes de crédit",
+"ja": "商品券・クレジットカード",
+"ko": "상품권 및 신용카드",
+"zh": "代金券和信用卡"
+},
+"winterFuelPayment": {
+"ar": "مدفوعات وقود الشتاء",
+"es": "Winter Fuel Payment",
+"fr": "Winter Fuel Payment",
+"ja": "冬季燃料手当",
+"ko": "겨울 연료 지원금",
+"zh": "冬季燃料补贴"
+},
+"zeroEmissionGoodsVehicleAllowance": {
+"ar": "إعفاء مركبات البضائع عديمة الانبعاثات",
+"es": "Deducción por vehículos de mercancías de emisión cero",
+"fr": "Déduction pour véhicules utilitaires zéro émission",
+"ja": "ゼロエミッション貨物車控除",
+"ko": "무공해 화물차 공제",
+"zh": "零排放货车免税额"
+},
+"zeroEmissionsCarAllowance": {
+"ar": "إعفاء السيارات عديمة الانبعاثات",
+"es": "Deducción por coches de emisión cero",
+"fr": "Déduction pour voitures zéro émission",
+"ja": "ゼロエミッション車控除",
+"ko": "무공해 자동차 공제",
+"zh": "零排放汽车免税额"
+},
+"zeroEmissionsGoodsVehicleAllowance": {
+"ar": "إعفاء مركبات البضائع عديمة الانبعاثات",
+"es": "Deducción por vehículos de mercancías de emisión cero",
+"fr": "Déduction pour véhicules utilitaires zéro émission",
+"ja": "ゼロエミッション貨物車控除",
+"ko": "무공해 화물차 공제",
+"zh": "零排放货车免税额"
+}
+},
+"subjects": {
+"Custom Employment": {
+"ar": "وظيفة أضفتها",
+"es": "Empleo añadido por ti",
+"fr": "Emploi ajouté par vous",
+"ja": "追加した雇用",
+"ko": "직접 추가한 고용",
+"zh": "你添加的工作"
+},
+"Employment": {
+"ar": "الوظيفة",
+"es": "Empleo",
+"fr": "Emploi",
+"ja": "雇用",
+"ko": "고용",
+"zh": "工作"
+},
+"Employment Expenses": {
+"ar": "مصروفات الوظيفة",
+"es": "Gastos del empleo",
+"fr": "Frais liés à l'emploi",
+"ja": "雇用関連経費",
+"ko": "고용 관련 경비",
+"zh": "工作支出"
+},
+"Employment Financial Details": {
+"ar": "راتب الوظيفة وضرائبها",
+"es": "Salario e impuestos del empleo",
+"fr": "Salaire et impôt de l'emploi",
+"ja": "雇用の給与と税額",
+"ko": "고용 급여 및 세금",
+"zh": "工作的工资和税款"
+},
+"Employment and its Financial Details": {
+"ar": "الوظيفة مع راتبها وضرائبها",
+"es": "Empleo con su salario e impuestos",
+"fr": "Emploi avec salaire et impôt",
+"ja": "雇用とその給与・税額",
+"ko": "고용 및 급여·세금",
+"zh": "工作及其工资和税款"
+},
+"Employments": {
+"ar": "الوظائف",
+"es": "Empleos",
+"fr": "Emplois",
+"ja": "雇用の一覧",
+"ko": "고용 목록",
+"zh": "工作列表"
+},
+"Foreign Property Annual Submission": {
+"ar": "الإقرار السنوي للعقار الأجنبي",
+"es": "Declaración anual de inmuebles extranjeros",
+"fr": "Déclaration annuelle des biens étrangers",
+"ja": "海外不動産の年次申告",
+"ko": "해외 부동산 연간 신고",
+"zh": "海外房产年度申报"
+},
+"Foreign Property Cumulative Period Summary": {
+"ar": "الملخص التراكمي للعقار الأجنبي",
+"es": "Resumen acumulado de inmuebles extranjeros",
+"fr": "Récapitulatif cumulé des biens étrangers",
+"ja": "海外不動産の累計期間サマリー",
+"ko": "해외 부동산 누적 기간 요약",
+"zh": "海外房产累计期间汇总"
+},
+"Foreign Property Details": {
+"ar": "تفاصيل العقار الأجنبي",
+"es": "Datos de inmuebles extranjeros",
+"fr": "Informations sur les biens étrangers",
+"ja": "海外不動産の詳細",
+"ko": "해외 부동산 정보",
+"zh": "海外房产信息"
+},
+"Foreign Property Income & Expenses Period Summary": {
+"ar": "ملخص دخل ومصروفات العقار الأجنبي للفترة",
+"es": "Resumen de ingresos y gastos de inmuebles extranjeros",
+"fr": "Récapitulatif des revenus et dépenses des biens étrangers",
+"ja": "海外不動産の期間別収支サマリー",
+"ko": "해외 부동산 기간별 수입·지출 요약",
+"zh": "海外房产收支期间汇总"
+},
+"High Income Child Benefit Charge Submission": {
+"ar": "إقرار رسوم إعانة الطفل لأصحاب الدخل المرتفع",
+"es": "Declaración del High Income Child Benefit Charge",
+"fr": "Déclaration de la High Income Child Benefit Charge",
+"ja": "高所得者児童手当課税（HICBC）の申告",
+"ko": "고소득 아동수당 부과금(HICBC) 신고",
+"zh": "高收入儿童福利税（HICBC）申报"
+},
+"Historic FHL UK Property Business Annual Submission": {
+"ar": "الإقرار السنوي القديم لإيجار العطلات في المملكة المتحدة (FHL)",
+"es": "Declaración anual antigua de alquiler vacacional en el Reino Unido (FHL)",
+"fr": "Ancienne déclaration annuelle de location de vacances au Royaume-Uni (FHL)",
+"ja": "旧様式：英国の家具付き休暇用賃貸（FHL）年次申告",
+"ko": "이전 양식: 영국 휴가용 임대(FHL) 연간 신고",
+"zh": "旧版英国度假出租屋（FHL）年度申报"
+},
+"Historic FHL UK Property Income & Expenses Period Summary": {
+"ar": "الملخص القديم لدخل ومصروفات FHL في المملكة المتحدة",
+"es": "Resumen antiguo de ingresos y gastos FHL en el Reino Unido",
+"fr": "Ancien récapitulatif des revenus et dépenses FHL au Royaume-Uni",
+"ja": "旧様式：英国 FHL の期間別収支サマリー",
+"ko": "이전 양식: 영국 FHL 기간별 수입·지출 요약",
+"zh": "旧版英国度假出租屋（FHL）收支期间汇总"
+},
+"Historic FHL UK property Income & Expenses Period Summaries": {
+"ar": "الملخصات القديمة لدخل ومصروفات FHL في المملكة المتحدة",
+"es": "Resúmenes antiguos de ingresos y gastos FHL en el Reino Unido",
+"fr": "Anciens récapitulatifs des revenus et dépenses FHL au Royaume-Uni",
+"ja": "旧様式：英国 FHL の期間別収支サマリー一覧",
+"ko": "이전 양식: 영국 FHL 기간별 수입·지출 요약 목록",
+"zh": "旧版英国度假出租屋（FHL）收支期间汇总列表"
+},
+"Historic Non-FHL UK Property Business Annual Submission": {
+"ar": "الإقرار السنوي القديم للعقارات غير FHL في المملكة المتحدة",
+"es": "Declaración anual antigua de inmuebles no FHL en el Reino Unido",
+"fr": "Ancienne déclaration annuelle des biens hors FHL au Royaume-Uni",
+"ja": "旧様式：英国の FHL 以外の不動産の年次申告",
+"ko": "이전 양식: 영국 비 FHL 부동산 연간 신고",
+"zh": "旧版英国其他房产（非 FHL）年度申报"
+},
+"Historic Non-FHL UK Property Income & Expenses Period Summaries": {
+"ar": "الملخصات القديمة لدخل ومصروفات العقارات غير FHL في المملكة المتحدة",
+"es": "Resúmenes antiguos de ingresos y gastos no FHL en el Reino Unido",
+"fr": "Anciens récapitulatifs des revenus et dépenses hors FHL au Royaume-Uni",
+"ja": "旧様式：英国の FHL 以外の不動産の期間別収支サマリー一覧",
+"ko": "이전 양식: 영국 비 FHL 부동산 기간별 수입·지출 요약 목록",
+"zh": "旧版英国其他房产（非 FHL）收支期间汇总列表"
+},
+"Historic Non-FHL UK Property Income & Expenses Period Summary": {
+"ar": "الملخص القديم لدخل ومصروفات العقارات غير FHL في المملكة المتحدة",
+"es": "Resumen antiguo de ingresos y gastos no FHL en el Reino Unido",
+"fr": "Ancien récapitulatif des revenus et dépenses hors FHL au Royaume-Uni",
+"ja": "旧様式：英国の FHL 以外の不動産の期間別収支サマリー",
+"ko": "이전 양식: 영국 비 FHL 부동산 기간별 수입·지출 요약",
+"zh": "旧版英国其他房产（非 FHL）收支期间汇总"
+},
+"Historic Non-FHL UK Property Income and Expenses Period Summary": {
+"ar": "الملخص القديم لدخل ومصروفات العقارات غير FHL في المملكة المتحدة",
+"es": "Resumen antiguo de ingresos y gastos no FHL en el Reino Unido",
+"fr": "Ancien récapitulatif des revenus et dépenses hors FHL au Royaume-Uni",
+"ja": "旧様式：英国の FHL 以外の不動産の期間別収支サマリー",
+"ko": "이전 양식: 영국 비 FHL 부동산 기간별 수입·지출 요약",
+"zh": "旧版英国其他房产（非 FHL）收支期间汇总"
+},
+"Losses and Claims": {
+"ar": "الخسائر والمطالبات",
+"es": "Pérdidas y reclamaciones",
+"fr": "Pertes et demandes",
+"ja": "損失と請求",
+"ko": "손실 및 청구",
+"zh": "亏损和申索"
+},
+"Non-PAYE Employment Income": {
+"ar": "دخل الوظيفة خارج PAYE",
+"es": "Ingresos del empleo fuera de PAYE",
+"fr": "Revenus d'emploi hors PAYE",
+"ja": "PAYE 以外の雇用収入",
+"ko": "PAYE 외 근로소득",
+"zh": "非 PAYE 工作收入"
+},
+"Other Employment Income": {
+"ar": "دخل وظيفي آخر",
+"es": "Otros ingresos del empleo",
+"fr": "Autres revenus d'emploi",
+"ja": "その他の雇用収入",
+"ko": "기타 근로소득",
+"zh": "其他工作收入"
+},
+"Other Expenses": {
+"ar": "مصروفات أخرى",
+"es": "Otros gastos",
+"fr": "Autres dépenses",
+"ja": "その他の経費",
+"ko": "기타 경비",
+"zh": "其他支出"
+},
+"Pension Charges": {
+"ar": "رسوم التقاعد",
+"es": "Cargos sobre pensiones",
+"fr": "Charges sur les pensions",
+"ja": "年金関連の課税",
+"ko": "연금 관련 부과금",
+"zh": "养老金税费"
+},
+"Pensions Income": {
+"ar": "دخل المعاشات",
+"es": "Ingresos por pensiones",
+"fr": "Revenus de pension",
+"ja": "年金収入",
+"ko": "연금 소득",
+"zh": "养老金收入"
+},
+"Property Annual Submission": {
+"ar": "الإقرار السنوي للعقار",
+"es": "Declaración anual de inmuebles",
+"fr": "Déclaration annuelle immobilière",
+"ja": "不動産の年次申告",
+"ko": "부동산 연간 신고",
+"zh": "房产年度申报"
+},
+"Property Income and Expenses Period Summaries": {
+"ar": "ملخصات دخل ومصروفات العقار",
+"es": "Resúmenes de ingresos y gastos inmobiliarios",
+"fr": "Récapitulatifs des revenus et dépenses immobiliers",
+"ja": "不動産の期間別収支サマリー一覧",
+"ko": "부동산 기간별 수입·지출 요약 목록",
+"zh": "房产收支期间汇总列表"
+},
+"State Benefit": {
+"ar": "الإعانة الحكومية",
+"es": "Prestación estatal",
+"fr": "Prestation de l'État",
+"ja": "公的給付",
+"ko": "공적 급여",
+"zh": "国家福利"
+},
+"State Benefit Amounts": {
+"ar": "مبالغ الإعانة الحكومية",
+"es": "Importes de la prestación estatal",
+"fr": "Montants de la prestation de l'État",
+"ja": "公的給付の金額",
+"ko": "공적 급여 금액",
+"zh": "国家福利金额"
+},
+"State Benefits": {
+"ar": "الإعانات الحكومية",
+"es": "Prestaciones estatales",
+"fr": "Prestations de l'État",
+"ja": "公的給付の一覧",
+"ko": "공적 급여 목록",
+"zh": "国家福利列表"
+},
+"Student Loan Benefits in Kind": {
+"ar": "المزايا العينية للقروض الطلابية",
+"es": "Prestaciones en especie de préstamos estudiantiles",
+"fr": "Avantages en nature liés aux prêts étudiants",
+"ja": "学生ローンの現物給付",
+"ko": "학자금 대출 현물 급여",
+"zh": "学生贷款实物福利"
+},
+"Tax Liability Adjustments": {
+"ar": "تعديلات الالتزام الضريبي",
+"es": "Ajustes de la deuda tributaria",
+"fr": "Ajustements de l'impôt dû",
+"ja": "納税額の調整",
+"ko": "납세액 조정",
+"zh": "税款调整"
+},
+"UK Property Business Annual Submission": {
+"ar": "الإقرار السنوي للعقار في المملكة المتحدة",
+"es": "Declaración anual de inmuebles en el Reino Unido",
+"fr": "Déclaration annuelle des biens au Royaume-Uni",
+"ja": "英国不動産の年次申告",
+"ko": "영국 부동산 연간 신고",
+"zh": "英国房产年度申报"
+},
+"UK Property Cumulative Period Summary": {
+"ar": "الملخص التراكمي للعقار في المملكة المتحدة",
+"es": "Resumen acumulado de inmuebles en el Reino Unido",
+"fr": "Récapitulatif cumulé des biens au Royaume-Uni",
+"ja": "英国不動産の累計期間サマリー",
+"ko": "영국 부동산 누적 기간 요약",
+"zh": "英国房产累计期间汇总"
+},
+"UK Property Income & Expenses Period Summary": {
+"ar": "ملخص دخل ومصروفات العقار في المملكة المتحدة للفترة",
+"es": "Resumen de ingresos y gastos de inmuebles en el Reino Unido",
+"fr": "Récapitulatif des revenus et dépenses des biens au Royaume-Uni",
+"ja": "英国不動産の期間別収支サマリー",
+"ko": "영국 부동산 기간별 수입·지출 요약",
+"zh": "英国房产收支期间汇总"
+},
+"Winter Fuel Payment": {
+"ar": "مدفوعات وقود الشتاء",
+"es": "Winter Fuel Payment",
+"fr": "Winter Fuel Payment",
+"ja": "冬季燃料手当",
+"ko": "겨울 연료 지원금",
+"zh": "冬季燃料补贴"
+}
+}
+}
