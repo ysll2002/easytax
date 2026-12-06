@@ -32,6 +32,8 @@
 
 **GitHub 仓库改名**（owner 要求）：`ysll2002/easytax` → `ysll2002/mtdbuddy`。GitHub 自动跳转旧链接和旧 remote；本地 clone（含所有 worktree）origin 已改新地址，fetch 正常。代码里没写死仓库名，本地目录名不变。Vercel 按仓库 ID 关联，下次部署时确认。
 **发布**（owner：「发布到production」）：PR #160 staging→main（`b009255`），改名后的仓库 Vercel production 部署成功；冒烟 /、/login 200，dashboard 307，/api/hmrc/tasks 401。PR #161 同步回 staging（`fa7511e`），两边一致。
+**打开 production 的 SA Accounts**（owner：「Turn it on」）：SA Accounts 4.0 在 11-11 批准范围内，scope 已有 read:self-assessment。Vercel production 新增 `HMRC_PRODUCTION_EOY_APIS=self-assessment-accounts-api`，redeploy 成功，冒烟通过。付款卡片现在读 HMRC 真实欠款（有欠款显示「Pay £x」跳 GOV.UK 缴税页；读失败退回日期提醒）。production hmrc_api_log 还没有这条调用，**待确认第一条结果**。
+**Paul 的整年 obligation 再分析**（owner 追问）：卡片标题「Quarterly Update」是我们给所有非 #001 obligation 加的。2025-26 起季度更新是累计的，HMRC 可能把每个 obligation 的开始日期都写成 4 月 6 日；那么 6 Apr–5 Apr、7 May 截止就是第四季那条，而不是「一整年一次」。真正的疑点是他列表里没有 1 月 5 日结束、2 月 7 日截止的那条。我们不存 obligation 日期，无法验证。**已建的更正草稿可能说错了，建议 owner 先别发。**
 ---
 
 ## 2026-12-05（owner 对话）
