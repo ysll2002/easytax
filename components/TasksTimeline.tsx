@@ -295,33 +295,29 @@ export default function TasksTimeline({ showStats = true }: { showStats?: boolea
                 </p>
               </>
             ) : error === 'CLIENT_OR_AGENT_NOT_AUTHORISED' ? (
-              // Four causes, ranked, because HMRC tells us only "not
-              // authorised". Naming one of them as fact is what sent the first
-              // real user who hit this to re-enter a NINO that was right.
+              // HMRC says only "not authorised". By far the usual reason is
+              // that the customer isn't signed up for MTD yet (or signed up in
+              // the last 72 hours), so that is said plainly; a wrong NINO is
+              // offered only as the next thing to check, never stated as fact.
               <>
                 <p className="font-semibold mb-1" style={{ color: '#991B1B' }}>{t('errNotAuthorisedTitle')}</p>
-                <p className="mb-2" style={{ color: '#7F1D1D', lineHeight: 1.6 }}>{t('errNotAuthorisedIntro')}</p>
-                <ol className="mb-3 space-y-2" style={{ color: '#7F1D1D', lineHeight: 1.6, paddingLeft: '1.1rem', listStyle: 'decimal' }}>
-                  <li>
-                    {t('errNotAuthorisedCause1')}{' '}
-                    <a
-                      href="https://www.gov.uk/guidance/sign-up-for-making-tax-digital-for-income-tax"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: '#A04E1C', fontWeight: 600, whiteSpace: 'nowrap' }}
-                    >
-                      {t('errNotAuthorisedCause1Cta')}
-                    </a>
-                  </li>
-                  <li>{t('errNotAuthorisedCause2')}</li>
-                  <li>{t('errNotAuthorisedCause3')}</li>
-                  <li>
-                    {t('errNotAuthorisedCause4')}{' '}
-                    <Link href="/dashboard/individual" style={{ color: '#A04E1C', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                      {t('errNotAuthorisedCause4Cta')}
-                    </Link>
-                  </li>
-                </ol>
+                <p className="mb-2" style={{ color: '#7F1D1D', lineHeight: 1.6 }}>{t('errNotAuthorisedBody')}</p>
+                <p className="mb-3">
+                  <a
+                    href="https://www.gov.uk/guidance/sign-up-for-making-tax-digital-for-income-tax"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#A04E1C', fontWeight: 600 }}
+                  >
+                    {t('errNotAuthorisedSignUp')}
+                  </a>
+                </p>
+                <p className="mb-3" style={{ color: '#7F1D1D', lineHeight: 1.6 }}>
+                  {t('errNotAuthorisedElse')}{' '}
+                  <Link href="/dashboard/individual" style={{ color: '#A04E1C', fontWeight: 600 }}>
+                    {t('errNotAuthorisedCheckNino')}
+                  </Link>
+                </p>
                 <p className="text-xs" style={{ color: '#6B6256' }}>
                   {t('errNotAuthorisedCode', { code: 'CLIENT_OR_AGENT_NOT_AUTHORISED' })}
                 </p>
