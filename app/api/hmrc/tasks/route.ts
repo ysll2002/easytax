@@ -108,14 +108,18 @@ export async function GET() {
           });
         } else {
           tasks.push({
-            id:            `quarterly-${ob.periodKey}-${taxYear}`,
+            // Obligations API 3.0 sends no periodKey for ITSA, so the id must
+            // come from the dates. Keyed on periodKey, every quarter of a tax
+            // year got the same id and the de-duplication below kept only one
+            // (2026-12-06: a user saw only the quarter ending 5 April).
+            id:            `quarterly-${ob.periodStartDate}-${ob.periodEndDate}`,
             type:          'quarterly_mtd',
             title:         `Quarterly Update · ${fmtPeriod(ob.periodStartDate, ob.periodEndDate)}`,
             subtitle:      `MTD ITSA · Tax year ${taxYear}`,
             dueDate:       ob.dueDate,
             status:        taskStatus(ob.dueDate, completed),
             completedDate: ob.receivedDate,
-            actionHref:    `/dashboard/individual/quarter?start=${ob.periodStartDate}&end=${ob.periodEndDate}&key=${ob.periodKey}`,
+            actionHref:    `/dashboard/individual/quarter?start=${ob.periodStartDate}&end=${ob.periodEndDate}`,
             periodStart:   ob.periodStartDate,
             periodEnd:     ob.periodEndDate,
             periodKey:     ob.periodKey,
