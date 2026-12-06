@@ -411,7 +411,8 @@
       "testCharge": "Test charge",
       "sandboxNote": "Test data: this account is connected to HMRC's sandbox, so these tasks, dates and amounts are made up by HMRC for testing. Nothing here is a real bill.",
       "groupEarlier": "Earlier balance",
-      "earlierNote": "HMRC still shows these as owed, but they fell due more than a year ago, before the period this list covers. Check them in your HMRC account."
+      "earlierNote": "HMRC still shows these as owed, but they fell due more than a year ago, before the period this list covers. Check them in your HMRC account.",
+      "opensOn": "Opens {date}"
     }
   },
   "footer": {
@@ -734,7 +735,13 @@
       "advertisingCosts": "Website, ads, social media",
       "professionalFees": "Accountant, legal, consultant fees",
       "otherExpenses": "Any other costs you can claim"
-    }
+    },
+    "notEndedTitle": "This quarter has not ended yet",
+    "periodNotEnded": "This quarter runs to {end}. HMRC accepts the update for it from {opens}. Until then you can keep adding records, and the figures here will update.",
+    "opensOn": "You can submit from {date}",
+    "hmrcRejected": "HMRC did not accept this update, so nothing has been filed.",
+    "hmrcSaid": "HMRC said: “{message}”{code}.",
+    "hmrcRef": "If you contact us or HMRC, quote reference {ref}."
   },
   "records": {
     "loadFailed": "Could not load your records. Please refresh the page.",
@@ -829,7 +836,13 @@
     "previewCaption": "First rows of the statement as they will be imported",
     "unreviewedNote": "Imported records start as “Unreviewed” and are not counted until you mark them as business income or expense.",
     "importing": "Importing…",
-    "importN": "Import {count, plural, one {# record} other {# records}}"
+    "importN": "Import {count, plural, one {# record} other {# records}}",
+    "futureDate": "A record cannot be dated in the future. Use the date the money came in or went out.",
+    "futureNote": "{future, plural, one {# row has a date in the future and was} other {# rows have a date in the future and were}} not imported — check the date column.",
+    "rangeNote": "Only lines dated from {start} to {end} (this quarter) will be imported.",
+    "outsideRange": "{outside, plural, one {# line is} other {# lines are}} outside this quarter ({before} before, {after} after) and will not be imported. To add them, upload the file on that quarter’s page or on Records.",
+    "noneInRange": "This file has no lines between {start} and {end}. Its dates run from {first} to {last}. Check that it is the right file and that the date column is the right one.",
+    "outsideNote": "{outside, plural, one {# line outside this quarter was} other {# lines outside this quarter were}} not imported."
   },
   "recordLabels": {
     "cat": {
@@ -927,7 +940,8 @@
       "sandbox-accept": "Sandbox: the client accepted. You are now authorised.",
       "sandbox-reject": "Sandbox: the client declined the request.",
       "other": "Done."
-    }
+    },
+    "opensOn": "Can be sent from {date}"
   },
   "yearEnd": {
     "thisTaxYear": "this tax year",

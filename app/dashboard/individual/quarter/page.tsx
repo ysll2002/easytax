@@ -7,6 +7,7 @@ import { TrendingUp, TrendingDown, CheckCircle2, ChevronRight, Info, PenLine, Up
 import { hmrcFetch } from '@/lib/hmrc-client';
 import { CsvImport } from '@/app/dashboard/reconcile/RecordsClient';
 import { recordsUrl, aiSortIds } from '@/lib/records-client';
+import { periodHasEnded, submissionOpensOn } from '@/lib/period';
 
 const EXPENSE_FIELDS = [
   { key: 'costOfGoods',          label: 'Cost of goods / materials',    hint: 'Stock, raw materials, direct costs' },
@@ -31,6 +32,24 @@ function fmtDate(d: string) {
   return new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+// What the customer reads when a submission is refused, in their language.
+// HMRC's own message is quoted as HMRC wrote it (English), with its code and
+// the reference HMRC's support team asks for.
+type SubmitError = { error?: string; code?: string; periodEndDate?: string; opensOn?: string; hmrcCode?: string | null; hmrcMessage?: string | null; correlationId?: string | null };
+function submitErrorText(data: SubmitError, t: ReturnType<typeof useTranslations>): string {
+  if (data.code === 'PERIOD_NOT_ENDED' && data.periodEndDate && data.opensOn) {
+    return t('periodNotEnded', { end: fmtDate(data.periodEndDate), opens: fmtDate(data.opensOn) });
+  }
+  if (data.code === 'HMRC_REJECTED') {
+    const parts = [t('hmrcRejected')];
+    const said = data.hmrcMessage ?? data.hmrcCode;
+    if (said) parts.push(t('hmrcSaid', { message: said, code: data.hmrcMessage && data.hmrcCode ? ` (${data.hmrcCode})` : '' }));
+    if (data.correlationId) parts.push(t('hmrcRef', { ref: data.correlationId }));
+    return parts.join(' ');
+  }
+  return data.error ?? t('submitFailed');
+}
+
 const num = (v: string | undefined) => { const n = parseFloat(v || '0'); return Number.isFinite(n) ? n : 0; };
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const sameMoney = (a: number, b: number) => Math.abs(a - b) < 0.005;
@@ -47,6 +66,11 @@ function QuarterForm() {
   void router;
   const start   = params.get('start') ?? '';
   const end     = params.get('end')   ?? '';
+  // A quarter that is still running cannot be sent to HMRC (lib/period.ts).
+  // The page still opens, to see the figures so far and add records, but
+  // nothing is saved as an adjustment or submitted until the day after it ends.
+  const notEnded = !!end && !periodHasEnded(end);
+  const opensOn  = end ? submissionOpensOn(end) : '';
   // Allow overriding via ?taxYear=2025-26 — useful for HMRC sandbox testing
   // because the sandbox test data is typically populated for the previous
   // tax year, not the current one.
@@ -86,7 +110,7 @@ function QuarterForm() {
   // a submission has legal effect, so the figures are shown back for
   // confirmation first).
   const [confirming, setConfirming] = useState(false);
-  const canSubmit = pulledAt != null;
+  const canSubmit = pulledAt != null && !notEnded;
 
   // HMRC MTD-ITSA production requirement (In-Year #6): quarterly figures
   // come from the customer's digital record (their business records). The
@@ -210,6 +234,7 @@ function QuarterForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (notEnded) { setError(t('periodNotEnded', { end: fmtDate(end), opens: fmtDate(opensOn) })); return; }
     if (!confirming) {
       if (!(await saveAdjustments())) return;
       setConfirming(true);
@@ -228,7 +253,7 @@ function QuarterForm() {
         body: JSON.stringify({ taxYear, periodStartDate: start, periodEndDate: end, turnover: income, expenses: expObj }),
       });
       const data = await res.json();
-      if (data.error) { setError(data.error); setConfirming(false); return; }
+      if (data.error) { setError(submitErrorText(data, t)); setConfirming(false); return; }
       setSubmitted(true);
     } catch {
       setError(t('submitFailed'));
@@ -299,8 +324,15 @@ function QuarterForm() {
         )}
       </div>
 
+      {notEnded && (
+        <div role="status" className="p-4 rounded-xl mb-6 text-sm" style={{ backgroundColor: '#FEF3C7', color: '#92400E', lineHeight: 1.55 }}>
+          <p className="font-semibold mb-1">{t('notEndedTitle')}</p>
+          <p>{t('periodNotEnded', { end: fmtDate(end), opens: fmtDate(opensOn) })}</p>
+        </div>
+      )}
+
       {error && (
-        <div role="alert" className="p-4 rounded-xl mb-6 text-sm" style={{ backgroundColor: '#FEE2E2', color: '#991B1B' }}>{error}</div>
+        <div role="alert" className="p-4 rounded-xl mb-6 text-sm" style={{ backgroundColor: '#FEE2E2', color: '#991B1B', overflowWrap: 'anywhere' }}>{error}</div>
       )}
 
       {/* Two ways in: type the figures, or upload a statement. Either way the
@@ -342,7 +374,8 @@ function QuarterForm() {
         </div>
         {showImport && (
           <div className="mt-4" style={{ marginLeft: 0 }}>
-            <CsvImport url={recordsUrl(clientId)} onDone={afterImport} onCancel={() => setShowImport(false)} />
+            <CsvImport url={recordsUrl(clientId)} onDone={afterImport} onCancel={() => setShowImport(false)}
+              range={start && end ? { start, end } : undefined} />
           </div>
         )}
       </div>
@@ -445,7 +478,7 @@ function QuarterForm() {
             <button type="submit" disabled={submitting || savingAdj || !canSubmit}
               className="w-full flex items-center justify-center gap-2 py-4 rounded-xl font-semibold"
               style={{ backgroundColor: '#A04E1C', color: '#FDFCF8', opacity: (submitting || !canSubmit) ? 0.5 : 1, cursor: (submitting || !canSubmit) ? 'not-allowed' : 'pointer', border: 'none', fontSize: '0.95rem' }}
-              title={!canSubmit ? t('needRecordsTitle') : undefined}>
+              title={notEnded ? t('notEndedTitle') : !canSubmit ? t('needRecordsTitle') : undefined}>
               {savingAdj
                 ? <><div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />{t('savingChanges')}</>
                 : submitting
@@ -454,6 +487,8 @@ function QuarterForm() {
                 ? <>{t('confirm')} <ChevronRight size={16} /></>
                 : canSubmit
                 ? <>{t('review')} <ChevronRight size={16} /></>
+                : notEnded
+                ? <>{t('opensOn', { date: fmtDate(opensOn) })}</>
                 : <>{t('needRecords')}</>}
             </button>
           </div>

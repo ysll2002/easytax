@@ -457,6 +457,8 @@ function AddRecordForm({ url, onDone, onCancel }: { url: string; onDone: (msg: s
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error === 'period_filed'
           ? t('periodFiled')
+          : data.error === 'future_date'
+          ? t('futureDate')
           : t('saveRecordFailed'));
       }
       onDone(t('added'));
@@ -525,9 +527,16 @@ function AddRecordForm({ url, onDone, onCancel }: { url: string; onDone: (msg: s
 
 const NONE = -1;
 
-export function CsvImport({ url, onDone, onCancel }: { url: string; onDone: (msg: string) => void; onCancel: () => void }) {
+// `range`: on a quarterly update page, only the statement lines dated inside
+// that quarter are imported. Lines outside it are counted and the customer is
+// told, and a statement with nothing in the quarter is refused with its date
+// span, so a wrong file or a misread date column is caught before anything is
+// saved. Without `range` (the Records page) every line is imported.
+export function CsvImport({ url, onDone, onCancel, range }: { url: string; onDone: (msg: string) => void; onCancel: () => void; range?: { start: string; end: string } }) {
   const t = useTranslations('records');
   const tl = useTranslations('recordLabels');
+  const locale = useLocale();
+  const fmtDay = (d: string) => new Date(d).toLocaleDateString(locale === 'en' ? 'en-GB' : locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const [fileName, setFileName] = useState('');
   const [header, setHeader] = useState<string[]>([]);
   const [rows, setRows] = useState<string[][]>([]);
@@ -560,22 +569,29 @@ export function CsvImport({ url, onDone, onCancel }: { url: string; onDone: (msg
     ? { ...map, moneyIn: NONE, moneyOut: NONE }
     : { ...map, amount: NONE });
   const parsed: { ok: StatementRow[]; skipped: number } = effective ? extractRows(rows, effective) : { ok: [], skipped: 0 };
+  const toImport = range ? parsed.ok.filter(r => r.date >= range.start && r.date <= range.end) : parsed.ok;
+  const before = range ? parsed.ok.filter(r => r.date < range.start).length : 0;
+  const after = range ? parsed.ok.filter(r => r.date > range.end).length : 0;
+  const outside = before + after;
+  const span = parsed.ok.length ? parsed.ok.map(r => r.date).sort() : [];
+  const noneInRange = !!range && parsed.ok.length > 0 && toImport.length === 0;
 
   async function doImport() {
-    if (!parsed.ok.length) return;
+    if (!toImport.length) return;
     setImporting(true); setError('');
-    let added = 0, dupes = 0, filed = 0;
+    let added = 0, dupes = 0, filed = 0, future = 0;
     try {
-      for (let i = 0; i < parsed.ok.length; i += 2000) {
+      for (let i = 0; i < toImport.length; i += 2000) {
         const res = await fetch(url, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ source: 'csv', incomeSource, records: parsed.ok.slice(i, i + 2000) }),
+          body: JSON.stringify({ source: 'csv', incomeSource, records: toImport.slice(i, i + 2000) }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
-        added += data.added; dupes += data.duplicates; filed += data.filed ?? 0;
+        added += data.added; dupes += data.duplicates; filed += data.filed ?? 0; future += data.future ?? 0;
       }
-      const filedNote = filed ? ' ' + t('filedNote', { filed }) : '';
+      const filedNote = (filed ? ' ' + t('filedNote', { filed }) : '') + (future ? ' ' + t('futureNote', { future }) : '')
+        + (outside ? ' ' + t('outsideNote', { outside }) : '');
       onDone((added === 0
         ? (dupes ? t('nothingNewDupes', { dupes }) : t('nothingNew'))
         : (dupes ? t('importedDupes', { added, dupes }) : t('imported', { added }))) + filedNote);
@@ -635,16 +651,30 @@ export function CsvImport({ url, onDone, onCancel }: { url: string; onDone: (msg
             {mode === 'single' ? colSelect(t('amount'), 'amount') : <>{colSelect(t('moneyIn'), 'moneyIn', true)}{colSelect(t('moneyOut'), 'moneyOut', true)}</>}
           </div>
 
-          <p role="status" className="text-sm mb-2" style={{ color: '#1C1208' }}>
-            {parsed.skipped ? t('readySkipped', { count: parsed.ok.length, skipped: parsed.skipped }) : t('ready', { count: parsed.ok.length })}
-          </p>
-          {parsed.ok.length > 0 && (
+          {range && (
+            <p className="text-sm mb-2" style={{ color: '#4A4035' }}>{t('rangeNote', { start: fmtDay(range.start), end: fmtDay(range.end) })}</p>
+          )}
+          {noneInRange ? (
+            <p role="alert" className="text-sm mb-2 p-3 rounded-xl" style={{ backgroundColor: '#FEE2E2', color: '#991B1B', lineHeight: 1.55 }}>
+              {t('noneInRange', { start: fmtDay(range!.start), end: fmtDay(range!.end), first: fmtDay(span[0]), last: fmtDay(span[span.length - 1]) })}
+            </p>
+          ) : (
+            <p role="status" className="text-sm mb-2" style={{ color: '#1C1208' }}>
+              {parsed.skipped ? t('readySkipped', { count: toImport.length, skipped: parsed.skipped }) : t('ready', { count: toImport.length })}
+            </p>
+          )}
+          {outside > 0 && !noneInRange && (
+            <p role="status" className="text-sm mb-2 p-3 rounded-xl" style={{ backgroundColor: '#FEF3C7', color: '#92400E', lineHeight: 1.55 }}>
+              {t('outsideRange', { outside, before, after })}
+            </p>
+          )}
+          {toImport.length > 0 && (
             <div className="overflow-x-auto mb-3">
               <table className="text-xs w-full" style={{ borderCollapse: 'collapse', color: '#1C1208' }}>
                 <caption className="sr-only">{t('previewCaption')}</caption>
                 <thead><tr>{[t('date'), t('description'), t('amount')].map(h => <th key={h} scope="col" style={{ textAlign: 'left', padding: '0.3rem', borderBottom: '1px solid #DDD5C8' }}>{h}</th>)}</tr></thead>
                 <tbody>
-                  {parsed.ok.slice(0, 5).map((r, i) => (
+                  {toImport.slice(0, 5).map((r, i) => (
                     <tr key={i}>
                       <td style={{ padding: '0.3rem', whiteSpace: 'nowrap' }}>{r.date}</td>
                       <td style={{ padding: '0.3rem' }}>{r.description}</td>
@@ -662,8 +692,8 @@ export function CsvImport({ url, onDone, onCancel }: { url: string; onDone: (msg
       {error && <p role="alert" className="mb-3 text-sm font-semibold" style={{ color: '#991B1B' }}>{error}</p>}
       <div className="flex gap-2">
         {map && (
-          <button type="button" disabled={importing || parsed.ok.length === 0} onClick={doImport} style={{ ...primaryBtn, opacity: importing || parsed.ok.length === 0 ? 0.6 : 1 }}>
-            {importing ? t('importing') : t('importN', { count: parsed.ok.length })}
+          <button type="button" disabled={importing || toImport.length === 0} onClick={doImport} style={{ ...primaryBtn, opacity: importing || toImport.length === 0 ? 0.6 : 1 }}>
+            {importing ? t('importing') : t('importN', { count: toImport.length })}
           </button>
         )}
         <button type="button" onClick={onCancel} style={secondaryBtn}>{t('cancel')}</button>

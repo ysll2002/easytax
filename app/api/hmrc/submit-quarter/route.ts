@@ -1,16 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { currentSession } from '@/lib/mobile-session';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
-import { getValidToken, submitQuarterlyUpdate, type QuarterlyData } from '@/lib/hmrc';
+import { getValidToken, submitQuarterlyUpdate, HmrcApiError, type QuarterlyData } from '@/lib/hmrc';
 import { resolveBusinessId } from '@/lib/hmrc-business';
 import { clientFilingContext, AgentError } from '@/lib/agent';
 import { submitAsAgent } from '@/lib/agent-filing';
 import { figuresMatchRecords, quarterlyFigures } from '@/lib/records-check';
+import { ISO_DATE } from '@/lib/records';
+import { periodHasEnded, submissionOpensOn } from '@/lib/period';
 
 const mismatch = (reason: string) => NextResponse.json({
   error: `${reason} Reload the page to fill the figures in from your records again, then try again.`,
   code: 'figures_do_not_match_records',
 }, { status: 409 });
+
+// HMRC refused the update or could not be reached. The customer is told that
+// nothing was filed, what HMRC said (its own words and code), and a reference
+// HMRC's support team can look up. The quarter page shows this in the
+// customer's language from `code`, `hmrcCode` and `hmrcMessage`; `error` is
+// the English text for any other caller.
+function hmrcFailure(err: unknown) {
+  if (err instanceof HmrcApiError) {
+    const parts = ['HMRC did not accept this update, so nothing has been filed.'];
+    if (err.hmrcMessage || err.code) parts.push(`HMRC said: "${err.hmrcMessage ?? err.code}"${err.hmrcMessage && err.code ? ` (${err.code})` : ''}.`);
+    if (err.correlationId) parts.push(`Reference: ${err.correlationId}.`);
+    return NextResponse.json({
+      error: parts.join(' '),
+      code: 'HMRC_REJECTED',
+      hmrcStatus: err.status,
+      hmrcCode: err.code,
+      hmrcMessage: err.hmrcMessage,
+      correlationId: err.correlationId,
+    }, { status: err.status >= 500 ? 502 : 422 });
+  }
+  const msg = err instanceof Error ? err.message : String(err);
+  return NextResponse.json({ error: msg }, { status: 502 });
+}
 
 export async function POST(req: NextRequest) {
   const session = await currentSession();
@@ -18,6 +43,23 @@ export async function POST(req: NextRequest) {
 
   const profileId = session.user.profileId;
   const body: QuarterlyData & { taxYear: string } = await req.json();
+
+  // A quarter can be sent from the day after it ends (lib/period.ts). Checked
+  // before anything else, for taxpayers and agents alike, so nothing reaches
+  // HMRC for a period that is still running.
+  const end = body?.periodEndDate;
+  if (typeof end !== 'string' || !ISO_DATE.test(end)) {
+    return NextResponse.json({ error: 'Missing period dates.', code: 'MISSING_DATES' }, { status: 400 });
+  }
+  if (!periodHasEnded(end)) {
+    const opensOn = submissionOpensOn(end);
+    return NextResponse.json({
+      error: `This quarter has not ended yet. It runs to ${end}, and HMRC accepts the update for it from ${opensOn}.`,
+      code: 'PERIOD_NOT_ENDED',
+      periodEndDate: end,
+      opensOn,
+    }, { status: 422 });
+  }
 
   // ?clientId= : an agent submitting for an authorised client, with the
   // agent's own HMRC token and the client's NINO.
@@ -37,7 +79,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(await submitAsAgent(profileId, ctx, body, check.recordIds, figures));
     } catch (err) {
       if (err instanceof AgentError) return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
-      return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 502 });
+      return hmrcFailure(err);
     }
   }
 
@@ -97,7 +139,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, result, cumulative: figures.cumulative, sent: figures.send });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return NextResponse.json({ error: msg }, { status: 502 });
+    return hmrcFailure(err);
   }
 }

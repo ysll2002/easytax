@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { Task, TaskType, TaskStatus } from '@/app/api/hmrc/tasks/route';
 import { hmrcFetch } from '@/lib/hmrc-client';
+import { periodHasEnded, submissionOpensOn } from '@/lib/period';
 
 // Every string a user can see here comes from `messages/`, and every date is
 // formatted in the active locale.
@@ -129,6 +130,10 @@ function TaskCard({ task, sandbox }: { task: Task; sandbox: boolean }) {
   // cannot see the account) only links to the HMRC account to check.
   const owed = isPayment && task.source === 'hmrc';
   const subtitle = taskSubtitle(task, t, locale);
+  // A quarterly update can be sent from the day after the quarter ends
+  // (lib/period.ts). Until then the card says when, instead of "Start".
+  const notYetOpen = task.type === 'quarterly_mtd' && task.status !== 'completed'
+    && !!task.periodEnd && !periodHasEnded(task.periodEnd);
 
   const timing = task.completedDate
     ? t('completedOn', { date: fmtDate(task.completedDate, locale) })
@@ -184,6 +189,10 @@ function TaskCard({ task, sandbox }: { task: Task; sandbox: boolean }) {
           </span>
         ) : isPayment ? (
           <span className="text-xs px-3 py-1.5 rounded-full font-medium" style={{ backgroundColor: 'transparent', color: '#6B6256', border: '1px solid #DDD5C8' }}>{t('checkOwed')}</span>
+        ) : notYetOpen ? (
+          <span className="text-xs px-3 py-1.5 rounded-full font-medium" style={{ backgroundColor: 'transparent', color: '#6B6256', border: '1px solid #DDD5C8' }}>
+            {t('opensOn', { date: fmtDate(submissionOpensOn(task.periodEnd!), locale, false) })}
+          </span>
         ) : (
           <span className="text-xs px-3 py-1.5 rounded-full font-semibold" style={{ backgroundColor: task.status === 'overdue' ? '#EF4444' : '#1C1208', color: '#FDFCF8' }}>
             {task.status === 'overdue' ? t('fixNow') : t('start')}
