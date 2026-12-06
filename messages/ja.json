@@ -838,7 +838,11 @@
     "importing": "取り込み中…",
     "importN": "{count} 件を取り込む",
     "futureDate": "記録の日付を未来にすることはできません。実際に入金・出金した日付を使ってください。",
-    "futureNote": "{future, plural, other {# 行は日付が未来のため取り込まれませんでした}}。日付の列を確認してください。"
+    "futureNote": "{future, plural, other {# 行は日付が未来のため取り込まれませんでした}}。日付の列を確認してください。",
+    "rangeNote": "{start} から {end}（この四半期）の日付の行だけを取り込みます。",
+    "outsideRange": "{outside, plural, other {# 行がこの四半期の範囲外}}（前 {before} 行、後 {after} 行）のため取り込みません。追加するには、その四半期のページか「記録」ページでファイルをアップロードしてください。",
+    "noneInRange": "このファイルには {start} から {end} の行がありません。ファイルの日付は {first} から {last} です。正しいファイルか、日付の列が正しいかを確認してください。",
+    "outsideNote": "{outside, plural, other {この四半期の範囲外の # 行は取り込みませんでした}}。"
   },
   "recordLabels": {
     "cat": {

@@ -838,7 +838,11 @@
     "importing": "Importando…",
     "importN": "Importar {count, plural, one {# registro} other {# registros}}",
     "futureDate": "Un registro no puede tener una fecha futura. Usa la fecha en que entró o salió el dinero.",
-    "futureNote": "{future, plural, one {# fila tiene una fecha futura y no se importó} other {# filas tienen una fecha futura y no se importaron}}: revisa la columna de fecha."
+    "futureNote": "{future, plural, one {# fila tiene una fecha futura y no se importó} other {# filas tienen una fecha futura y no se importaron}}: revisa la columna de fecha.",
+    "rangeNote": "Solo se importarán las líneas con fecha del {start} al {end} (este trimestre).",
+    "outsideRange": "{outside, plural, one {# línea está} other {# líneas están}} fuera de este trimestre ({before} antes, {after} después) y no se importarán. Para añadirlas, sube el archivo en la página de ese trimestre o en Registros.",
+    "noneInRange": "Este archivo no tiene líneas entre el {start} y el {end}. Sus fechas van del {first} al {last}. Comprueba que es el archivo correcto y que la columna de fecha es la adecuada.",
+    "outsideNote": "{outside, plural, one {# línea fuera de este trimestre no se importó} other {# líneas fuera de este trimestre no se importaron}}."
   },
   "recordLabels": {
     "cat": {

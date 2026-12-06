@@ -838,7 +838,11 @@
     "importing": "正在导入……",
     "importN": "导入 {count} 条记录",
     "futureDate": "记录日期不能是未来的日期。请使用实际收款或付款的日期。",
-    "futureNote": "{future, plural, other {有 # 行的日期在未来，未导入}}——请检查日期列。"
+    "futureNote": "{future, plural, other {有 # 行的日期在未来，未导入}}——请检查日期列。",
+    "rangeNote": "只会导入日期在 {start} 到 {end}（本季度）之间的记录。",
+    "outsideRange": "{outside, plural, other {有 # 行不在本季度内}}（之前 {before} 行，之后 {after} 行），不会被导入。如需添加，请在对应季度的页面或“记录”页面上传该文件。",
+    "noneInRange": "这个文件里没有 {start} 到 {end} 之间的记录。文件中的日期范围是 {first} 到 {last}。请确认文件是否正确，以及日期列是否选对。",
+    "outsideNote": "{outside, plural, other {本季度以外的 # 行未导入}}。"
   },
   "recordLabels": {
     "cat": {

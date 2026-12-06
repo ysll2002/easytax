@@ -838,7 +838,11 @@
     "importing": "Import en cours…",
     "importN": "Importer {count, plural, one {# écriture} other {# écritures}}",
     "futureDate": "Une écriture ne peut pas être datée dans le futur. Utilisez la date à laquelle l’argent est entré ou sorti.",
-    "futureNote": "{future, plural, one {# ligne a une date future et n’a pas été importée} other {# lignes ont une date future et n’ont pas été importées}} — vérifiez la colonne de date."
+    "futureNote": "{future, plural, one {# ligne a une date future et n’a pas été importée} other {# lignes ont une date future et n’ont pas été importées}} — vérifiez la colonne de date.",
+    "rangeNote": "Seules les lignes datées du {start} au {end} (ce trimestre) seront importées.",
+    "outsideRange": "{outside, plural, one {# ligne est} other {# lignes sont}} hors de ce trimestre ({before} avant, {after} après) et ne seront pas importées. Pour les ajouter, importez le fichier depuis la page de ce trimestre ou depuis Écritures.",
+    "noneInRange": "Ce fichier ne contient aucune ligne entre le {start} et le {end}. Ses dates vont du {first} au {last}. Vérifiez qu’il s’agit du bon fichier et de la bonne colonne de date.",
+    "outsideNote": "{outside, plural, one {# ligne hors de ce trimestre n’a pas été importée} other {# lignes hors de ce trimestre n’ont pas été importées}}."
   },
   "recordLabels": {
     "cat": {

@@ -374,7 +374,8 @@ function QuarterForm() {
         </div>
         {showImport && (
           <div className="mt-4" style={{ marginLeft: 0 }}>
-            <CsvImport url={recordsUrl(clientId)} onDone={afterImport} onCancel={() => setShowImport(false)} />
+            <CsvImport url={recordsUrl(clientId)} onDone={afterImport} onCancel={() => setShowImport(false)}
+              range={start && end ? { start, end } : undefined} />
           </div>
         )}
       </div>

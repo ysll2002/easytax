@@ -838,7 +838,11 @@
     "importing": "Importing…",
     "importN": "Import {count, plural, one {# record} other {# records}}",
     "futureDate": "A record cannot be dated in the future. Use the date the money came in or went out.",
-    "futureNote": "{future, plural, one {# row has a date in the future and was} other {# rows have a date in the future and were}} not imported — check the date column."
+    "futureNote": "{future, plural, one {# row has a date in the future and was} other {# rows have a date in the future and were}} not imported — check the date column.",
+    "rangeNote": "Only lines dated from {start} to {end} (this quarter) will be imported.",
+    "outsideRange": "{outside, plural, one {# line is} other {# lines are}} outside this quarter ({before} before, {after} after) and will not be imported. To add them, upload the file on that quarter’s page or on Records.",
+    "noneInRange": "This file has no lines between {start} and {end}. Its dates run from {first} to {last}. Check that it is the right file and that the date column is the right one.",
+    "outsideNote": "{outside, plural, one {# line outside this quarter was} other {# lines outside this quarter were}} not imported."
   },
   "recordLabels": {
     "cat": {

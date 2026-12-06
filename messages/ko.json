@@ -838,7 +838,11 @@
     "importing": "가져오는 중…",
     "importN": "{count}건 가져오기",
     "futureDate": "기록 날짜는 미래일 수 없습니다. 돈이 들어오거나 나간 날짜를 사용하세요.",
-    "futureNote": "{future, plural, other {#개 행의 날짜가 미래라서 가져오지 않았습니다}} — 날짜 열을 확인하세요."
+    "futureNote": "{future, plural, other {#개 행의 날짜가 미래라서 가져오지 않았습니다}} — 날짜 열을 확인하세요.",
+    "rangeNote": "{start}부터 {end}까지(이번 분기) 날짜의 행만 가져옵니다.",
+    "outsideRange": "{outside, plural, other {#개 행이 이번 분기 밖에 있어}}(이전 {before}개, 이후 {after}개) 가져오지 않습니다. 추가하려면 해당 분기 페이지나 기록 페이지에서 파일을 올리세요.",
+    "noneInRange": "이 파일에는 {start}부터 {end}까지의 행이 없습니다. 파일의 날짜는 {first}부터 {last}까지입니다. 올바른 파일인지, 날짜 열을 제대로 선택했는지 확인하세요.",
+    "outsideNote": "{outside, plural, other {이번 분기 밖의 #개 행은 가져오지 않았습니다}}."
   },
   "recordLabels": {
     "cat": {
