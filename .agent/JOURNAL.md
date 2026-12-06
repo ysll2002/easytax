@@ -23,6 +23,8 @@
 **给 12-05 提交被拒的用户起草邮件**（owner 要求）：该用户 12-05 21:48 注册，22:14 PUT 2026-27 cumulative 被 HMRC 400（当时无 error_code）；库里有 4 条手动记录都在 2027-04-05。Gmail 草稿已建（只 create_draft，没发）：说明没提交成功、没有罚款、原因是季度没结束、已修、可帮他删记录、下一季 1 月 6 日起可提交 2 月 7 日截止。**等 owner 自己发**。邮箱不写进日志。
 **「HMRC 未授权」提示简化**（owner：「解释太复杂了，直接说重点」）：PR #153 合进 staging（`628f488`）：CLIENT_OR_AGENT_NOT_AUTHORISED 框从四条原因改成：标题「你还没有开通 Making Tax Digital」+ 一句「通常是还没注册 MTD 或注册不到 72 小时」+ GOV.UK 注册链接 +「注册已经超过 3 天？检查你的国民保险号 →」+ 错误码；7 语言。这个框要 HMRC 403 才出现，staging 没法直接看到（给 owner 看的是按代码画的示意图）。owner 说「push to live」：PR #154 staging→main（`7e5cc83`），production 部署完成，冒烟通过；PR #155 同步回 staging（`a736837`）。
 **用户回信**（owner 转来截图）：邮件已由 owner 发出，用户回复说 HMRC 来信自动注册（24/25 收入略超 £50k），困惑的是季度更新的日期范围显示为「April 26 to April 27」，打算 1 月 6 日提交 10 月–1 月那一季。**疑点**：任务卡的日期直接来自 HMRC obligation（tasks/route.ts），用户说看到的是整年范围，可能 HMRC 给他的是 2026-04-06～2027-04-05 的 obligation，而不是四个季度；如果是这样，1 月 6 日他不会看到 10 月–1 月的任务，我们邮件里的说法就不对。我们不存 obligation 内容，日志只有 GET 200。owner 选问用户：回信草稿已建在同一线程（请他截 Self Assessment 任务列表），**等 owner 发**。
+**年终详细表单翻译**（owner 截图：2024-25 年终页勾选英国房产后出现英文 HMRC 卡片）：PR #156 合进 staging（`cce4dab`）：EoyWorkspace 面向用户的卡片（2025-26 之前的年度、「显示详细表单」）标题改成「动作徽章 + 主题」，35 个主题、235 个 HMRC 字段名（lib/hmrc-eoy/labels.json）、分区标题/说明、按钮和结果提示都有 7 语言；HMRC 的长描述和字段帮助（约 7.6 万字符）保持英文，非英文时收在「HMRC 说明（英文）」折叠里；sandbox 专用工作区、「For TY …」版本标题保持英文。staging 中文实测通过。**未发 production。**
+**owner 问的两个 sandbox 现象**（都不是 bug）：(1) 年终第 1 步选 2024-25 却显示 2018-19 申报期：我们传了 taxYear=2024-25，HMRC sandbox 忽略参数返回固定示例；(2) 工作收入点保存后数字不变：staging 日志 PUT 200，随后 GET 返回 sandbox 固定示例（£34,234.15 / £6,782.92）。production 会按真实数据返回。
 
 ---
 
