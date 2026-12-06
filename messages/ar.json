@@ -329,7 +329,6 @@
     "profile": {
       "title": "الملف الشخصي",
       "subtitle": "إدارة معلوماتك الشخصية والضريبية.",
-      "accountId": "معرّف الحساب",
       "taxIdsTitle": "المعرّفات الضريبية",
       "taxIdsSubtitle": "مطلوبة لتقديم Self Assessment إلى HMRC.",
       "ninoLabel": "رقم التأمين الوطني (NINO)",
