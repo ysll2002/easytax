@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { CheckCircle2, Clock, AlertCircle, ChevronRight, Calculator, FileCheck, CreditCard, SlidersHorizontal } from 'lucide-react';
 import { type Obligation } from '@/lib/hmrc';
 import { hmrcFetch } from '@/lib/hmrc-client';
+import { periodHasEnded, submissionOpensOn } from '@/lib/period';
 
 type CalcState = { id: string | null; incomeTax?: number; class4Nic?: number; totalDue?: number };
 
@@ -192,6 +193,11 @@ export default function TasksWizard() {
                   </div>
                   {done ? (
                     <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ backgroundColor: '#A04E1C15', color: '#A04E1C' }}>Submitted</span>
+                  ) : !periodHasEnded(ob.periodEndDate) ? (
+                    // Still running: it can be sent from the day after it ends (lib/period.ts).
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-full" style={{ color: '#6B6256', border: '1px solid #DDD5C8' }}>
+                      Opens {new Date(submissionOpensOn(ob.periodEndDate)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                    </span>
                   ) : (
                     <Link href={`/dashboard/individual/quarter?start=${ob.periodStartDate}&end=${ob.periodEndDate}&key=${ob.periodKey}`}
                       className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full"

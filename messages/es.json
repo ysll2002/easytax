@@ -411,7 +411,8 @@
       "testCharge": "Cargo de prueba",
       "sandboxNote": "Datos de prueba: esta cuenta está conectada al sandbox de HMRC, así que estas tareas, fechas e importes son ficticios, creados por HMRC para pruebas. Nada de esto es una factura real.",
       "groupEarlier": "Saldo anterior",
-      "earlierNote": "HMRC todavía los muestra como pendientes, pero vencieron hace más de un año, antes del periodo que cubre esta lista. Revísalos en tu cuenta de HMRC."
+      "earlierNote": "HMRC todavía los muestra como pendientes, pero vencieron hace más de un año, antes del periodo que cubre esta lista. Revísalos en tu cuenta de HMRC.",
+      "opensOn": "Se abre el {date}"
     }
   },
   "footer": {
@@ -734,7 +735,13 @@
       "advertisingCosts": "Web, anuncios, redes sociales",
       "professionalFees": "Contable, abogado, consultores",
       "otherExpenses": "Cualquier otro gasto deducible"
-    }
+    },
+    "notEndedTitle": "Este trimestre aún no ha terminado",
+    "periodNotEnded": "Este trimestre va hasta el {end}. HMRC acepta su actualización a partir del {opens}. Hasta entonces puedes seguir añadiendo registros y las cifras se irán actualizando.",
+    "opensOn": "Podrás enviarlo a partir del {date}",
+    "hmrcRejected": "HMRC no aceptó esta actualización, así que no se ha presentado nada.",
+    "hmrcSaid": "Respuesta de HMRC: “{message}”{code}.",
+    "hmrcRef": "Si nos contactas a nosotros o a HMRC, indica la referencia {ref}."
   },
   "records": {
     "loadFailed": "No se pudieron cargar tus registros. Actualiza la página.",
@@ -829,7 +836,13 @@
     "previewCaption": "Primeras filas del extracto tal como se importarán",
     "unreviewedNote": "Los registros importados empiezan como «Sin revisar» y no se cuentan hasta que los marques como ingreso o gasto del negocio.",
     "importing": "Importando…",
-    "importN": "Importar {count, plural, one {# registro} other {# registros}}"
+    "importN": "Importar {count, plural, one {# registro} other {# registros}}",
+    "futureDate": "Un registro no puede tener una fecha futura. Usa la fecha en que entró o salió el dinero.",
+    "futureNote": "{future, plural, one {# fila tiene una fecha futura y no se importó} other {# filas tienen una fecha futura y no se importaron}}: revisa la columna de fecha.",
+    "rangeNote": "Solo se importarán las líneas con fecha del {start} al {end} (este trimestre).",
+    "outsideRange": "{outside, plural, one {# línea está} other {# líneas están}} fuera de este trimestre ({before} antes, {after} después) y no se importarán. Para añadirlas, sube el archivo en la página de ese trimestre o en Registros.",
+    "noneInRange": "Este archivo no tiene líneas entre el {start} y el {end}. Sus fechas van del {first} al {last}. Comprueba que es el archivo correcto y que la columna de fecha es la adecuada.",
+    "outsideNote": "{outside, plural, one {# línea fuera de este trimestre no se importó} other {# líneas fuera de este trimestre no se importaron}}."
   },
   "recordLabels": {
     "cat": {
@@ -927,7 +940,8 @@
       "sandbox-accept": "Sandbox: el cliente aceptó. Ya estás autorizado.",
       "sandbox-reject": "Sandbox: el cliente rechazó la solicitud.",
       "other": "Hecho."
-    }
+    },
+    "opensOn": "Se puede enviar desde el {date}"
   },
   "yearEnd": {
     "thisTaxYear": "este año fiscal",

@@ -202,12 +202,64 @@ function describeCall(method: string, path: string): { api: string; endpoint: st
   return { api: '', endpoint: `${method} ${p}`, masked };
 }
 
-async function logHmrcCall(method: string, path: string, status: number | null, correlationId: string | null) {
+/**
+ * HMRC answered with an error. The message keeps the old "HMRC <status>: <body>"
+ * form, which existing callers test with startsWith('HMRC 404'); the fields
+ * carry HMRC's own error code and message so a caller can tell the customer
+ * what HMRC said, and quote the correlation id to HMRC's support team.
+ */
+export class HmrcApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | null,
+    readonly hmrcMessage: string | null,
+    readonly correlationId: string | null,
+    body: string,
+  ) {
+    super(`HMRC ${status}: ${body}`);
+    this.name = 'HmrcApiError';
+  }
+}
+
+/**
+ * HMRC's error body: { code, message } or, for several problems at once,
+ * { code: "INVALID_REQUEST", message, errors: [{ code, message }, ...] }.
+ * Returns the specific codes when there are any (comma-separated) and the
+ * first specific message, so "INVALID_REQUEST" does not hide the real reason.
+ */
+export function parseHmrcError(body: string): { code: string | null; message: string | null } {
+  try {
+    const j = JSON.parse(body) as { code?: unknown; message?: unknown; errors?: { code?: unknown; message?: unknown }[] };
+    const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+    const inner = Array.isArray(j.errors) ? j.errors.filter(e => str(e?.code)) : [];
+    if (inner.length) {
+      return {
+        code: inner.map(e => str(e.code)).join(',').slice(0, 300),
+        message: str(inner[0].message) ?? str(j.message),
+      };
+    }
+    return { code: str(j.code)?.slice(0, 300) ?? null, message: str(j.message) };
+  } catch {
+    return { code: null, message: null };
+  }
+}
+
+async function logHmrcCall(method: string, path: string, status: number | null, correlationId: string | null, errorCode: string | null = null) {
   try {
     const { api, endpoint, masked } = describeCall(method, path);
     let userId: string | null = null;
     try { userId = (await currentSession())?.user?.profileId ?? null; } catch { /* outside a request */ }
-    await supabase.from('hmrc_api_log').insert({ user_id: userId, api: api || null, endpoint, method, path: masked, http_status: status, correlation_id: correlationId });
+    const row = { user_id: userId, api: api || null, endpoint, method, path: masked, http_status: status, correlation_id: correlationId };
+    if (!errorCode) {
+      await supabase.from('hmrc_api_log').insert(row);
+      return;
+    }
+    // HMRC's error code (never the body, which can echo request values).
+    // The error_code column comes with migration 20261206_hmrc_api_log_error_code;
+    // until it is applied the insert is refused, so the row is written without
+    // it rather than lost.
+    const { error } = await supabase.from('hmrc_api_log').insert({ ...row, error_code: errorCode });
+    if (error) await supabase.from('hmrc_api_log').insert(row);
   } catch { /* logging must never break a filing */ }
 }
 
@@ -230,9 +282,12 @@ async function hmrcFetch(path: string, token: string, opts: RequestInit = {}) {
     await logHmrcCall(method, path, null, null);
     throw err;
   }
-  await logHmrcCall(method, path, res.status, res.headers.get('x-correlationid') ?? res.headers.get('x-correlation-id'));
+  const correlationId = res.headers.get('x-correlationid') ?? res.headers.get('x-correlation-id');
+  if (res.ok) await logHmrcCall(method, path, res.status, correlationId);
   if (!res.ok) {
     const body = await res.text().catch(() => '');
+    const parsed = parseHmrcError(body);
+    await logHmrcCall(method, path, res.status, correlationId, parsed.code ?? `HTTP_${res.status}`);
     // HMRC's own code, passed through unchanged. This used to be re-labelled
     // `NINO_MISMATCH`, and the UI told the user their NINO and their
     // Government Gateway account belonged to different people — a specific
@@ -251,7 +306,7 @@ async function hmrcFetch(path: string, token: string, opts: RequestInit = {}) {
     if (res.status === 403 && body.includes('CLIENT_OR_AGENT_NOT_AUTHORISED')) {
       throw new Error('CLIENT_OR_AGENT_NOT_AUTHORISED');
     }
-    throw new Error(`HMRC ${res.status}: ${body}`);
+    throw new HmrcApiError(res.status, parsed.code, parsed.message, correlationId, body);
   }
   // Some HMRC endpoints answer with an empty body — Submit a Final Declaration
   // returns 204 No Content. res.json() throws on an empty body, which would

@@ -411,7 +411,8 @@
       "testCharge": "Montant de test",
       "sandboxNote": "Données de test : ce compte est connecté au sandbox du HMRC. Les tâches, dates et montants sont fictifs et générés par le HMRC pour les tests. Rien ici n'est une vraie facture.",
       "groupEarlier": "Solde antérieur",
-      "earlierNote": "Le HMRC indique encore ces montants comme dus, mais leur échéance remonte à plus d'un an, avant la période couverte par cette liste. Vérifiez-les dans votre compte HMRC."
+      "earlierNote": "Le HMRC indique encore ces montants comme dus, mais leur échéance remonte à plus d'un an, avant la période couverte par cette liste. Vérifiez-les dans votre compte HMRC.",
+      "opensOn": "Ouvre le {date}"
     }
   },
   "footer": {
@@ -734,7 +735,13 @@
       "advertisingCosts": "Site web, publicités, réseaux sociaux",
       "professionalFees": "Comptable, juriste, consultants",
       "otherExpenses": "Toute autre dépense déductible"
-    }
+    },
+    "notEndedTitle": "Ce trimestre n’est pas encore terminé",
+    "periodNotEnded": "Ce trimestre court jusqu’au {end}. HMRC accepte sa mise à jour à partir du {opens}. D’ici là, vous pouvez continuer à ajouter des écritures et les montants seront mis à jour.",
+    "opensOn": "Envoi possible à partir du {date}",
+    "hmrcRejected": "HMRC n’a pas accepté cette mise à jour : rien n’a été déclaré.",
+    "hmrcSaid": "Réponse de HMRC : « {message} »{code}.",
+    "hmrcRef": "Si vous nous contactez ou contactez HMRC, indiquez la référence {ref}."
   },
   "records": {
     "loadFailed": "Impossible de charger vos écritures. Actualisez la page.",
@@ -829,7 +836,13 @@
     "previewCaption": "Premières lignes du relevé telles qu’elles seront importées",
     "unreviewedNote": "Les écritures importées commencent « Non vérifiées » et ne sont pas comptées tant que vous ne les marquez pas comme recette ou dépense professionnelle.",
     "importing": "Import en cours…",
-    "importN": "Importer {count, plural, one {# écriture} other {# écritures}}"
+    "importN": "Importer {count, plural, one {# écriture} other {# écritures}}",
+    "futureDate": "Une écriture ne peut pas être datée dans le futur. Utilisez la date à laquelle l’argent est entré ou sorti.",
+    "futureNote": "{future, plural, one {# ligne a une date future et n’a pas été importée} other {# lignes ont une date future et n’ont pas été importées}} — vérifiez la colonne de date.",
+    "rangeNote": "Seules les lignes datées du {start} au {end} (ce trimestre) seront importées.",
+    "outsideRange": "{outside, plural, one {# ligne est} other {# lignes sont}} hors de ce trimestre ({before} avant, {after} après) et ne seront pas importées. Pour les ajouter, importez le fichier depuis la page de ce trimestre ou depuis Écritures.",
+    "noneInRange": "Ce fichier ne contient aucune ligne entre le {start} et le {end}. Ses dates vont du {first} au {last}. Vérifiez qu’il s’agit du bon fichier et de la bonne colonne de date.",
+    "outsideNote": "{outside, plural, one {# ligne hors de ce trimestre n’a pas été importée} other {# lignes hors de ce trimestre n’ont pas été importées}}."
   },
   "recordLabels": {
     "cat": {
@@ -927,7 +940,8 @@
       "sandbox-accept": "Bac à sable : le client a accepté. Vous êtes maintenant autorisé.",
       "sandbox-reject": "Bac à sable : le client a refusé la demande.",
       "other": "Terminé."
-    }
+    },
+    "opensOn": "Envoi possible dès le {date}"
   },
   "yearEnd": {
     "thisTaxYear": "cette année fiscale",

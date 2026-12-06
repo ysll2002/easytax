@@ -9,6 +9,7 @@ import {
   RECORD_CATEGORIES, EXPENSE_BUCKET_KEYS, ISO_DATE, INCOME_SOURCE_KEYS, PROPERTY_BUCKET_KEYS,
   type RecordCategory, type ExpenseBucket, type IncomeSource, type PropertyBucket,
 } from '@/lib/records';
+import { latestRecordDate } from '@/lib/period';
 
 // The customer's business records (see lib/records.ts).
 //   GET    ?start=YYYY-MM-DD&end=YYYY-MM-DD   list records in a period
@@ -116,13 +117,22 @@ export async function POST(req: NextRequest) {
     rows.push({ user_id: uid, client_id: clientId, txn_date: date, description, amount, category, expense_bucket, income_source, property_bucket, property_id, source, import_hash });
   }
 
+  // Nothing can be dated in the future (lib/period.ts): a record is something
+  // that has happened. A line typed by hand is refused with a reason;
+  // statement lines with a future date (usually a misread date column) are
+  // skipped and counted.
+  const latest = latestRecordDate();
+  const future = rows.filter(r => r.txn_date > latest);
+  if (source === 'manual' && future.length > 0) return bad('future_date', 422);
+  const current = rows.filter(r => r.txn_date <= latest);
+
   // Nothing new can be dated in a quarter already filed with HMRC. A line
   // typed by hand is refused with a reason; statement lines for a filed
   // quarter are skipped and counted.
   const periods = await filedPeriods(uid, clientId);
-  const inFiled = rows.filter(r => inFiledPeriod(r.txn_date, periods, r.income_source));
+  const inFiled = current.filter(r => inFiledPeriod(r.txn_date, periods, r.income_source));
   if (source === 'manual' && inFiled.length > 0) return bad('period_filed', 409);
-  const open = rows.filter(r => !inFiledPeriod(r.txn_date, periods, r.income_source));
+  const open = current.filter(r => !inFiledPeriod(r.txn_date, periods, r.income_source));
 
   let toInsert = open;
   if (source === 'csv' && open.length > 0) {
@@ -157,7 +167,7 @@ export async function POST(req: NextRequest) {
       return bad('db_error', 500);
     }
   }
-  return NextResponse.json({ added: toInsert.length, duplicates: open.length - toInsert.length, filed: inFiled.length });
+  return NextResponse.json({ added: toInsert.length, duplicates: open.length - toInsert.length, filed: inFiled.length, future: future.length });
 }
 
 // Refuses a change to any record dated in a quarter already filed with HMRC.
